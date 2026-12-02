@@ -1,0 +1,91 @@
+---
+// Wewnętrzny opis założeń nowego lejka: schemat, punktacja, podział pytań, pomysły na reklamy.
+import Base from '../../layouts/Base.astro';
+const score = [
+  ['Etap', 'Mam działkę, szukam wykonawcy / porównuję oferty', '40'], ['', 'Kupuję działkę', '25'], ['', 'Szukam działki', '5'], ['', 'Rozglądam się', '0'],
+  ['Start budowy', 'Do 3 miesięcy', '25'], ['', '3–6 miesięcy', '20'], ['', '6–12 miesięcy', '10'], ['', 'Później / nie wiem', '0'],
+  ['Finansowanie', 'Środki lub decyzja kredytowa', '25'], ['', 'Kredyt, przed wnioskiem', '15'], ['', 'Chce pomocy z kredytem', '12'], ['', 'Powyżej budżetu', '0'],
+  ['Działka', 'Plan miejscowy lub warunki zabudowy', '10'], ['', 'Do sprawdzenia / w trakcie zakupu', '5'], ['', 'Rolna, bez prawa zabudowy', '0'],
+];
+const grades = [
+  ['A', '70–100', 'bg-emerald-600', 'Telefon w ciągu 5 minut w godzinach pracy. Do 6 prób w 3 dni, SMS po drugiej nieodebranej.', 'Pre-sales umawia rozmowę z handlowcem, najlepiej tego samego dnia.', 'Konwersja „kwalifikowany lead”, wartość 100'],
+  ['B', '40–69', 'bg-sun-600', 'Telefon tego samego dnia o wybranej porze. 4 próby w 14 dni.', 'Pre-sales wyjaśnia blokadę (działka, kredyt, termin) i ustawia kolejny krok z datą.', 'Konwersja „lead”, wartość 30'],
+  ['C', '0–39', 'bg-mute', 'Bez telefonu. Sekwencja e-mail: checklista, katalog, artykuły.', 'Ponowna ocena, gdy odpowie, kliknie „mam działkę” albo wróci do quizu.', 'Osobne zdarzenie „subskrypcja”, wartość 5. Nie uczy kampanii sprzedażowych.'],
+];
+const split = [
+  ['Formularz (1 minuta)', ['Etap: działka, wykonawca, porównanie ofert', 'Status działki', 'Cel domu', 'Termin startu', 'Model', 'Finansowanie', 'Kod pocztowy i numer działki', 'Pora rozmowy']],
+  ['Pre-sales (15 minut)', ['Co sprawiło, że szukacie domu właśnie teraz?', 'Działka: własność, media, dojazd, numer do sprawdzenia', 'Data wprowadzenia i co ją wyznacza', 'Budżet na całość z wykończeniem, źródło pieniędzy', 'Kto jeszcze decyduje? Z kim nas porównujecie?', 'Cel rozmowy: umówić spotkanie, nie sprzedać domu']],
+  ['Handlowiec (spotkanie)', ['Wariant układu pomieszczeń', 'Pakiet i elewacja', 'Wynik sprawdzenia działki i koszty po stronie klienta', 'Harmonogram płatności i transze kredytu', 'Termin produkcji i rezerwacja', 'Umowa']],
+];
+const meta = [
+  ['Właściciel działki', '„Masz działkę i nic na niej nie stoi? Pokażę, co da się na niej postawić w 90 dni.”', 'Ekspert przy działce, potem dom. Hook odsiewa osoby bez działki.', 'Landing „Sprawdź działkę i cenę”'],
+  ['Jedna historia zamiast montażu', '„Zbigniew podpisał umowę w marcu. W czerwcu odebrał klucze.”', 'Jeden klient, daty, kwota, jedna obawa i jak ją rozwiązano. 45–60 s.', 'Landing'],
+  ['Cena wprost', '„Dom 63 m² z piętrem: 248 006 zł. Mówię, co jest w cenie, a czego nie ma.”', 'Ekspert z kartką cen. Odstrasza osoby bez budżetu, zanim klikną.', 'Strona modelu'],
+  ['Gwarancja', '„Jeśli spóźnimy się z Twoim domem, płacimy Ci 1000 zł dziennie. Dlaczego nas na to stać.”', 'Prezes w hali produkcyjnej.', 'Landing'],
+  ['Montaż w 3–4 dni', '„Poniedziałek: płyta. Czwartek: dom.”', 'Przyspieszony film z montażu, bez lektora, z datami na ekranie.', 'Landing'],
+  ['Hala', '„95% Twojego domu powstaje pod dachem. Zobacz jak.”', 'Spacer po hali z dyrektorem produkcji.', 'Landing'],
+  ['Dla kogo to nie jest', '„Nie buduj z nami, jeśli chcesz domu 200 m² albo budować etapami przez 5 lat.”', 'Ekspert do kamery, 20–30 s. Celowo zmniejsza liczbę kliknięć.', 'Landing'],
+  ['Porównujący oferty', '„15 pytań, które zadaj każdej firmie od domów modułowych. Także nam.”', 'Kampania na materiał PDF. Osobny cel i osobne zdarzenie.', 'Lead magnet'],
+  ['Szukający działki', '„12 rzeczy, które sprawdź, zanim kupisz działkę pod dom.”', 'Kampania na checklistę. Buduje bazę na później, tania.', 'Lead magnet'],
+  ['Retargeting: obawy', '„Czy bank da kredyt na dom modułowy?” / „Czy to przetrwa 50 lat?” / „Czy budujecie zimą?”', 'Krótkie odpowiedzi eksperta dla osób, które zaczęły quiz albo obejrzały 50% filmu.', 'Quiz'],
+];
+const google = [
+  ['Marka', 'budaro, budaro opinie, budaro cennik', 'Dopasowanie do wyrażenia, najtańsze leady, osobny budżet'],
+  ['Cena', 'dom modułowy cena, ile kosztuje dom modułowy, dom 70m2 pod klucz cena', 'Landing z ceną na pierwszym ekranie albo artykuł o kosztach z arkuszem budżetu'],
+  ['Wykonawca', 'producent domów modułowych, domy modułowe pod klucz, firma budująca domy szkieletowe', 'Główny landing, nagłówek z gwarancją terminu'],
+  ['Zgłoszenie', 'dom do 70m2 na zgłoszenie, dom bez pozwolenia 70m2, dom 35m2 z antresolą', 'Artykuł lub landing o formalnościach, potem quiz'],
+  ['Metraż i model', 'dom modułowy 50m2, dom modułowy 80m2, dom z piętrem 100m2', 'Strona konkretnego modelu z ceną i quizem'],
+  ['Lokalne', 'domy modułowe Poznań, domy modułowe Wrocław…', 'Strony „Domy modułowe {miasto}”'],
+];
+const headlines = ['Dom modułowy od 229 635 zł netto', 'Gotowy w 90 dni od formalności', '1000 zł za każdy dzień opóźnienia', 'Stała cena w umowie', 'Fundament i transport w cenie', 'Sprawdzimy Twoją działkę bezpłatnie', '200+ domów, ocena 5,0 w Google', 'Zobacz ceny 5 modeli'];
+const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx', 'na kółkach, mobilny, holenderski', 'projekt pdf, darmowy projekt, rzut', 'wynajem, nocleg, na weekend', 'jak zbudować samemu, krok po kroku', 'ogrodowy, altana, domek narzędziowy', 'kontener, pawilon'];
+---
+<Base title="Podgląd: założenia nowego lejka | Budaro" description="Wewnętrzny opis nowego lejka reklamowego." bare noindex sticky={false}>
+  <section class="section"><div class="wrap max-w-5xl">
+    <p class="eyebrow">Dokument roboczy</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Nowy lejek: od reklamy do rozmowy z właściwą osobą</h1>
+    <p class="lead max-w-3xl">Zasada: formularz ustala etap klienta, a nie konfiguruje dom. Osoby z działką trafiają do telefonu w kilka minut. Osoby bez działki dostają materiały i nie zajmują czasu sprzedaży.</p>
+    <a href="/podglad/nowy-lejek/" class="btn-primary mt-6">Otwórz podgląd landingu i quizu →</a>
+
+    <h2 class="mt-14 text-2xl">1. Schemat</h2>
+    <ol class="mt-5 grid gap-3 text-sm md:grid-cols-4">
+      {[['Reklama', 'Hook mówi, dla kogo to jest: działka, cena, termin.'], ['Landing', 'Cena na pierwszym ekranie. Główny przycisk: „Sprawdź działkę i cenę”.'], ['Quiz: etap', 'Pierwsze pytanie rozdziela ścieżki. 8 kroków dla kupujących, 2 dla reszty.'], ['Ocena A/B/C', 'Punktacja trafia do CRM razem z leadem i do platform reklamowych jako wartość.']].map(([t, d], i) => <li class="card !p-4"><span class="text-xs font-bold text-ember">KROK {i + 1}</span><p class="mt-1 font-extrabold text-navy">{t}</p><p class="mt-1 text-mute">{d}</p></li>)}
+    </ol>
+
+    <h2 class="mt-14 text-2xl">2. Punktacja</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Pytanie</th><th class="p-3">Odpowiedź</th><th class="p-3 text-right">Punkty</th></tr></thead>
+      <tbody>{score.map(([q, a, p]) => <tr class:list={['border-t border-navy/10', q && 'border-t-2 border-navy/20']}><th class="p-3 font-bold text-navy">{q}</th><td class="p-3">{a}</td><td class="p-3 text-right font-bold">{p}</td></tr>)}</tbody></table></div>
+    <p class="mt-2 text-xs text-mute">Wagi są punktem startu. Po 2–3 miesiącach porównaj je z faktyczną sprzedażą i popraw.</p>
+
+    <h2 class="mt-14 text-2xl">3. Ocena i czas reakcji</h2>
+    <div class="mt-5 grid gap-4">
+      {grades.map(([g, r, c, sla, next, ads]) => <div class="card grid gap-4 !p-5 sm:grid-cols-[auto_1fr]"><div class:list={['flex h-16 w-16 flex-col items-center justify-center rounded-2xl text-white', c]}><span class="text-2xl font-extrabold leading-none">{g}</span><span class="text-[10px] font-bold">{r}</span></div><dl class="grid gap-2 text-sm md:grid-cols-3"><div><dt class="font-bold text-navy">Kontakt</dt><dd class="text-mute">{sla}</dd></div><div><dt class="font-bold text-navy">Następny krok</dt><dd class="text-mute">{next}</dd></div><div><dt class="font-bold text-navy">Sygnał dla reklam</dt><dd class="text-mute">{ads}</dd></div></dl></div>)}
+    </div>
+
+    <h2 class="mt-14 text-2xl">4. Kto o co pyta</h2>
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      {split.map(([t, items]) => <div class="card !p-5"><h3 class="text-lg">{t}</h3><ul class="mt-3 grid gap-2 text-sm">{(items as string[]).map((i) => <li class="tick">{i}</li>)}</ul></div>)}
+    </div>
+
+    <h2 class="mt-14 text-2xl">5. Reklamy Meta: dziesięć różnych koncepcji</h2>
+    <p class="mt-2 text-mute">Dziś jest dziesięć filmów o jednej budowie (hook eksperta i montaż opinii). Dla systemu to jedna koncepcja. Poniżej dziesięć różnych.</p>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[760px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Koncepcja</th><th class="p-3">Pierwsze zdanie</th><th class="p-3">Co widać</th><th class="p-3">Dokąd</th></tr></thead>
+      <tbody>{meta.map(([k, h, w, d]) => <tr class="border-t border-navy/10 align-top"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3 font-semibold">{h}</td><td class="p-3 text-mute">{w}</td><td class="p-3 text-mute">{d}</td></tr>)}</tbody></table></div>
+
+    <h2 class="mt-14 text-2xl">6. Google Ads: kampanie według intencji</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[680px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Kampania</th><th class="p-3">Przykładowe frazy</th><th class="p-3">Strona docelowa i uwagi</th></tr></thead>
+      <tbody>{google.map(([k, f, s]) => <tr class="border-t border-navy/10 align-top"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{f}</td><td class="p-3 text-mute">{s}</td></tr>)}</tbody></table></div>
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <div><h3 class="text-lg">Nagłówki do reklam w wyszukiwarce</h3><ul class="mt-3 grid gap-1.5 text-sm">{headlines.map((h) => <li class="rounded-lg border border-navy/10 bg-white px-3 py-2 font-semibold text-navy">{h}</li>)}</ul></div>
+      <div><h3 class="text-lg">Wykluczające słowa kluczowe</h3><ul class="mt-3 grid gap-1.5 text-sm">{negatives.map((n) => <li class="rounded-lg border border-navy/10 bg-sand px-3 py-2 text-ink">{n}</li>)}</ul></div>
+    </div>
+
+    <h2 class="mt-14 text-2xl">7. Co odsyłać do platform</h2>
+    <ul class="mt-4 grid gap-2 text-sm">
+      <li class="tick">Z formularza: zdarzenie leada z oceną A/B/C i wartością (100 / 30 / 5).</li>
+      <li class="tick">Z CRM: „rozmowa odbyta”, „spotkanie umówione”, „umowa”. Każde z identyfikatorem kliknięcia albo zahaszowanym telefonem i e-mailem.</li>
+      <li class="tick">Kampanie sprzedażowe optymalizuj pod etap, który zdarza się co najmniej kilkanaście razy w miesiącu. Zwykle to „spotkanie umówione”, nie „umowa”.</li>
+      <li class="tick">Kampanie na materiały PDF mają własne zdarzenie i nie mieszają się z kampaniami sprzedażowymi.</li>
+    </ul>
+  </div></section>
+</Base>

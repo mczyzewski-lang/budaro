@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // strony reklamowe i wydruki PDF nie idą do indeksu
-      filter: (page) => !page.includes('/lp/') && !page.includes('/druk/') && !page.includes('/wycena/'),
+      filter: (page) => !page.includes('/lp/') && !page.includes('/druk/') && !page.includes('/wycena/') && !page.includes('/podglad/'),
     }),
   ],
   vite: { plugins: [tailwindcss()] },

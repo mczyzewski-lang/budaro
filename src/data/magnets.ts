@@ -24,14 +24,14 @@ const list = {
   'katalog-z-cenami': m({
     stage: 'wybor', featured: true,
     title: 'Katalog domów Budaro z cenami',
-    pitch: 'Pięć modeli od 40 do 115 m², rzuty, parametry, zakres trzech pakietów i ceny netto oraz brutto w jednym pliku.',
-    bullets: ['Ceny „od” wszystkich modeli, netto i brutto', 'Rzuty parteru i piętra', 'Co wchodzi w pakiet Podstawowy, Deweloperski i Deweloperski Plus', 'Warianty elewacji'],
+    pitch: 'Sześć modeli od 40 do 115 m², rzuty, parametry, zakres trzech pakietów i ceny netto oraz brutto w jednym pliku.',
+    bullets: ['Ceny „od” wszystkich modeli, netto i brutto', 'Rzuty wszystkich kondygnacji', 'Co wchodzi w pakiet Podstawowy, Deweloperski i Deweloperski Plus', 'Warianty elewacji'],
   }),
   'rzuty-domow': m({
     stage: 'wybor',
     title: 'Rzuty wszystkich domów Budaro w jednym pliku',
-    pitch: 'Dziesięć rzutów w dużym formacie do wydrukowania. Porównaj układy, narysuj meble i sprawdź, który dom pasuje do Twojej rodziny.',
-    bullets: ['Rzuty parteru i piętra pięciu modeli', 'Powierzchnie i liczba pomieszczeń obok każdego rzutu', 'Miejsce na własne notatki', 'Format A4 do wydruku'],
+    pitch: 'Jedenaście rzutów w dużym formacie do wydrukowania. Porównaj układy, narysuj meble i sprawdź, który dom pasuje do Twojej rodziny.',
+    bullets: ['Rzuty parteru i piętra sześciu modeli', 'Powierzchnie i liczba pomieszczeń obok każdego rzutu', 'Miejsce na własne notatki', 'Format A4 do wydruku'],
   }),
   'pytania-do-wykonawcy': m({
     stage: 'wybor', featured: true,

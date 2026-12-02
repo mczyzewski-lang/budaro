@@ -1,7 +1,6 @@
 // Parametry i ceny "od" ze starej strony budaro.pl (pakiet Podstawowy, netto + 8% VAT).
-// Dom parterowy Modern Harmony 59 pominięty celowo — pozycjonowanie: domy z piętrem / antresolą.
 export type Model = {
-  slug: string; name: string; size: number; type: 'pietrowy' | 'antresola';
+  slug: string; name: string; size: number; type: 'pietrowy' | 'antresola' | 'parterowy';
   priceFrom: number; tagline: string; desc: string; forWhom: string;
   footprint: string; usable: string; total: string; rooms: string; height: string; roof: string;
   permit: string; images: string[]; plans: { label: string; file: string }[]; video?: string;
@@ -27,6 +26,16 @@ export const models: Model[] = [
     permit: 'do 35 m² zabudowy',
     images: ['family-1', 'family-3', 'family-2', 'family-4', 'family-5'],
     plans: [{ label: 'Parter', file: 'modernfamily-rzut-parter' }, { label: 'Poddasze', file: 'modernfamily-rzut-poddasze' }],
+  },
+  {
+    slug: 'modern-harmony-59', name: 'Modern Harmony', size: 59, type: 'parterowy', priceFrom: 257900,
+    tagline: 'Dom parterowy bez schodów',
+    desc: 'Wszystko na jednym poziomie: otwarty salon z kuchnią i wydzielona część prywatna. Duże przeszklenie w ścianie szczytowej i szerokie drzwi tarasowe łączą wnętrze z ogrodem.',
+    forWhom: 'Dla pary lub małej rodziny, także dla osób, które nie chcą schodów.',
+    footprint: '70 m²', usable: '59,3 m²', total: '70 m²', rooms: '2–3', height: '4,98 m', roof: '25°',
+    permit: 'do 70 m² zabudowy',
+    images: ['harmony59-1', 'harmony59-2', 'harmony59-3', 'harmony59-4', 'harmony59-5'],
+    plans: [{ label: 'Parter', file: 'modernharmony59-rzut-parter' }],
   },
   {
     slug: 'modern-heaven-63', name: 'Modern Heaven', size: 63, type: 'pietrowy', priceFrom: 229635,

@@ -19,6 +19,7 @@ Ceny dotyczą pakietu Podstawowego i zawierają formalności, płytę fundamento
 |---|---|---|---|
 | [Modern Oasis 40 m²](/domy/modern-oasis-40/) | 31–33 m² | 229 635 zł | 248 006 zł |
 | [Modern Family 53 m²](/domy/modern-family-53/) | 44–47 m² | 234 635 zł | 253 406 zł |
+| [Modern Harmony 59 m², parterowy](/domy/modern-harmony-59/) | 59,3 m² | 257 900 zł | 278 532 zł |
 | [Modern Heaven 63 m²](/domy/modern-heaven-63/) | 47–49 m² | 229 635 zł | 248 006 zł |
 | [Modern Harmony 83 m²](/domy/modern-harmony-83/) | 74,65 m² | 333 300 zł | 359 964 zł |
 | [Modern Harmony XL 115 m²](/domy/modern-harmony-115/) | 105 m² | 400 500 zł | 432 540 zł |

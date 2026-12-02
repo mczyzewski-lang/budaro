@@ -148,7 +148,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
     const hasPlot = () => a.plot === 'own' || a.plot === 'buying';
     const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'budget', 'finance', 'start', 'teaser'];
     let cur = 'stage', started = false;
-    const recommend = (): M => models[{ '1': 0, '2': 2, '3': 3, '4': 4, big: 4 }[a.bedrooms] ?? 2];
+    const recommend = (): M => models.find((x) => x.slug === ({ '1': 'modern-oasis-40', '2': 'modern-heaven-63', '3': 'modern-harmony-83', '4': 'modern-harmony-115', big: 'modern-harmony-115' }[a.bedrooms] ?? 'modern-heaven-63'))!;
     const gross = (m: M) => Math.round(m.priceFrom * (1 + vat));
 
     function score() {

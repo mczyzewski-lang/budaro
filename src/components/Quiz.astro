@@ -41,7 +41,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
       {models.map((m) => (
         <button class="opt !p-0 overflow-hidden text-left" data-v={m.slug}>
           <Image src={img('modele/' + m.images[0])} alt="" widths={[320, 640]} sizes="320px" class="h-28 w-full object-cover" />
-          <span class="block p-4"><span class="block font-extrabold">{fullName(m)}</span><span class="block text-sm font-normal text-mute">{m.usable} użytkowej · {m.type === 'antresola' ? 'z antresolą' : 'z piętrem'}</span><span class="mt-1 block text-sm font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
+          <span class="block p-4"><span class="block font-extrabold">{fullName(m)}</span><span class="block text-sm font-normal text-mute">{m.usable} użytkowej · {{ antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' }[m.type]}</span><span class="mt-1 block text-sm font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
         </button>
       ))}
       <button class="opt sm:col-span-2" data-v="unknown">Nie wiem, doradźcie mi</button>

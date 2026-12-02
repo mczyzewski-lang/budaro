@@ -1,0 +1,251 @@
+---
+// Wariant wg researchu GPT: "Plan Budowy Domu 360°". Etap 1 = diagnoza inwestycji (7 kroków),
+// potem rekomendowany dom + wstępny koszt, dopiero potem kontakt i pełny plan. Punktacja: działka 25,
+// termin 25, budżet 30, finansowanie 20; etap zakupowy służy tylko do segmentacji. Pośrednie wartości punktów
+// i progi klas są założeniem (GPT podał tylko maksima i przykład 95 pkt = A).
+import { models, fullName } from '../data/models';
+import { site } from '../data/site';
+import { img } from '../data/img';
+import { getImage } from 'astro:assets';
+const data = await Promise.all(models.map(async (m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom, usable: m.usable, rooms: m.rooms, tagline: m.tagline,
+  img: (await getImage({ src: img('modele/' + m.images[0]), width: 720 })).src })));
+const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV Modules Sp. z o.o. (Budaro) w sprawie planu budowy domu.';
+---
+<section id="quiz" class="quiz gq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8" data-models={JSON.stringify(data)} data-vat={site.vat} data-consent={consent}>
+  <div class="mb-6 flex items-center gap-3" data-progress-wrap>
+    <button type="button" data-back class="hidden rounded-lg border border-navy/15 px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy/40">← Wstecz</button>
+    <div class="h-2 flex-1 overflow-hidden rounded-full bg-navy/10"><div data-bar class="h-full w-0 rounded-full bg-ember transition-all"></div></div>
+    <span data-count class="text-xs font-bold text-mute"></span>
+  </div>
+
+  <div data-step="stage">
+    <h2 class="text-2xl">Na jakim etapie planowania budowy domu jesteś?</h2>
+    <p class="mt-1 text-mute">Dopasujemy kolejne kroki do Twojej sytuacji.</p>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="inspiration">Szukam inspiracji i poznaję możliwości</button>
+      <button class="opt" data-v="costs">Sprawdzam koszty budowy i dostępne technologie</button>
+      <button class="opt" data-v="comparing">Porównuję projekty oraz oferty wykonawców</button>
+      <button class="opt" data-v="ready">Szukam wykonawcy, chcę rozpocząć budowę</button>
+    </div>
+  </div>
+  <div data-step="plot" hidden>
+    <h2 class="text-2xl">Jak wygląda sprawa działki?</h2>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="own">Mam działkę</button>
+      <button class="opt" data-v="buying">Kupuję konkretną działkę</button>
+      <button class="opt" data-v="searching">Szukam działki</button>
+      <button class="opt" data-v="none">Nie mam i na razie nie szukam</button>
+    </div>
+  </div>
+  <form data-step="place" hidden novalidate>
+    <h2 class="text-2xl">Gdzie leży działka?</h2>
+    <p class="mt-1 text-mute">Wstępnie ocenimy możliwość zabudowy i policzymy transport.</p>
+    <label class="mt-5 block text-sm font-bold text-navy" for="gq-postal">Kod pocztowy lub miejscowość</label>
+    <input id="gq-postal" name="postal" placeholder="np. 62-020 albo Swarzędz" class="field mt-1.5" />
+    <fieldset class="mt-4"><legend class="text-sm font-bold text-navy">Czy działka ma plan miejscowy albo warunki zabudowy? <span class="font-normal text-mute">(opcjonalnie)</span></legend>
+      <div class="mt-1.5 grid grid-cols-3 gap-2 text-sm font-semibold text-navy">
+        {[['yes', 'Tak'], ['no', 'Nie'], ['unknown', 'Nie wiem']].map(([v, l]) => <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-navy/15 px-3 py-2.5 has-[:checked]:border-ember has-[:checked]:bg-sun-100"><input type="radio" name="mpzp" value={v} class="accent-[#e8502f]" />{l}</label>)}
+      </div>
+    </fieldset>
+    <button class="btn-primary mt-5 w-full">Dalej</button>
+  </form>
+  <div data-step="bedrooms" hidden>
+    <h2 class="text-2xl">Ile sypialni potrzebujesz?</h2>
+    <p class="mt-1 text-mute">Na tej podstawie dobierzemy jeden z naszych domów.</p>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="1">Jedna, dom dla jednej osoby lub pary</button>
+      <button class="opt" data-v="2">Dwie</button>
+      <button class="opt" data-v="3">Trzy</button>
+      <button class="opt" data-v="4">Cztery lub więcej</button>
+      <button class="opt" data-v="big">Potrzebuję domu większego niż 120 m²</button>
+    </div>
+  </div>
+  <div data-step="budget" hidden>
+    <h2 class="text-2xl">Jaki budżet zakładasz na całą inwestycję?</h2>
+    <p class="mt-1 text-mute">Dom, fundament, instalacje i wykończenie. Bez ceny działki.</p>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="250">Do 250 tys. zł</button>
+      <button class="opt" data-v="350">250–350 tys. zł</button>
+      <button class="opt" data-v="450">350–450 tys. zł</button>
+      <button class="opt" data-v="600">450–600 tys. zł</button>
+      <button class="opt" data-v="9999">Powyżej 600 tys. zł</button>
+      <button class="opt" data-v="0">Jeszcze nie wiem</button>
+    </div>
+  </div>
+  <div data-step="finance" hidden>
+    <h2 class="text-2xl">Skąd będą pieniądze na budowę?</h2>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="cash">Mam dostępne środki</button>
+      <button class="opt" data-v="approved">Mam decyzję kredytową albo wniosek w banku</button>
+      <button class="opt" data-v="credit">Wezmę kredyt, jeszcze nie zacząłem formalności</button>
+      <button class="opt" data-v="sell">Najpierw muszę sprzedać mieszkanie</button>
+      <button class="opt" data-v="unknown">Jeszcze nie wiem</button>
+    </div>
+  </div>
+  <div data-step="start" hidden>
+    <h2 class="text-2xl">Kiedy chcesz rozpocząć budowę?</h2>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="0-3">W ciągu 3 miesięcy</button>
+      <button class="opt" data-v="3-6">Za 3–6 miesięcy</button>
+      <button class="opt" data-v="6-12">Za 6–12 miesięcy</button>
+      <button class="opt" data-v="12+">Za ponad rok</button>
+      <button class="opt" data-v="unknown">Nie wiem</button>
+    </div>
+  </div>
+
+  <form data-step="teaser" hidden novalidate>
+    <p class="eyebrow">Wstępny wynik</p>
+    <h2 class="mt-1 text-2xl" data-t-title></h2>
+    <div class="mt-4 overflow-hidden rounded-2xl border border-navy/10">
+      <img data-t-img alt="" class="aspect-[16/9] w-full object-cover" />
+      <div class="p-4"><p class="font-extrabold text-navy" data-t-name></p><p class="text-sm text-mute" data-t-desc></p><p class="mt-2 text-xl font-extrabold text-navy" data-t-price></p><p class="text-xs text-mute">Pakiet Podstawowy z fundamentem, transportem i montażem.</p></div>
+    </div>
+    <p class="mt-5 font-extrabold text-navy">Podaj dane, a przygotujemy pełny Plan Budowy Domu 360°</p>
+    <ul class="mt-2 grid gap-1 text-sm text-ink"><li class="tick">Koszty do doliczenia poza ceną domu</li><li class="tick">Wstępna ocena działki</li><li class="tick">Harmonogram z orientacyjną datą wprowadzenia</li><li class="tick">Kolejne kroki i finansowanie</li></ul>
+    <label class="mt-4 block text-sm font-bold text-navy" for="gq-name">Imię</label>
+    <input id="gq-name" name="name" autocomplete="given-name" class="field mt-1.5" />
+    <label class="mt-3 block text-sm font-bold text-navy" for="gq-phone">Telefon</label>
+    <input id="gq-phone" name="phone" type="tel" autocomplete="tel" class="field mt-1.5" />
+    <label class="mt-3 block text-sm font-bold text-navy" for="gq-email">E-mail</label>
+    <input id="gq-email" name="email" type="email" autocomplete="email" class="field mt-1.5" />
+    <input name="company_site" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
+    <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consent} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
+    <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
+    <button class="btn-primary mt-5 w-full" data-submit>Przygotuj mój plan budowy</button>
+    <p class="mt-2 text-center text-xs text-mute">Bezpłatnie i bez zobowiązań</p>
+  </form>
+
+  <div data-step="result" hidden>
+    <p class="eyebrow">Plan Budowy Domu 360°</p>
+    <h2 class="mt-1 text-2xl sm:text-3xl" data-r-title></h2>
+    <ol class="mt-5 grid gap-3" data-r-plan></ol>
+    <p class="mt-5 font-extrabold text-navy">Co chcesz zrobić teraz?</p>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <a data-r-2a href="/domy/" class="card !p-4 hover:border-ember"><span class="text-xs font-bold text-ember">ETAP 2A</span><span class="block font-extrabold text-navy">Szczegółowa konfiguracja domu</span><span class="block text-sm text-mute">Układ, pakiet, elewacja, rzuty</span></a>
+      <a href="/materialy/" class="card !p-4 hover:border-ember"><span class="text-xs font-bold text-ember">ETAP 2B</span><span class="block font-extrabold text-navy">Przygotowanie do inwestycji</span><span class="block text-sm text-mute">Działka, budżet, formalności, kredyt</span></a>
+    </div>
+  </div>
+
+  <aside data-crm hidden class="mt-6 rounded-2xl border-2 border-dashed border-navy/30 bg-navy/[0.03] p-5 text-sm">
+    <p class="text-xs font-bold uppercase tracking-wider text-ember">Podgląd wewnętrzny: karta leada w CRM (model GPT)</p>
+    <div class="mt-3 flex items-center gap-4"><span data-crm-grade class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl font-extrabold text-white"></span><div><p class="font-extrabold text-navy" data-crm-head></p><p class="text-mute" data-crm-sla></p></div></div>
+    <dl class="mt-4 grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-crm-list></dl>
+    <p class="mt-4"><span class="font-bold text-navy">Główna przeszkoda (constraint): </span><span data-crm-constraint class="font-bold text-ember"></span></p>
+    <p><span class="font-bold text-navy">Następny krok: </span><span data-crm-next></span></p>
+  </aside>
+</section>
+
+<script>
+  import { sendLead, normalizePhone, validEmail, track, trackLead } from '../scripts/lead';
+  const root = document.querySelector<HTMLElement>('.gq');
+  if (root) {
+    type M = { slug: string; name: string; priceFrom: number; usable: string; rooms: string; tagline: string; img: string };
+    const models: M[] = JSON.parse(root.dataset.models!), vat = Number(root.dataset.vat);
+    const a: Record<string, string> = {};
+    const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
+    const fmt = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const hasPlot = () => a.plot === 'own' || a.plot === 'buying';
+    const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'budget', 'finance', 'start', 'teaser'];
+    let cur = 'stage', started = false;
+    const recommend = (): M => models[{ '1': 0, '2': 2, '3': 3, '4': 4, big: 4 }[a.bedrooms] ?? 2];
+    const gross = (m: M) => Math.round(m.priceFrom * (1 + vat));
+
+    function score() {
+      const m = recommend(), b = Number(a.budget) * 1000, need = gross(m);
+      const plot = { own: 25, buying: 18, searching: 8, none: 0 }[a.plot] ?? 0;
+      const start = { '0-3': 25, '3-6': 20, '6-12': 12, '12+': 4, unknown: 0 }[a.start] ?? 0;
+      const budget = !b ? 10 : b >= need ? 30 : b >= need * 0.85 ? 18 : 5;
+      const fin = { cash: 20, approved: 15, credit: 10, sell: 6, unknown: 3 }[a.finance] ?? 0;
+      const total = plot + start + budget + fin, fit = a.bedrooms !== 'big';
+      const grade = !fit ? 'D' : total >= 75 ? 'A' : total >= 50 ? 'B' : total >= 25 ? 'C' : 'D';
+      const constraint = !fit ? ['Poza ofertą (dom powyżej 120 m²)', 'Nie przekazywać do sprzedaży. Uczciwa informacja i materiały.']
+        : a.plot === 'searching' || a.plot === 'none' ? ['Brak działki', 'Checklista zakupu działki, pomoc w ocenie wybranej nieruchomości.']
+        : b && b < need * 0.85 ? ['Budżet poniżej wybranego domu', 'Porównanie dwóch domów: rekomendowanego i mniejszego.']
+        : !b ? ['Nieznajomość budżetu', 'Wstępny kosztorys całej inwestycji.']
+        : a.finance === 'credit' || a.finance === 'sell' || a.finance === 'unknown' ? ['Brak potwierdzonego finansowania', 'Kontakt do partnera kredytowego.']
+        : a.start === '12+' || a.start === 'unknown' ? ['Odległy termin budowy', 'Automatyczna edukacja i zaplanowana reaktywacja.']
+        : a.stage === 'comparing' ? ['Porównywanie wykonawców', 'Porównanie zakresów ofert i gwarancji.']
+        : ['Brak przeszkód', 'Spotkanie z handlowcem.'];
+      return { total, grade, constraint, parts: { plot, start, budget, fin } };
+    }
+
+    function show(name: string) {
+      cur = name; steps.forEach((s) => (s.hidden = s.dataset.step !== name));
+      const p = path(), i = p.indexOf(name), done = name === 'result', n = p.length - 1;
+      $('[data-progress-wrap]').classList.toggle('hidden', done);
+      $('[data-back]').classList.toggle('hidden', i <= 0);
+      $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / n) * 100)) + '%';
+      $('[data-count]').textContent = done || name === 'teaser' ? '' : `Krok ${i + 1} z ${n}`;
+      steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
+      if (name === 'teaser') {
+        const m = recommend();
+        $('[data-t-title]').textContent = a.bedrooms === 'big' ? 'Nasz największy dom ma 105 m² powierzchni użytkowej' : 'Do Twoich potrzeb pasuje ten dom';
+        $<HTMLImageElement>('[data-t-img]').src = m.img; $('[data-t-name]').textContent = m.name;
+        $('[data-t-desc]').textContent = `${m.tagline}. ${m.usable} powierzchni użytkowej, ${m.rooms} pomieszczeń.`;
+        $('[data-t-price]').textContent = `od ${fmt(gross(m))} brutto`;
+      }
+      track('quiz_step', { quiz_step: name, quiz_step_index: i + 1, quiz_version: 'gpt' });
+      if (started) root!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    const next = () => { const p = path(); show(p[p.indexOf(cur) + 1]); };
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement, opt = t.closest<HTMLElement>('.opt');
+      if (opt) { if (!started) { started = true; track('quiz_start', { quiz_version: 'gpt' }); } a[cur] = opt.dataset.v!; next(); return; }
+      if (t.closest('[data-back]')) { const p = path(); show(p[Math.max(0, p.indexOf(cur) - 1)]); }
+    });
+    const place = $<HTMLFormElement>('[data-step="place"]');
+    place.addEventListener('submit', (e) => { e.preventDefault(); const f = place.elements as any; a.postal = f.postal.value.trim(); a.mpzp = f.mpzp.value || ''; next(); });
+
+    const form = $<HTMLFormElement>('[data-step="teaser"]');
+    const err = (m: string, field?: HTMLElement) => { const p = $('[data-err]', form); p.textContent = m; p.classList.toggle('hidden', !m); field?.focus(); };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = form.elements as any, name = f.name.value.trim(), phone = normalizePhone(f.phone.value), email = f.email.value.trim();
+      if (!name) return err('Podaj imię.', f.name);
+      if (!phone) return err('Podaj poprawny numer telefonu, np. 600 100 200.', f.phone);
+      if (!validEmail(email)) return err('Podaj poprawny adres e-mail, na niego wyślemy plan.', f.email);
+      if (!f.consent.checked) return err('Zaznacz zgodę na kontakt.', f.consent);
+      err('');
+      const m = recommend(), { total, grade, constraint, parts } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
+      const btn = $<HTMLButtonElement>('[data-submit]', form); btn.disabled = true;
+      const res = await sendLead({ formKey: 'quiz-gpt', segment, hp: f.company_site.value, consentText: root!.dataset.consent!, contact: { first_name: name, phone, email, postal_code: a.postal || null },
+        answers: { stage: a.stage, plot: a.plot, mpzp: a.mpzp || null, bedrooms: a.bedrooms, budget_up_to_k: a.budget, financing: a.finance, buildStart: a.start, recommended_model: m.slug, lead_score: total, lead_grade: grade, constraint: constraint[0] } });
+      btn.disabled = false;
+      if (!res.ok) return err('Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
+      trackLead(res.eventId, 'quiz-gpt', segment, { A: 100, B: 30, C: 5, D: 0 }[grade]!, res.demo);
+      track('quiz_complete', { quiz_version: 'gpt', lead_grade: grade, lead_score: total });
+
+      // orientacyjna data: start budowy + ok. 45 dni formalności + 90 dni realizacji
+      const offset = { '0-3': 1, '3-6': 4, '6-12': 9, '12+': 14, unknown: 6 }[a.start] ?? 6, d = new Date(); d.setMonth(d.getMonth() + offset + 5);
+      const when = d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+      const plotTxt = a.plot === 'own' || a.plot === 'buying'
+        ? (a.mpzp === 'yes' ? 'Działka z planem miejscowym lub warunkami zabudowy: dobry punkt wyjścia. Sprawdzimy linię zabudowy, kąt dachu i dojazd dla dźwigu.' : 'Sprawdzimy plan miejscowy albo możliwość uzyskania warunków zabudowy oraz dojazd dla dźwigu. Wynik podamy podczas rozmowy.')
+        : 'Nie masz jeszcze działki. Wyślemy checklistę zakupu i sprawdzimy bezpłatnie każdą działkę, którą rozważasz.';
+      const finTxt = { cash: 'Finansowanie gotowe. Możemy od razu ustalić harmonogram płatności.', approved: 'Dopasujemy etapy płatności do transz Twojego banku.', credit: 'Przygotujemy kosztorys i harmonogram na drukach banku i połączymy z doradcą kredytowym.', sell: 'Ułożymy harmonogram tak, żeby pierwsza większa płatność wypadła po sprzedaży mieszkania.', unknown: 'Zaczniemy od rozmowy z doradcą kredytowym, żeby ustalić realny budżet.' }[a.finance]!;
+      const plan: [string, string, string][] = [
+        ['1. Dopasowany projekt', m.name, `${m.tagline}. ${m.usable} powierzchni użytkowej, ${m.rooms} pomieszczeń.`],
+        ['2. Koszt inwestycji', `od ${fmt(gross(m))} brutto`, 'To cena domu w pakiecie Podstawowym z fundamentem, transportem i montażem. Do doliczenia: instalacje i wykończenie wnętrza (pakiety Deweloperski i Deweloperski Plus), przyłącza mediów, otoczenie domu. Kwoty dla Twojej działki podamy w wycenie.'],
+        ['3. Działka', a.postal || (hasPlot() ? 'Lokalizacja do potwierdzenia' : 'Do znalezienia'), plotTxt],
+        ['4. Harmonogram', `Wprowadzenie: około ${when}`, 'Założenie: około 45 dni formalności i 90 dni realizacji od ich skompletowania. Data orientacyjna, zależna od urzędu i przyłączy.'],
+        ['5. Kolejne kroki i finansowanie', constraint[0] === 'Brak przeszkód' ? 'Rozmowa z doradcą' : constraint[1].replace(/\.$/, ''), finTxt],
+      ];
+      $('[data-r-title]').textContent = `${name}, oto Twój wstępny plan`;
+      $('[data-r-plan]').innerHTML = plan.map(() => '<li class="rounded-2xl border border-navy/10 p-4"><p class="text-xs font-bold uppercase tracking-wider text-ember"></p><p class="mt-0.5 text-lg font-extrabold text-navy"></p><p class="mt-1 text-sm text-mute"></p></li>').join('');
+      $('[data-r-plan]').querySelectorAll('li').forEach((li, i) => li.querySelectorAll('p').forEach((p, j) => (p.textContent = plan[i][j])));
+      $<HTMLAnchorElement>('[data-r-2a]').href = `/domy/${m.slug}/`;
+      show('result');
+
+      const box = $('[data-crm]'); box.hidden = false;
+      const g = $('[data-crm-grade]'); g.textContent = grade; g.style.background = { A: '#059669', B: '#e9a90c', C: '#5d6878', D: '#9aa3ae' }[grade]!;
+      $('[data-crm-head]').textContent = `${name} · ${total}/100 pkt · Lead ${grade}`;
+      $('[data-crm-sla]').textContent = { A: 'HOT, priorytet sprzedażowy. Kontakt do 5 minut, potwierdzenie danych, przekazanie handlowcowi.', B: 'Kontakt tego samego dnia. Praca nad główną przeszkodą.', C: 'Sekwencja edukacyjna i zaplanowana reaktywacja.', D: 'Poza priorytetem. Materiały, bez angażowania sprzedaży.' }[grade]!;
+      const st: Record<string, string> = { inspiration: 'Szuka inspiracji', costs: 'Sprawdza koszty', comparing: 'Porównuje oferty', ready: 'Szuka wykonawcy' };
+      const rows: [string, string][] = [['Działka', `${parts.plot} / 25`], ['Termin', `${parts.start} / 25`], ['Budżet', `${parts.budget} / 30`], ['Finansowanie', `${parts.fin} / 20`], ['Etap (bez punktów)', st[a.stage]], ['Rekomendowany dom', m.name]];
+      $('[data-crm-list]').innerHTML = rows.map(() => '<div class="flex justify-between gap-3 border-b border-navy/10 py-1"><dt class="text-mute"></dt><dd class="text-right font-bold text-navy"></dd></div>').join('');
+      $('[data-crm-list]').querySelectorAll('div').forEach((div, i) => { div.children[0].textContent = rows[i][0]; div.children[1].textContent = rows[i][1]; });
+      $('[data-crm-constraint]').textContent = constraint[0]; $('[data-crm-next]').textContent = constraint[1];
+    });
+    show('stage');
+  }
+</script>

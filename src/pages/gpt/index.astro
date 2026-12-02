@@ -1,0 +1,72 @@
+---
+// WARIANT GPT: odwzorowanie rekomendacji z researchu GPT. Oferta wejściowa "Plan Budowy Domu 360°",
+// pięć pytań klienta, porównywarka domów zamiast zakładek, quiz diagnozujący gotowość inwestycyjną.
+import Base from '../../layouts/Base.astro';
+import ProofBar from '../../components/ProofBar.astro';
+import VideoTestimonials from '../../components/VideoTestimonials.astro';
+import Guarantee from '../../components/Guarantee.astro';
+import GptQuiz from '../../components/GptQuiz.astro';
+import { Image } from 'astro:assets';
+import { img } from '../../data/img';
+import { models, fullName } from '../../data/models';
+import { site, zl, brutto } from '../../data/site';
+const plan = ['Dopasowanie projektu do Twoich potrzeb', 'Szacunkowy koszt całej inwestycji', 'Wstępna ocena możliwości zabudowy działki', 'Przewidywany harmonogram budowy', 'Plan kolejnych kroków i finansowania'];
+const five = [
+  ['Czy stać mnie na taki dom?', 'Podajemy cenę każdego domu i listę kosztów, które trzeba doliczyć. Pomagamy w kredycie.'],
+  ['Czy mogę go postawić na swojej działce?', 'Sprawdzamy plan miejscowy, warunki zabudowy i dojazd, zanim cokolwiek podpiszesz.'],
+  ['Ile wyniesie koszt całej inwestycji?', 'Cena w umowie jest stała. Zakres jest spisany pozycja po pozycji.'],
+  ['Kiedy się wprowadzę?', `${site.guarantee.days} dni od skompletowania formalności albo ${site.guarantee.penalty} za każdy dzień opóźnienia.`],
+  ['Czy mogę zaufać wykonawcy?', `${site.stats.houses} zrealizowanych domów, ocena ${site.stats.rating} w Google, ${site.stats.warrantyYears} lat gwarancji na konstrukcję.`],
+];
+const rows: [string, (m: (typeof models)[number]) => string][] = [
+  ['Powierzchnia użytkowa', (m) => m.usable], ['Pomieszczenia', (m) => m.rooms], ['Powierzchnia zabudowy', (m) => m.footprint], ['Wysokość', (m) => m.height],
+  ['Cena brutto, pakiet Podstawowy', (m) => 'od ' + zl(brutto(m.priceFrom))], ['Termin realizacji', () => `${site.guarantee.days} dni od formalności`], ['Dla kogo', (m) => m.forWhom],
+];
+---
+<Base title="Wariant GPT: Plan Budowy Domu 360° | Budaro" description="Podgląd lejka zbudowanego według researchu GPT." bare noindex sticky="#quiz">
+  <p class="bg-navy-700 px-4 py-1.5 text-center text-xs font-bold text-white">WARIANT GPT · odwzorowanie rekomendacji z researchu GPT · <a href="/gpt/zalozenia/" class="underline">założenia</a> · <a href="/podglad/nowy-lejek/" class="underline">porównaj z drugim wariantem</a></p>
+
+  <section class="bg-gradient-to-b from-sun-100/60 to-white"><div class="wrap grid items-center gap-10 py-10 sm:py-16 lg:grid-cols-[1.1fr_1fr]">
+    <div>
+      <p class="eyebrow">Plan Budowy Domu 360°</p>
+      <h1 class="mt-3 text-4xl leading-[1.08] sm:text-5xl">Sprawdź, za ile i kiedy możesz zamieszkać we własnym domu.</h1>
+      <p class="mt-5 max-w-xl text-lg text-ink">W kilka minut przygotujemy wstępny plan Twojej inwestycji, dopasowany do Twojego budżetu, potrzeb i etapu budowy.</p>
+      <ul class="mt-5 grid gap-2 text-base font-semibold text-navy">{plan.map((p) => <li class="tick">{p}</li>)}</ul>
+      <a href="#quiz" class="btn-primary mt-7 !px-7 !py-4 !text-lg">Przygotuj mój plan budowy →</a>
+      <p class="mt-3 text-sm text-mute">Bezpłatnie i bez zobowiązań · 7 pytań</p>
+    </div>
+    <Image src={img('img/hero-house-reference')} alt="Dom modułowy Budaro" widths={[480, 800, 1200]} sizes="(max-width: 1024px) 100vw, 540px" loading="eager" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-2xl" />
+  </div></section>
+  <ProofBar />
+
+  <section class="section"><div class="wrap">
+    <p class="eyebrow">Nie kolejny katalog</p>
+    <h2 class="h2">Pięć pytań, na które odpowiadamy, zanim wybierzesz dom</h2>
+    <ol class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {five.map(([q, a], i) => <li class="card"><span class="text-xs font-bold text-ember">PYTANIE {i + 1}</span><h3 class="mt-1 text-lg">{q}</h3><p class="mt-2 text-sm text-mute">{a}</p></li>)}
+      <li class="flex flex-col justify-center rounded-2xl bg-navy p-6 text-white"><p class="text-lg font-extrabold text-sun">Nie sprzedajemy projektu domu.</p><p class="mt-2 text-sm text-white/80">Pomagamy przejść od marzenia o własnym domu do momentu, w którym odbierasz do niego klucze.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="section bg-sand"><div class="wrap">
+    <p class="eyebrow">Porównywarka</p>
+    <h2 class="h2">Wszystkie domy obok siebie</h2>
+    <p class="lead max-w-2xl">Ta sama miara dla każdego domu: powierzchnia użytkowa, cena brutto i termin.</p>
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-navy/10 bg-white shadow-sm">
+      <table class="w-full min-w-[980px] text-left text-sm">
+        <thead><tr><th class="w-40 p-3"></th>{models.map((m) => <th class="p-3 align-bottom"><Image src={img('modele/' + m.images[0])} alt="" widths={[240, 480]} sizes="180px" class="aspect-[4/3] w-full rounded-xl object-cover" /><a href={`/domy/${m.slug}/`} class="mt-2 block font-extrabold text-navy hover:text-ember">{fullName(m)}</a></th>)}</tr></thead>
+        <tbody>{rows.map(([k, f]) => <tr class="border-t border-navy/10 align-top"><th scope="row" class="p-3 font-bold text-navy">{k}</th>{models.map((m) => <td class:list={['p-3', k.startsWith('Cena') && 'font-extrabold text-navy']}>{f(m)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-mute">W propozycji GPT porównywarka zawiera też minimalne wymagania wobec działki, przykładowy całkowity koszt inwestycji i realizacje danego modelu. Tych danych jeszcze nie mamy.</p>
+  </div></section>
+
+  <section class="section"><div class="wrap"><p class="eyebrow">Dowód</p><h2 class="h2">Klienci, którzy przeszli tę drogę</h2><div class="mt-8"><VideoTestimonials limit={3} /></div></div></section>
+  <Guarantee />
+
+  <section class="section bg-navy"><div class="wrap">
+    <h2 class="text-center text-3xl !text-white sm:text-4xl">Przygotuj swój Plan Budowy Domu 360°</h2>
+    <p class="mx-auto mt-3 max-w-xl text-center text-white/75">7 pytań o potrzeby, możliwości i gotowość. Rekomendowany dom i wstępny koszt zobaczysz od razu.</p>
+    <div class="mt-8"><GptQuiz /></div>
+  </div></section>
+</Base>

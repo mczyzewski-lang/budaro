@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /druk/
 Disallow: /podglad/
+Disallow: /gpt/
 Sitemap: https://budaro.pl/sitemap-index.xml

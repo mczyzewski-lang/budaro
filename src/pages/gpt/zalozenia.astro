@@ -1,0 +1,146 @@
+---
+// Założenia wariantu GPT: streszczenie rekomendacji z researchu GPT w formie do pokazania zespołowi.
+// Liczby i źródła pochodzą z tekstu GPT i nie były tu weryfikowane.
+import Base from '../../layouts/Base.astro';
+const areas = [['Marketing', 'Oddzielić osoby marzące o domu od osób planujących budowę.'], ['Oferta wejściowa', 'Zamiast samego konfiguratora: indywidualny plan budowy domu.'], ['Kwalifikacja', 'Działka, budżet, finansowanie i termin realizacji.'], ['Pre-sales', 'Diagnoza gotowości inwestycyjnej, a nie tylko umówienie spotkania.'], ['Algorytmy', 'Przekazywać Google i Mecie jakość leadów, nie same formularze.']];
+const us = [['Impresa Modular', 'Dziewięcioetapowy kwalifikator: etap, działka, całkowity budżet, finansowanie, termin. Na końcu raport z kosztami i krokami.'], ['Abodu', 'Bezpłatna wstępna ocena działki, także na wideo. Potem kompleksowy koszt inwestycji.'], ['Dvele', 'Pokazuje koszt domu i edukuje o kosztach dodatkowych. Partner finansowy przed startem.'], ['Method Homes', 'Rozdziela koszt budynku od prac na działce. Cena kontraktowa przed budową.'], ['Stillwater Dwellings', 'Ceny bazowe pakietów i katalog projektów.']];
+const value = [['Wymarzony efekt', 'Zamieszkanie we własnym domu'], ['Wiara w powodzenie', 'Opinie, realizacje, gwarancje, przejrzysta umowa'], ['Czas oczekiwania', 'Konkretna data lub przedział przeprowadzki'], ['Wysiłek i wyrzeczenia', 'Pomoc z formalnościami, działką, finansowaniem i koordynacją']];
+const ads = [['Intencja zakupowa', '„Masz już działkę i szukasz wykonawcy domu?”', 'Proces od działki do domu, zaproszenie do sprawdzenia kosztów i terminu.'], ['Przejrzystość cenowa', '„Ile naprawdę kosztuje budowa domu 80 m² w 2026 roku?”', 'Koszty rozbite na budynek, fundament, instalacje i resztę. Jeden przykład.'], ['Porównanie technologii', '„Dom murowany czy modułowy? Porównajmy koszty i czas.”', 'Zestawienie na tym samym metrażu i standardzie.'], ['Przewidywalność', '„Największy problem budowy: nie wiesz, ile ostatecznie zapłacisz.”', 'Zakres umowy, harmonogram, gwarancja.'], ['Działka', '„Zanim kupisz działkę, sprawdź te cztery rzeczy.”', 'Edukacja i zaproszenie do oceny działki.'], ['Historia klienta', '„Od pustej działki do gotowego domu. Tyle kosztowało i tyle trwało.”', 'Jeden klient, jedna realizacja, konkretne liczby.'], ['Finansowanie', '„Czy dom modułowy można sfinansować kredytem hipotecznym?”', 'Proces i dopasowanie transz.'], ['Dobór domu', '„60, 80 czy 115 m²? Ile przestrzeni naprawdę potrzebujesz?”', 'Porównanie trzech projektów.'], ['Obalanie obiekcji', '„Czy dom modułowy nadaje się do mieszkania przez cały rok?”', 'Konstrukcja, izolacja, ogrzewanie, doświadczenia klientów.'], ['Opinie', '„Zapytaliśmy klientów, czy drugi raz wybraliby dom modułowy.”', 'Obecny format z montażem wypowiedzi.']];
+const sixty = [['0–5 s', 'Hook kwalifikujący', 'Masz działkę i planujesz budowę w ciągu roku?'], ['5–20 s', 'Problem klienta', 'Nie wiesz, ile to będzie kosztować, komu zaufać i kiedy się wprowadzisz.'], ['20–40 s', 'Mechanizm', 'Sześć sprawdzonych projektów, ustalony zakres i harmonogram.'], ['40–53 s', 'Dowód', 'Jedna lub dwie wypowiedzi klientów z ujęciami realizacji.'], ['53–60 s', 'Oferta wejściowa', 'Sprawdź koszt i przygotuj swój plan budowy.']];
+const google = [['Wysoka', 'producent domów modułowych, budowa domu modułowego pod klucz', 'Wycena i termin realizacji'], ['Konkretny produkt', 'dom modułowy 60 m², dom prefabrykowany 80 m²', 'Strona projektu'], ['Cenowa', 'dom modułowy 100 m² cena, koszt budowy domu', 'Kalkulator całkowitego kosztu'], ['Porównawcza', 'dom modułowy czy murowany', 'Porównanie technologii'], ['Wczesna', 'jaka działka pod dom modułowy', 'Ocena działki i poradnik'], ['Brandowa', 'Budaro opinie, Budaro ceny', 'Realizacje, opinie, konsultacja']];
+const scoring = [['Status działki', '25'], ['Termin rozpoczęcia budowy', '25'], ['Budżet dopasowany do produktu', '30'], ['Gotowość finansowania', '20']];
+const script = [['Otwarcie i kontekst', '„Widzę, że interesuje się Pan domem około 80 m². Zadam kilka krótkich pytań, żeby wycena była dopasowana.”'], ['Motywacja', '„Co sprawiło, że właśnie teraz zaczął Pan rozważać budowę domu?”'], ['Etap inwestycji', '„Co ma Pan już za sobą w przygotowaniach? Czy rozmawiał Pan z innymi wykonawcami?”'], ['Budżet i finansowanie', '„Przy tym metrażu inwestycja może wynieść około X–Y zł. Czy to odpowiada Pana założeniom? Czy finansowanie jest zapewnione?”'], ['Termin i gotowość', '„Jeśli znajdzie Pan odpowiedni dom w budżecie, kiedy chciałby Pan podpisać umowę?”'], ['Przeszkoda', '„Co najbardziej powstrzymuje Pana przed decyzją o budowie?”'], ['Następny krok', 'Spotkanie z handlowcem, ocena działki, konsultacja finansowa, materiały albo termin ponownego kontaktu.']];
+const kpi = [['Pierwsza próba kontaktu w godzinach pracy', 'Do 5 minut'], ['Uzupełnienie danych kwalifikacyjnych po rozmowie', '100%'], ['Obecność na umówionym spotkaniu', '80%+'], ['Akceptacja przekazanej szansy przez sprzedaż', '85%+'], ['Lead → kwalifikowana szansa', 'Wzrost względem dziś'], ['Sprzedaż z reaktywowanych leadów', 'Liczona osobno']];
+const constraints = [['Brak działki', 'Checklista zakupu działki, pomoc w ocenie nieruchomości'], ['Brak potwierdzonego finansowania', 'Kontakt do partnera kredytowego'], ['Nieznajomość budżetu', 'Wstępny kosztorys całej inwestycji'], ['Niezdecydowanie co do projektu', 'Porównanie dwóch rekomendowanych domów'], ['Obawy co do technologii', 'Wizyta w fabryce lub domu pokazowym'], ['Porównywanie wykonawców', 'Porównanie zakresów ofert i gwarancji'], ['Odległy termin budowy', 'Automatyczna edukacja i zaplanowana reaktywacja'], ['Brak przeszkód', 'Spotkanie z handlowcem']];
+const nurture = [['Dzień 0', 'Indywidualny plan i rekomendowany dom'], ['Dzień 1', 'Ile naprawdę kosztuje cała budowa'], ['Dzień 4', 'Historia konkretnej realizacji z kosztami'], ['Dzień 7', 'Co sprawdzić przed zakupem działki'], ['Dzień 14', 'Dom modułowy a tradycyjny'], ['Dzień 21', 'Jak wygląda finansowanie'], ['Dzień 30', 'Zaproszenie do obejrzenia domu lub fabryki'], ['Dzień 45–60', 'Aktualizacja etapu inwestycji'], ['Co miesiąc', 'Nowe realizacje, wiedza, aktualne oferty']];
+const stages = ['Lead pozyskany', 'Lead zakwalifikowany przez pre-sales', 'Szansa sprzedaży (SQL)', 'Odbyte spotkanie', 'Przygotowana oferta', 'Podpisana umowa'];
+const plan90 = [['1–14 dni', 'Pomiar i kwalifikacja', ['Pola w CRM: działka, budżet, finansowanie, termin, przeszkoda', 'Analiza ostatnich 300–500 leadów', 'Skrypt pre-sales', 'Koszt kwalifikowanego leada osobno dla Mety i Google', 'Start wysyłki zdarzeń offline']], ['15–30 dni', 'Nowy mechanizm konwersji', ['Plan Budowy Domu 360°', 'Krótszy quiz kwalifikacyjny', 'Punktacja leadów', 'Dynamiczne podsumowanie dla klienta', 'Pięć nowych koncepcji reklam Meta']], ['31–60 dni', 'Optymalizacja kampanii', ['Landingi pod intencje Google', 'Test optymalizacji pod SQL', 'Segmentacja nurturingu', 'Automatyczna reaktywacja']], ['61–90 dni', 'Usuwanie przeszkód', ['Analiza utraconych szans', 'Korekta punktacji', 'Partnerstwa finansowe i pomoc w ocenie działek', 'Skalowanie najlepszych kampanii']]];
+const diff = [
+  ['Obietnica wejściowa', '„Sprawdź, za ile i kiedy możesz zamieszkać”: plan inwestycji', '„Sprawdź działkę i cenę”: sprawdzenie działki plus cena'],
+  ['Pierwsze pytanie', 'Etap planowania (bez punktów, tylko segmentacja)', 'Etap z działką w odpowiedzi (40 pkt, rozdziela ścieżki)'],
+  ['Punktacja', 'Działka 25, termin 25, budżet 30, finansowanie 20', 'Etap 40, termin 25, finansowanie 25, działka 10'],
+  ['Budżet', 'Osobne pytanie o kwotę na całą inwestycję', 'Pytanie o finansowanie przy pokazanej cenie wybranego domu'],
+  ['Dobór domu', 'Quiz rekomenduje dom na podstawie sypialni', 'Klient sam wybiera dom z cenami'],
+  ['Osoby bez działki', 'Przechodzą cały quiz i podają telefon; mogą być dobrym leadem', 'Krótka ścieżka: tylko e-mail, bez telefonu'],
+  ['Kiedy kontakt', 'Po pokazaniu rekomendowanego domu i ceny', 'Przed ceną, ostatni krok'],
+  ['Wynik dla klienta', 'Plan w pięciu punktach z orientacyjną datą wprowadzenia', 'Cena, uwagi do działki, trzy kroki do rozmowy'],
+  ['Karta w CRM', 'Punkty w czterech kryteriach i główna przeszkoda', 'Ocena, czas reakcji i pierwsze pytanie do rozmowy'],
+  ['Strona', 'Pięć pytań klienta i porównywarka domów', 'Oferta w jednym miejscu, gwarancja, „dla kogo to nie jest”'],
+];
+---
+<Base title="Wariant GPT: założenia | Budaro" description="Założenia lejka według researchu GPT." bare noindex sticky={false}>
+  <section class="section"><div class="wrap max-w-5xl">
+    <p class="eyebrow">Dokument roboczy · wariant GPT</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Sprzedawać sprawdzenie, czy klient jest w stanie zbudować dom</h1>
+    <p class="lead max-w-3xl">Teza researchu GPT: marketing jest dziś ustawiony pod osoby zainteresowane domami, a powinien być ustawiony pod osoby zainteresowane realizacją inwestycji. Liczby i źródła na tej stronie pochodzą z tekstu GPT i nie były tu sprawdzane.</p>
+    <div class="mt-6 flex flex-wrap gap-3"><a href="/gpt/" class="btn-primary">Otwórz landing i quiz GPT →</a><a href="/podglad/" class="btn-ghost">Założenia drugiego wariantu</a></div>
+
+    <h2 class="mt-14 text-2xl">Dwa warianty obok siebie</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3"></th><th class="p-3 text-sun">Wariant GPT (/gpt/)</th><th class="p-3">Wariant pierwszy (/podglad/nowy-lejek/)</th></tr></thead>
+      <tbody>{diff.map(([k, g, c]) => <tr class="border-t border-navy/10 align-top"><th class="p-3 font-bold text-navy">{k}</th><td class="bg-sun-100/50 p-3">{g}</td><td class="p-3 text-mute">{c}</td></tr>)}</tbody></table></div>
+
+    <h2 class="mt-14 text-2xl">1. Pięć obszarów do poprawy</h2>
+    <ol class="mt-5 grid gap-3 md:grid-cols-5">{areas.map(([t, d], i) => <li class="card !p-4"><span class="text-xs font-bold text-ember">{i + 1}</span><p class="font-extrabold text-navy">{t}</p><p class="mt-1 text-sm text-mute">{d}</p></li>)}</ol>
+    <p class="mt-4 rounded-xl bg-sun-100 p-4 text-sm font-semibold text-navy">Sześć projektów to przewaga: pozwala zbudować przewidywalny, wystandaryzowany proces zakupu, jak w firmie produktowej.</p>
+
+    <h2 class="mt-14 text-2xl">2. Wzorce z USA</h2>
+    <div class="mt-5 grid gap-3 md:grid-cols-2">{us.map(([n, d]) => <div class="card !p-4"><p class="font-extrabold text-navy">{n}</p><p class="mt-1 text-sm text-mute">{d}</p></div>)}</div>
+    <h3 class="mt-8 text-lg">Lejek amerykańskiego dewelopera (Do You Convert, III kw. 2026, według GPT)</h3>
+    <div class="mt-3 grid gap-2">
+      {[['Pozyskane leady', 1000, 100], ['Umówione spotkania (43%)', 430, 43], ['Sprzedane domy (19% spotkań)', 82, 8.2]].map(([l, n, w]) => <div class="flex items-center gap-3"><div class="h-9 rounded-lg bg-ember" style={`width:${w}%;min-width:8px`}></div><span class="whitespace-nowrap text-sm font-bold text-navy">{n} · <span class="font-normal text-mute">{l}</span></span></div>)}
+    </div>
+    <p class="mt-3 text-sm text-mute">Ilustracja benchmarku, nie prognoza. 21% spotkań pochodziło z leadów starszych niż 45 dni, stąd nacisk na reaktywację bazy. Płatne wyszukiwanie a social w badaniu 44 kont firm budowlanych z Australii i Nowej Zelandii: 17,8% wobec 14% leadów kwalifikowanych.</p>
+
+    <h2 class="mt-14 text-2xl">3. Równanie wartości Hormoziego dla Budaro</h2>
+    <dl class="mt-5 grid gap-3 md:grid-cols-4">{value.map(([k, v]) => <div class="card !p-4"><dt class="text-xs font-bold uppercase tracking-wider text-ember">{k}</dt><dd class="mt-1 font-semibold text-navy">{v}</dd></div>)}</dl>
+    <p class="mt-4 text-sm text-mute">Produkt główny to budowa domu. Produkt wejściowy to plan jego budowy: nie katalog, nie konsultacja, nie konfigurator kolorów.</p>
+
+    <h2 class="mt-14 text-2xl">4. Meta: dziesięć motywacji zamiast dziesięciu wykonań</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">#</th><th class="p-3">Kierunek</th><th class="p-3">Hook</th><th class="p-3">Treść</th></tr></thead>
+      <tbody>{ads.map(([k, h, t], i) => <tr class="border-t border-navy/10 align-top"><td class="p-3 font-bold text-ember">{String(i + 1).padStart(2, '0')}</td><th class="p-3 font-bold text-navy">{k}</th><td class="p-3 font-semibold">{h}</td><td class="p-3 text-mute">{t}</td></tr>)}</tbody></table></div>
+    <h3 class="mt-8 text-lg">Struktura filmu 60 sekund do przetestowania</h3>
+    <ol class="mt-3 grid gap-2 md:grid-cols-5">{sixty.map(([t, n, d]) => <li class="rounded-xl border border-navy/10 bg-white p-3"><span class="text-xs font-bold text-ember">{t}</span><p class="font-extrabold text-navy">{n}</p><p class="mt-1 text-xs text-mute">{d}</p></li>)}</ol>
+    <p class="mt-3 text-sm text-mute">W części reklam pokazać realistyczny przedział ceny brutto. Koszt leada wzrośnie; to nie musi oznaczać gorszego wyniku.</p>
+
+    <h2 class="mt-14 text-2xl">5. Google Ads według intencji</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[640px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Intencja</th><th class="p-3">Przykładowe frazy</th><th class="p-3">Oferta docelowa</th></tr></thead>
+      <tbody>{google.map(([k, f, o]) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{f}</td><td class="p-3 text-mute">{o}</td></tr>)}</tbody></table></div>
+    <h3 class="mt-8 text-lg">Hipoteza podziału budżetu testowego</h3>
+    <div class="mt-3 flex h-12 overflow-hidden rounded-xl text-sm font-bold text-white"><div class="flex items-center justify-center bg-navy" style="width:60%">Google 60%</div><div class="flex items-center justify-center bg-ember" style="width:30%">Meta 30%</div><div class="flex items-center justify-center bg-sun-600 text-navy" style="width:10%">10%</div></div>
+    <p class="mt-2 text-sm text-mute">10% to remarketing i reaktywacja. Nie zmieniać obecnego podziału, dopóki nie policzycie kosztu kwalifikowanego klienta w obu kanałach.</p>
+
+    <h2 class="mt-14 text-2xl">6. Konfigurator 2.0: dwa etapy</h2>
+    <div class="mt-5 grid gap-3 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div class="rounded-2xl bg-navy p-5 text-white"><p class="text-xs font-bold text-sun">ETAP 1</p><p class="text-lg font-extrabold">Diagnoza inwestycji</p><p class="mt-1 text-sm text-white/75">7–8 pytań o potrzeby, możliwości i gotowość → rekomendowany dom i wstępny koszt → dane kontaktowe i plan.</p></div>
+      <div class="card !p-5"><p class="text-xs font-bold text-ember">ETAP 2A</p><p class="font-extrabold text-navy">Szczegółowa konfiguracja</p><p class="mt-1 text-sm text-mute">Opcje, instalacje, wykończenie.</p></div>
+      <div class="card !p-5"><p class="text-xs font-bold text-ember">ETAP 2B</p><p class="font-extrabold text-navy">Przygotowanie do inwestycji</p><p class="mt-1 text-sm text-mute">Działka, budżet, formalności.</p></div>
+    </div>
+    <p class="mt-3 text-sm text-mute">20 pytań nie jest problemem samym w sobie. Problemem jest, gdy dotyczą konfiguracji produktu, a nie gotowości do zakupu. Etap i działka to dwie różne rzeczy: działka od rodziców bez pieniędzy jest słabszym leadem niż 600 tys. zł w gotówce i negocjowana działka.</p>
+
+    <h2 class="mt-14 text-2xl">7. Punktacja</h2>
+    <div class="mt-5 grid gap-6 md:grid-cols-2">
+      <table class="w-full overflow-hidden rounded-2xl border border-navy/10 text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Kryterium</th><th class="p-3 text-right">Maks.</th></tr></thead><tbody>{scoring.map(([k, v]) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3 text-right font-bold">{v} pkt</td></tr>)}<tr class="border-t-2 border-navy/20 bg-sun-100"><th class="p-3 font-extrabold text-navy">Łącznie</th><td class="p-3 text-right font-extrabold">100 pkt</td></tr></tbody></table>
+      <ul class="grid content-start gap-2 text-sm"><li class="tick">Etap zakupowy służy do segmentacji komunikacji, bez punktów, żeby nie liczyć tej samej intencji dwa razy.</li><li class="tick">Twarde warunki ponad punktacją: klient chcący domu 200 m² nie trafia do sprzedaży mimo wysokiego wyniku.</li><li class="tick">Wagi to hipoteza. Po zebraniu podpisanych umów sprawdzić, które odpowiedzi faktycznie przewidują zakup.</li><li class="tick">W quizie na /gpt/ progi klas (A od 75, B od 50, C od 25) i punkty pośrednie są dopisane przeze mnie.</li></ul>
+    </div>
+
+    <h2 class="mt-14 text-2xl">8. Pre-sales: rozmowa 5–8 minut</h2>
+    <ol class="mt-5 grid gap-3">{script.map(([t, q], i) => <li class="card flex gap-4 !p-4"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sun font-extrabold text-navy">{i + 1}</span><div><p class="font-extrabold text-navy">{t}</p><p class="text-sm text-ink">{q}</p></div></li>)}</ol>
+    <blockquote class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-xs font-bold uppercase tracking-wider text-sun">Pytanie do testowania</p><p class="mt-2 text-lg font-semibold">„Gdybyśmy dziś znaleźli odpowiedni projekt, zmieścili się w budżecie i ustalili termin, co jeszcze musiałoby się wydarzyć, żeby mógł Pan podjąć decyzję?”</p></blockquote>
+    <h3 class="mt-8 text-lg">Wskaźniki pre-sales (cele do przetestowania)</h3>
+    <dl class="mt-3 grid gap-2 md:grid-cols-2">{kpi.map(([k, v]) => <div class="flex justify-between gap-4 rounded-xl border border-navy/10 bg-white px-4 py-2.5 text-sm"><dt class="text-ink">{k}</dt><dd class="whitespace-nowrap font-bold text-navy">{v}</dd></div>)}</dl>
+    <p class="mt-3 text-sm text-mute">Premia powiązana z odbytymi spotkaniami zaakceptowanymi przez sprzedaż, a nie z wpisami w kalendarzu.</p>
+
+    <h2 class="mt-14 text-2xl">9. Główna przeszkoda i następny krok</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Przeszkoda</th><th class="p-3">Kolejny krok</th></tr></thead><tbody>{constraints.map(([k, v]) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{v}</td></tr>)}</tbody></table></div>
+    <p class="mt-3 text-sm text-mute">Raport z tego pola pokaże, co naprawdę blokuje sprzedaż. Jeśli dominuje brak działki, najlepszą inwestycją może być pomoc w jej znalezieniu, a nie większy budżet reklamowy.</p>
+
+    <h2 class="mt-14 text-2xl">10. Sekwencja po zapisie</h2>
+    <ol class="mt-5 grid gap-2 md:grid-cols-3">{nurture.map(([d, t]) => <li class="rounded-xl border border-navy/10 bg-white px-4 py-2.5 text-sm"><span class="font-bold text-ember">{d}</span><span class="block text-navy">{t}</span></li>)}</ol>
+    <p class="mt-3 text-sm text-mute">Treść zależy od przeszkody. Priorytet leada podnoszą: zgłoszenie zakupu działki, potwierdzenie finansowania, ponowne zamówienie wyceny.</p>
+
+    <h2 class="mt-14 text-2xl">11. Sygnały dla algorytmów</h2>
+    <ol class="mt-5 flex flex-wrap gap-2 text-sm">{stages.map((s, i) => <li class:list={['rounded-full px-4 py-2 font-semibold', i === 2 ? 'bg-ember text-white' : 'border border-navy/15 bg-white text-navy']}>{i + 1}. {s}</li>)}</ol>
+    <p class="mt-3 text-sm text-mute">Zacząć od optymalizacji pod szansę sprzedaży (etap 3), nie pod umowę: umów jest za mało i przychodzą za późno. Google zaleca etap z co najmniej 15 konwersjami miesięcznie. Najpierw zbierać zdarzenia równolegle z obecnymi konwersjami, potem test zmiany celu.</p>
+
+    <h2 class="mt-14 text-2xl">12. Kalkulator: koszt leada a koszt umowy</h2>
+    <div class="calc mt-5 grid gap-5 rounded-2xl border border-navy/10 bg-white p-5 md:grid-cols-2">
+      {[['meta', 'Meta Ads', 20, 10, 10], ['google', 'Google Ads', 100, 40, 15]].map(([k, n, cpl, sql, close]) => (
+        <fieldset data-ch={k}><legend class="text-lg font-extrabold text-navy">{n}</legend>
+          <label class="mt-2 block text-sm">Koszt leada (zł)<input type="number" data-f="cpl" value={cpl} min="1" class="field mt-1" /></label>
+          <label class="mt-2 block text-sm">Lead → SQL (%)<input type="number" data-f="sql" value={sql} min="1" max="100" class="field mt-1" /></label>
+          <label class="mt-2 block text-sm">SQL → umowa (%)<input type="number" data-f="close" value={close} min="1" max="100" class="field mt-1" /></label>
+          <p class="mt-3 text-sm text-mute">Koszt SQL: <output data-o="sql" class="font-bold text-navy"></output></p>
+          <p class="text-sm text-mute">Koszt pozyskania umowy: <output data-o="deal" class="text-xl font-extrabold text-ember"></output></p>
+        </fieldset>
+      ))}
+      <label class="text-sm md:col-span-2">Średni koszt pre-sales na lead (zł)<input type="number" data-f="pre" value="15" min="0" class="field mt-1 max-w-xs" /></label>
+      <p data-o="verdict" class="rounded-xl bg-sun-100 p-3 text-sm font-bold text-navy md:col-span-2"></p>
+    </div>
+    <p class="mt-3 text-sm text-mute">Wartości startowe są przykładowe. Koszt umowy obejmuje reklamę i pre-sales, bez prowizji i narzędzi. Sprzedaż analizować kohortowo po 30, 60, 90 i 180 dniach.</p>
+
+    <h2 class="mt-14 text-2xl">13. Krok pośredni: płatny pakiet</h2>
+    <div class="mt-5 rounded-2xl border-2 border-dashed border-sun-600 bg-sun-100/60 p-5"><p class="text-lg font-extrabold text-navy">Pakiet Przygotowania Inwestycji Budaro</p><p class="mt-1 text-sm text-ink">Dokładna analiza działki, dopasowanie projektu, zakres prac, szczegółowy kosztorys i harmonogram. Cena testowa 990–1990 zł, w całości zaliczana na poczet budowy.</p><p class="mt-2 text-sm text-mute">Nie wdrażać przed poprawą podstawowej kwalifikacji: może zniechęcić dobrych klientów, jeśli konkurencja robi to bezpłatnie.</p></div>
+
+    <h2 class="mt-14 text-2xl">14. Plan na 90 dni</h2>
+    <div class="mt-5 grid gap-3 md:grid-cols-4">{plan90.map(([d, t, items]) => <div class="card !p-4"><span class="text-xs font-bold text-ember">{d}</span><p class="font-extrabold text-navy">{t}</p><ul class="mt-2 grid gap-1.5 text-sm">{(items as string[]).map((i) => <li class="tick">{i}</li>)}</ul></div>)}</div>
+  </div></section>
+  <script>
+    const box = document.querySelector<HTMLElement>('.calc');
+    if (box) {
+      const fmt = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
+      const v = (root: ParentNode, f: string) => Math.max(0, Number(root.querySelector<HTMLInputElement>(`[data-f="${f}"]`)!.value) || 0);
+      const upd = () => {
+        const pre = v(box, 'pre'), res: Record<string, number> = {};
+        box.querySelectorAll<HTMLElement>('[data-ch]').forEach((ch) => {
+          const cpl = v(ch, 'cpl'), sql = v(ch, 'sql') / 100, close = v(ch, 'close') / 100;
+          ch.querySelector('[data-o="sql"]')!.textContent = sql ? fmt(cpl / sql) : '—';
+          const deal = sql && close ? (cpl + pre) / (sql * close) : NaN; res[ch.dataset.ch!] = deal;
+          ch.querySelector('[data-o="deal"]')!.textContent = isFinite(deal) ? fmt(deal) : '—';
+        });
+        const { meta, google } = res, out = box.querySelector('[data-o="verdict"]')!;
+        out.textContent = !isFinite(meta) || !isFinite(google) ? '' : meta === google ? 'Oba kanały pozyskują umowę w tym samym koszcie.' : `${google < meta ? 'Google Ads' : 'Meta Ads'} pozyskuje umowę taniej o ${Math.round((1 - Math.min(meta, google) / Math.max(meta, google)) * 100)}%.`;
+      };
+      box.addEventListener('input', upd); upd();
+    }
+  </script>
+</Base>

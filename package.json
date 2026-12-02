@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "pdf": "node scripts/generate-pdfs.mjs"
+    "pdf": "node scripts/generate-pdfs.mjs",
+    "start": "serve dist -l tcp://0.0.0.0:${PORT:-3000}"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -15,7 +16,11 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "serve": "^14.2.8",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

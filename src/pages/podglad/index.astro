@@ -20,15 +20,66 @@ const data = [
   ['Ponad połowa nazw miejscowości była błędna', 'Zbieramy sam kod pocztowy i opcjonalnie numer działki.'],
 ];
 const grades = [
-  ['A', '70–100', 'bg-emerald-600', 'Telefon w ciągu 5 minut w godzinach pracy. Do 6 prób w 3 dni, SMS po drugiej nieodebranej.', 'Pre-sales umawia rozmowę z handlowcem, najlepiej tego samego dnia.', 'Konwersja „kwalifikowany lead”, wartość 100'],
-  ['B', '40–69', 'bg-sun-600', 'Telefon tego samego dnia o wybranej porze. 4 próby w 14 dni.', 'Pre-sales wyjaśnia blokadę (działka, kredyt, termin) i ustawia kolejny krok z datą.', 'Konwersja „lead”, wartość 30'],
-  ['C', '0–39', 'bg-mute', 'Bez telefonu. Sekwencja e-mail: checklista, katalog, artykuły.', 'Ponowna ocena, gdy odpowie, kliknie „mam działkę” albo wróci do quizu.', 'Osobne zdarzenie „subskrypcja”, wartość 5. Nie uczy kampanii sprzedażowych.'],
+  ['A', '70+', 'bg-emerald-600', 'Telefon do 5 minut w godzinach pracy, rano następnego dnia dla leadów wieczornych. Sześć prób w 14 dni.', 'Rozmowa kwalifikująca, potem spotkanie z handlowcem.', 'Konwersja „kwalifikowany lead”, wartość 100'],
+  ['B', '40–69', 'bg-sun-600', 'Najpierw SMS z ofertą. Telefon po 24 godzinach albo od razu, gdy klient wybierze krok.', 'Usunąć główną przeszkodę: działka, kredyt albo termin.', 'Konwersja „lead”, wartość 30'],
+  ['C', '0–39', 'bg-mute', 'Bez telefonu. Sekwencja e-mail: checklista, katalog, artykuły.', 'Wraca do kolejki, gdy wybierze krok na ofercie albo ponownie wypełni quiz.', 'Osobne zdarzenie „subskrypcja”, wartość 5. Nie uczy kampanii sprzedażowych.'],
 ];
-const split = [
-  ['Formularz (1 minuta)', ['Etap: działka, wykonawca, porównanie ofert', 'Status działki', 'Cel domu', 'Termin startu', 'Model', 'Finansowanie', 'Kod pocztowy i numer działki', 'Pora rozmowy']],
-  ['Pre-sales (15 minut)', ['Co sprawiło, że szukacie domu właśnie teraz?', 'Działka: własność, media, dojazd, numer do sprawdzenia', 'Data wprowadzenia i co ją wyznacza', 'Budżet na całość z wykończeniem, źródło pieniędzy', 'Kto jeszcze decyduje? Z kim nas porównujecie?', 'Cel rozmowy: umówić spotkanie, nie sprzedać domu']],
-  ['Handlowiec (spotkanie)', ['Wariant układu pomieszczeń', 'Pakiet i elewacja', 'Wynik sprawdzenia działki i koszty po stronie klienta', 'Harmonogram płatności i transze kredytu', 'Termin produkcji i rezerwacja', 'Umowa']],
+const queue = [
+  ['1', 'Zamówił płatną analizę działki', 'Do 1 godziny roboczej', 'Link do płatności SMS-em, prośba o numer działki, termin raportu.'],
+  ['2', 'Sam zarezerwował rozmowę', 'O wybranej godzinie', 'SMS z potwierdzeniem od razu, przypomnienie godzinę przed.'],
+  ['3', 'Poprosił o ocenę zdolności kredytowej', 'Tego samego dnia', 'Przekazanie doradcy kredytowemu. Telefon po jego ocenie.'],
+  ['4', 'Ocena A, żaden krok na ofercie', 'Do 5 minut w godzinach pracy; rano następnego dnia, jeśli lead przyszedł wieczorem', 'Telefon z odniesieniem do oferty.'],
+  ['5', 'Wstępne sprawdzenie działki (0 zł)', 'Do 2 dni roboczych', 'Sprawdzenie planu w rejestrach, telefon z wynikiem.'],
+  ['6', 'Ocena B, żaden krok', 'Po 24 godzinach', 'Najpierw SMS z przypomnieniem oferty. Telefon dopiero po kliknięciu lub po 3 dniach.'],
+  ['7', 'Ocena C i ścieżka e-mail', 'Bez telefonu', 'Sekwencja e-mail. Wraca do kolejki po wybraniu kroku albo ponownym quizie.'],
 ];
+const cadence = [
+  ['Dzień 0', 'Telefon (dwa połączenia pod rząd). Bez odbioru: SMS.', 'SMS z linkiem do oferty', 'E-mail z materiałami'],
+  ['Dzień 1', 'Telefon o innej porze niż wczoraj', 'Telefon o porze zgłoszenia', '—'],
+  ['Dzień 3', 'Telefon i SMS z pytaniem o dogodną porę', 'SMS: „Sprawdzić Państwa działkę?”', 'E-mail: koszty całej budowy'],
+  ['Dzień 7', 'Telefon. Bez odbioru: e-mail z ofertą', 'Telefon', 'E-mail: działka'],
+  ['Dzień 14', 'Ostatni telefon, potem ścieżka B', 'Ostatni telefon, potem ścieżka C', 'E-mail: kredyt'],
+  ['Co miesiąc', 'Nowa realizacja, wolne terminy', 'Nowa realizacja, wolne terminy', 'Nowa realizacja, wolne terminy'],
+];
+const known = ['Czy ma działkę i jaki jest jej status', 'Etap: szuka wykonawcy, porównuje, przygotowuje się', 'Do czego posłuży dom', 'Kiedy chce podpisać umowę', 'Który dom wybrał', 'Jak ocenia finansowanie', 'Kod pocztowy i numer działki', 'Co kliknął na ofercie: pakiet, krok, PDF'];
+const call = [
+  ['Otwarcie (30 sekund)', '„Dzień dobry, [imię] z Budaro. Wczoraj oglądał Pan ofertę na [dom]. Dzwonię, żeby sprawdzić, czy ten dom stanie na Pana działce. Ma Pan 10 minut?”', 'Odwołaj się do tego, co klient zrobił. Nie pytaj o rzeczy z quizu.'],
+  ['1. Powód', '„Co sprawiło, że zaczęli Państwo szukać domu właśnie teraz?”', 'Powód i pilność. Zapisz dosłownie.'],
+  ['2. Działka', '„Proszę podać numer działki i gminę. Kto jest właścicielem? Czy są przy niej prąd i woda?”', 'Dane do sprawdzenia. Przy braku planu: zaproponuj analizę za 300 zł.'],
+  ['3. Termin', '„Kiedy chcieliby Państwo zamieszkać? Co wyznacza tę datę?”', 'Koniec najmu, szkoła dziecka, sprzedaż mieszkania.'],
+  ['4. Pieniądze', '„Ten dom w pakiecie [pakiet] to [kwota] brutto, do tego przyłącza i wykończenie. Jaką kwotę zakładają Państwo na całość? Skąd będą środki?”', 'Podaj kwotę pierwszy. Przy kredycie: zaproponuj doradcę kredytowego.'],
+  ['5. Decyzja', '„Kto jeszcze będzie decydował? Z kim nas Państwo porównują i co przeważy?”', 'Decydenci na spotkaniu. Konkurencja i kryterium wyboru.'],
+  ['6. Przeszkoda', '„Gdyby dom, cena i termin się zgadzały, co jeszcze musiałoby się wydarzyć, żeby podpisali Państwo umowę?”', 'Jedna główna przeszkoda. Wpisz ją do CRM.'],
+  ['Zamknięcie', '„W takim razie proponuję [krok]. Pasuje [dzień] o [godzina]?”', 'Zawsze krok z datą. Nigdy „to proszę się odezwać”.'],
+];
+const openers = [
+  ['Otworzył ofertę, nic nie kliknął', '„Widzę, że oglądał Pan ofertę na [dom]. Czy coś z tym robimy? Mogę od razu sprawdzić Pana działkę.”'],
+  ['Zaznaczył pakiet', '„Zaznaczył Pan pakiet [pakiet]. Powiem, co dokładnie w nim jest i czego nie ma.”'],
+  ['Porównuje oferty', '„Z kim nas Pan porównuje? Wyślę listę 15 pytań, które warto zadać każdej firmie, nam też.”'],
+  ['Cena powyżej budżetu', '„Jaką kwotę na cały dom Pan zakłada? Sprawdzimy, który model i pakiet się w niej mieszczą.”'],
+  ['Ma działkę, ale „się rozgląda”', '„Działkę Pan już ma. Co musiałoby się wydarzyć, żeby zaczął Pan budowę w tym roku?”'],
+  ['Działka rolna lub nieznany status', '„Zanim porozmawiamy o domu, sprawdźmy, czy na tej działce w ogóle można budować.”'],
+  ['Dom pod wynajem', '„Ile domów Pan planuje i na jakiej działce? Przy wynajmie obowiązuje inny tryb formalny.”'],
+  ['Wrócił po kilku tygodniach', '„Widzę, że wrócił Pan do oferty. Co się zmieniło od ostatniego razu?”'],
+];
+const handoff = ['Dom z naszej oferty i pakiet wstępnie wybrany', 'Działka z prawem zabudowy albo analiza w toku', 'Klient usłyszał kwotę za wybrany pakiet i ją przyjął', 'Finansowanie: środki, decyzja kredytowa albo pozytywna ocena doradcy', 'Umowa planowana w ciągu 6 miesięcy', 'Na spotkaniu będą wszyscy, którzy decydują'];
+const next = [
+  ['Brak działki', 'Checklista działki. Prośba o przysłanie ogłoszeń do oceny. Kontakt za 30 dni.'],
+  ['Działka do sprawdzenia', 'Wstępne sprawdzenie albo analiza za 300 zł. Rozmowa o domu po wyniku.'],
+  ['Finansowanie niepotwierdzone', 'Doradca kredytowy. Telefon po jego ocenie, zwykle po 3–5 dniach.'],
+  ['Budżet poniżej ceny', 'Mniejszy dom albo niższy pakiet. Jeśli nadal za dużo: uczciwie zakończyć.'],
+  ['Porównuje wykonawców', 'PDF z 15 pytaniami, porównanie zakresów. Spotkanie z handlowcem.'],
+  ['Odległy termin', 'Sekwencja e-mail. Telefon kontrolny w ustalonym miesiącu.'],
+  ['Brak przeszkód', 'Spotkanie z handlowcem w ciągu 3 dni.'],
+];
+const crmFields = ['Powód zakupu (cytat)', 'Numer działki, gmina, właściciel', 'Status działki: plan, warunki zabudowy, do sprawdzenia', 'Data, na którą chce zamieszkać', 'Budżet na całość', 'Źródło finansowania i etap', 'Decydenci', 'Z kim porównuje', 'Główna przeszkoda', 'Następny krok i jego data'];
+const sms = [
+  ['Po nieodebranym telefonie', '„Dzień dobry, [imię] z Budaro. Dzwoniłem w sprawie oferty na [dom]. O której mogę oddzwonić? Oferta: [link]”'],
+  ['Po 24 godzinach bez kroku', '„Państwa oferta na [dom] czeka: [link]. Mogę bezpłatnie sprawdzić działkę. Wystarczy odpisać numer działki.”'],
+  ['Potwierdzenie rozmowy', '„Potwierdzam rozmowę [dzień] o [godzina]. Zadzwonię z numeru [numer]. [imię], Budaro”'],
+  ['Godzinę przed rozmową', '„Przypominam o rozmowie o [godzina]. Jeśli termin nie pasuje, proszę odpisać inną godzinę.”'],
+];
+const weekly = [['Kontakt z leadem A w 5 minut (w godzinach pracy)', 'odsetek'], ['Lead A i B → odbyta rozmowa', 'odsetek'], ['Rozmowa → przekazanie handlowcowi', 'odsetek'], ['Przekazania przyjęte przez handlowca', 'cel: ponad 85%'], ['Kroki wybrane na ofercie: analiza, kredyt, rozmowa', 'liczba'], ['Rozkład głównych przeszkód', 'co tydzień'], ['Umowy z leadów starszych niż 45 dni', 'osobno']];
 const meta = [
   ['Właściciel działki', '„Masz działkę i nic na niej nie stoi? Pokażę, co da się na niej postawić w 90 dni.”', 'Ekspert przy działce, potem dom. Hook odsiewa osoby bez działki.', 'Landing „Sprawdź działkę i cenę”'],
   ['Jedna historia zamiast montażu', '„Zbigniew podpisał umowę w marcu. W czerwcu odebrał klucze.”', 'Jeden klient, daty, kwota, jedna obawa i jak ją rozwiązano. 45–60 s.', 'Landing'],
@@ -74,14 +125,62 @@ const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx
     <p class="mt-2 text-xs text-mute">Wagi są punktem startu. Po 2–3 miesiącach porównaj je z faktyczną sprzedażą i popraw.</p>
 
     <h2 class="mt-14 text-2xl">3. Ocena i czas reakcji</h2>
+    <p class="mt-2 text-sm text-mute">Zamówienie analizy działki, rezerwacja rozmowy albo zgłoszenie do doradcy kredytowego daje ocenę A niezależnie od punktów z quizu.</p>
     <div class="mt-5 grid gap-4">
       {grades.map(([g, r, c, sla, next, ads]) => <div class="card grid gap-4 !p-5 sm:grid-cols-[auto_1fr]"><div class:list={['flex h-16 w-16 flex-col items-center justify-center rounded-2xl text-white', c]}><span class="text-2xl font-extrabold leading-none">{g}</span><span class="text-[10px] font-bold">{r}</span></div><dl class="grid gap-2 text-sm md:grid-cols-3"><div><dt class="font-bold text-navy">Kontakt</dt><dd class="text-mute">{sla}</dd></div><div><dt class="font-bold text-navy">Następny krok</dt><dd class="text-mute">{next}</dd></div><div><dt class="font-bold text-navy">Sygnał dla reklam</dt><dd class="text-mute">{ads}</dd></div></dl></div>)}
     </div>
 
-    <h2 class="mt-14 text-2xl">4. Kto o co pyta</h2>
-    <div class="mt-5 grid gap-4 md:grid-cols-3">
-      {split.map(([t, items]) => <div class="card !p-5"><h3 class="text-lg">{t}</h3><ul class="mt-3 grid gap-2 text-sm">{(items as string[]).map((i) => <li class="tick">{i}</li>)}</ul></div>)}
+    <h2 class="mt-14 text-3xl" id="pre-sales">4. Proces pre-sales</h2>
+    <p class="mt-2 max-w-3xl text-mute">Pre-sales nie sprzedaje domu. Ustala, co stoi między klientem a umową, i umawia następny krok z datą. Handlowiec dostaje tylko osoby, które spełniają kryteria przekazania.</p>
+
+    <h3 class="mt-8 text-xl">4.1. Kolejka dnia: do kogo dzwonić najpierw</h3>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">#</th><th class="p-3">Sygnał</th><th class="p-3">Kiedy</th><th class="p-3">Co zrobić</th></tr></thead>
+      <tbody>{queue.map(([n, s1, w, d]) => <tr class="border-t border-navy/10 align-top"><td class="p-3 font-extrabold text-ember">{n}</td><th class="p-3 font-bold text-navy">{s1}</th><td class="p-3">{w}</td><td class="p-3 text-mute">{d}</td></tr>)}</tbody></table></div>
+    <p class="mt-2 text-xs text-mute">Tylko 36% leadów przychodzi w godzinach pracy. Dla pozostałych pierwszym kontaktem jest oferta i SMS, a telefon następuje rano.</p>
+
+    <h3 class="mt-10 text-xl">4.2. Rytm kontaktu</h3>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Kiedy</th><th class="p-3">Ocena A</th><th class="p-3">Ocena B</th><th class="p-3">Ocena C</th></tr></thead>
+      <tbody>{cadence.map(([k, x, y, z]) => <tr class="border-t border-navy/10 align-top"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{x}</td><td class="p-3">{y}</td><td class="p-3 text-mute">{z}</td></tr>)}</tbody></table></div>
+    <p class="mt-2 text-xs text-mute">Sześć prób telefonu dla oceny A to minimum z badań szybkości kontaktu. Każda próba o innej porze dnia.</p>
+
+    <h3 class="mt-10 text-xl">4.3. Co już wiesz, zanim zadzwonisz</h3>
+    <p class="mt-1 text-sm text-mute">Tego nie pytaj ponownie. Jest w karcie leada.</p>
+    <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">{known.map((k) => <li class="tick">{k}</li>)}</ul>
+
+    <h3 class="mt-10 text-xl">4.4. Rozmowa: 10–15 minut, sześć pytań</h3>
+    <div class="mt-4 grid gap-3">
+      {call.map(([t, q, why]) => <div class="card grid gap-2 !p-4 md:grid-cols-[180px_1fr_240px] md:gap-5"><p class="font-extrabold text-navy">{t}</p><p class="text-ink">{q}</p><p class="text-sm text-mute">{why}</p></div>)}
     </div>
+
+    <h3 class="mt-10 text-xl">4.5. Pierwsze zdanie zależnie od sytuacji</h3>
+    <div class="mt-4 grid gap-3 md:grid-cols-2">{openers.map(([k, q]) => <div class="rounded-xl border border-navy/10 bg-white p-4"><p class="text-xs font-bold uppercase tracking-wider text-ember">{k}</p><p class="mt-1 text-sm text-ink">{q}</p></div>)}</div>
+
+    <h3 class="mt-10 text-xl">4.6. Główna przeszkoda i następny krok</h3>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Przeszkoda</th><th class="p-3">Następny krok</th></tr></thead><tbody>{next.map(([k, v]) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{v}</td></tr>)}</tbody></table></div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl bg-navy p-6 text-white"><h3 class="text-xl !text-sun">4.7. Kiedy przekazać handlowcowi</h3><p class="mt-1 text-sm text-white/75">Wszystkie sześć warunków. Jeśli brakuje jednego, klient zostaje u pre-sales z krokiem i datą.</p><ul class="mt-4 grid gap-2 text-sm">{handoff.map((h) => <li class="tick">{h}</li>)}</ul></div>
+      <div class="card"><h3 class="text-xl">4.8. Pola w CRM po każdej rozmowie</h3><ul class="mt-4 grid gap-2 text-sm">{crmFields.map((c) => <li class="tick">{c}</li>)}</ul></div>
+    </div>
+
+    <h3 class="mt-10 text-xl">4.9. Gotowe SMS-y</h3>
+    <div class="mt-4 grid gap-3 md:grid-cols-2">{sms.map(([k, q]) => <div class="rounded-xl border border-navy/10 bg-sand p-4"><p class="text-xs font-bold uppercase tracking-wider text-ember">{k}</p><p class="mt-1 text-sm text-ink">{q}</p></div>)}</div>
+
+    <h3 class="mt-10 text-xl">4.10. Co mierzyć co tydzień</h3>
+    <dl class="mt-4 grid gap-2 md:grid-cols-2">{weekly.map(([k, v]) => <div class="flex justify-between gap-4 rounded-xl border border-navy/10 bg-white px-4 py-2.5 text-sm"><dt class="text-ink">{k}</dt><dd class="whitespace-nowrap font-bold text-navy">{v}</dd></div>)}</dl>
+
+    <h3 class="mt-10 text-xl">4.11. Na start: reaktywacja starej bazy</h3>
+    <div class="mt-4 rounded-2xl border-2 border-dashed border-sun-600 bg-sun-100/60 p-5 text-sm text-ink">
+      <ul class="grid gap-2">
+        <li class="tick"><span><strong>283 osoby z własną działką i deklaracją gotowości</strong> zgłosiły się między 26 maja a 3 sierpnia, kiedy żaden lead nie trafił do Pipedrive. Sprawdźcie, czy ktoś do nich dzwonił.</span></li>
+        <li class="tick"><span><strong>588 osób chciało domu parterowego</strong>, miało działkę i deklarowało gotowość (luty–maj), ale zostało oznaczonych jako zimne.</span></li>
+        <li class="tick"><span><strong>771 osób wypełniło quiz co najmniej dwa razy.</strong> Powrót to sygnał. Zacznijcie od tych, którzy wrócili po ponad 30 dniach.</span></li>
+      </ul>
+      <p class="mt-3 font-semibold text-navy">Wiadomość: „Kilka miesięcy temu pytali Państwo o dom [typ]. Mamy teraz ofertę z cenami wszystkich pakietów: [link]. Czy temat budowy jest nadal aktualny?”</p>
+    </div>
+
+    <h3 class="mt-10 text-xl">4.12. Co zostaje dla handlowca</h3>
+    <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">{['Wariant układu pomieszczeń', 'Pakiet i elewacja', 'Wynik analizy działki i koszty po stronie klienta', 'Harmonogram płatności i transze kredytu', 'Termin produkcji i rezerwacja', 'Umowa'].map((i) => <li class="tick">{i}</li>)}</ul>
 
     <h2 class="mt-14 text-2xl">5. Reklamy Meta: dziesięć różnych koncepcji</h2>
     <p class="mt-2 text-mute">Dziś jest dziesięć filmów o jednej budowie (hook eksperta i montaż opinii). Dla systemu to jedna koncepcja. Poniżej dziesięć różnych.</p>

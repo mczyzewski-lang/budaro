@@ -6,7 +6,7 @@ interface Props { eyebrow?: string; title?: string; lead?: string; cta?: string;
 const {
   eyebrow = 'Całoroczne domy modułowe na zgłoszenie',
   title = `Twój dom w ${site.guarantee.days} dni. Albo płacimy ${site.guarantee.penalty} za każdy dzień opóźnienia.`,
-  lead = `Dom z piętrem od ${zl(site.priceFrom)} netto (${zl(brutto(site.priceFrom))} brutto). W cenie formalności, fundament, transport i montaż.`,
+  lead = `Dom z piętrem, z antresolą albo parterowy od ${zl(site.priceFrom)} netto (${zl(brutto(site.priceFrom))} brutto). W cenie formalności, fundament, transport i montaż.`,
   cta = 'Sprawdź cenę swojego domu', ctaHref = '/wycena/', image = 'img/hero-house-reference', imageAlt = 'Nowoczesny dom modułowy Budaro z dużym przeszkleniem',
 } = Astro.props;
 ---

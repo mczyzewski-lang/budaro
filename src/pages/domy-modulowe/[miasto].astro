@@ -39,7 +39,7 @@ const pics = Array.from({ length: 4 }, (_, i) => pool[(seed + i * 5) % pool.leng
   <section class="bg-gradient-to-b from-sun-100/60 to-white"><div class="wrap py-10 sm:py-16">
     <nav class="text-sm text-mute" aria-label="Okruszki"><a href="/domy-modulowe/" class="hover:text-ember">Lokalizacje</a> / <span class="text-navy">{c.name}</span></nav>
     <h1 class="mt-4 max-w-4xl text-4xl sm:text-5xl">Domy modułowe {c.name}: gotowe w {site.guarantee.days} dni od formalności</h1>
-    <p class="mt-5 max-w-3xl text-lg text-ink">Całoroczny dom z piętrem {c.loc} lub {c.pod}, od {zl(site.priceFrom)} netto. W cenie formalności, płyta fundamentowa, transport z naszej hali (ok. {dist} km) i montaż. Za każdy dzień opóźnienia płacimy {site.guarantee.penalty}.</p>
+    <p class="mt-5 max-w-3xl text-lg text-ink">Całoroczny dom {c.loc} lub {c.pod}: z piętrem, z antresolą albo parterowy, od {zl(site.priceFrom)} netto. W cenie formalności, płyta fundamentowa, transport z naszej hali (ok. {dist} km) i montaż. Za każdy dzień opóźnienia płacimy {site.guarantee.penalty}.</p>
     <div class="mt-7 flex flex-col gap-3 sm:flex-row"><a href="/wycena/" class="btn-primary !px-7 !py-4 !text-lg">Sprawdź cenę swojego domu →</a><a href={`tel:${site.phoneHref}`} class="btn-ghost">Zadzwoń: {site.phone}</a></div>
     <dl class="mt-10 grid gap-4 sm:grid-cols-3">
       <div class="card"><dt class="text-sm text-mute">Najbliższa realizacja</dt><dd class="mt-1 text-xl font-extrabold text-navy">{here ? `${near.place}, na miejscu` : `${near.place}, ok. ${near.km} km`}</dd><dd class="text-sm text-mute">Modern {near.model}{!here && ', w linii prostej'}</dd></div>

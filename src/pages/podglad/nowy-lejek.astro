@@ -20,12 +20,15 @@ const steps = [
 ---
 <Base title="Podgląd: nowy lejek reklamowy | Budaro" description="Podgląd proponowanego landingu z quizem kwalifikującym." bare noindex sticky="#quiz" stickyLabel="Odblokuj ofertę z cenami →">
   <p class="bg-ember px-4 py-1.5 text-center text-xs font-bold text-white">PODGLĄD ROBOCZY · propozycja nowego landingu i quizu · <a href="/podglad/" class="underline">opis założeń</a></p>
-  <Hero eyebrow="Dla osób, które mają działkę albo właśnie ją kupują"
+  <Hero eyebrow="Z piętrem, z antresolą albo parterowy · dla osób, które mają działkę lub ją kupują"
     title={`Masz działkę? Postawimy na niej dom w ${site.guarantee.days} dni. Albo płacimy ${site.guarantee.penalty} za każdy dzień opóźnienia.`}
     lead={`Całoroczny dom od ${zl(brutto(site.priceFrom))} brutto, ze stałą ceną w umowie. Odpowiedz na kilka pytań, a odblokujesz ofertę z cenami wszystkich pakietów. Z oferty możesz od razu zlecić sprawdzenie działki albo zdolności kredytowej.`}
     cta="Odblokuj ofertę z cenami" ctaHref="#quiz" />
   <p class="bg-sun-100 px-4 py-3 text-center text-sm font-semibold text-navy">Nie masz działki i dopiero się rozglądasz? <a href="#quiz" class="text-ember underline">Zaznacz to w quizie</a>, wyślemy checklistę zakupu działki i katalog. Bez telefonów.</p>
   <ProofBar />
+  <section class="border-b border-navy/10 bg-white"><div class="wrap grid gap-4 py-6 text-sm sm:grid-cols-3">
+    {[['Oferta od razu, o każdej porze', 'Nie czekasz na telefon. Ceny pakietów widzisz zaraz po wpisaniu kodu, także wieczorem i w weekend.'], ['Budujemy w całej Polsce', 'Transport jest w cenie. Stawialiśmy domy od Pomorza po Dolny Śląsk.'], ['Sam decydujesz, co dalej', 'Sprawdzenie działki, ocena zdolności kredytowej albo rozmowa w wybranym terminie.']].map(([t, d]) => <div class="flex gap-3"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-extrabold text-white">✓</span><p><strong class="block text-navy">{t}</strong><span class="text-mute">{d}</span></p></div>)}
+  </div></section>
 
   <section class="section"><div class="wrap">
     <p class="eyebrow">Jak zaczynamy</p>
@@ -46,7 +49,19 @@ const steps = [
     <p class="eyebrow">Projekty i ceny</p>
     <h2 class="h2">Sześć domów. Cena „od” przy każdym.</h2>
     <p class="lead max-w-2xl">Tu widzisz cenę najtańszego pakietu. Ceny wszystkich trzech pakietów są w ofercie, którą odblokujesz kodem SMS.</p>
-    <div class="mt-8"><ModelsGrid /></div>
+    <div class="mt-8"><ModelsGrid ctaHref="#quiz" ctaLabel="Odblokuj ofertę z cenami" priceNote="pakiet Podstawowy, pozostałe w ofercie" /></div>
+  </div></section>
+
+  <section class="section"><div class="wrap grid items-center gap-8 lg:grid-cols-2">
+    <div>
+      <p class="eyebrow">Finansowanie</p>
+      <h2 class="h2">Nie wiesz, czy dostaniesz kredyt na taki dom?</h2>
+      <p class="lead">Prawie połowa osób, które pytają nas o dom, potrzebuje pomocy z kredytem albo nie jest tego pewna. Dlatego ocenę zdolności kredytowej możesz zlecić od razu z oferty, bezpłatnie.</p>
+      <a href="#quiz" class="btn-primary mt-6">Odblokuj ofertę i sprawdź kredyt →</a>
+    </div>
+    <ul class="grid gap-3">
+      {[['Dom modułowy na płycie fundamentowej finansuje się kredytem hipotecznym', 'Tak jak dom murowany. Brak pozwolenia na budowę nie jest przeszkodą.'], ['Doradca kredytowy policzy zdolność i powie, jakie dokumenty zebrać', 'Wystarczą trzy odpowiedzi w ofercie. Bez wizyty w banku.'], ['Kosztorys i harmonogram na drukach banku przygotowujemy my', 'Etapy płatności w umowie dopasowujemy do transz.']].map(([t, d]) => <li class="card !p-5"><p class="font-extrabold text-navy">{t}</p><p class="mt-1 text-sm text-mute">{d}</p></li>)}
+    </ul>
   </div></section>
 
   <OfferStack href="#quiz" />

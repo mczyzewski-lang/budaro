@@ -21,9 +21,9 @@ function canvasTex(draw: (x: CanvasRenderingContext2D, s: number) => void, repea
 }
 const woodTex = () => canvasTex((x, s) => {
   x.fillStyle = '#8a5f3c'; x.fillRect(0, 0, s, s);
-  for (let i = 0; i < 8; i++) { const y = (s / 8) * i; x.fillStyle = ['#86593a', '#946843', '#7c5233', '#9a6e49'][i % 4]; x.fillRect(0, y, s, s / 8 - 2);
-    x.fillStyle = 'rgba(40,22,8,.45)'; x.fillRect(0, y + s / 8 - 2, s, 2); const off = (i * 173) % s; x.fillRect(off, y, 2, s / 8); x.fillRect((off + 260) % s, y, 2, s / 8);
-    x.strokeStyle = 'rgba(50,28,10,.16)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(0, y + 6 + k * 10); x.bezierCurveTo(s / 3, y + 2 + k * 10, (2 * s) / 3, y + 12 + k * 10, s, y + 6 + k * 10); x.stroke(); } }
+  for (let i = 0; i < 8; i++) { const y = (s / 8) * i; x.fillStyle = ['#89603d', '#8d633f', '#865d3a', '#8b6240'][i % 4]; x.fillRect(0, y, s, s / 8 - 2);
+    x.fillStyle = 'rgba(40,22,8,.22)'; x.fillRect(0, y + s / 8 - 2, s, 2); const off = (i * 173) % s; x.fillRect(off, y, 2, s / 8); x.fillRect((off + 260) % s, y, 2, s / 8);
+    x.strokeStyle = 'rgba(50,28,10,.07)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.moveTo(0, y + 6 + k * 10); x.bezierCurveTo(s / 3, y + 2 + k * 10, (2 * s) / 3, y + 12 + k * 10, s, y + 6 + k * 10); x.stroke(); } }
 }, 1);
 const tileTex = () => canvasTex((x, s) => { x.fillStyle = '#5c6873'; x.fillRect(0, 0, s, s); x.strokeStyle = '#3f4a54'; x.lineWidth = 6; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo((s / 4) * i, 0); x.lineTo((s / 4) * i, s); x.moveTo(0, (s / 4) * i); x.lineTo(s, (s / 4) * i); x.stroke(); } }, 1);
 const cladTex = () => canvasTex((x, s) => { x.fillStyle = '#b07a48'; x.fillRect(0, 0, s, s); for (let i = 0; i < 16; i++) { x.fillStyle = ['#a8733f', '#b98350', '#a06a38', '#bd8a58'][i % 4]; x.fillRect((s / 16) * i, 0, s / 16 - 3, s); x.fillStyle = 'rgba(40,20,5,.35)'; x.fillRect((s / 16) * i + s / 16 - 3, 0, 3, s); } }, 1);
@@ -225,7 +225,7 @@ function build(f: Floor, tex: { wood: THREE.Texture; tile: THREE.Texture }) {
   k.box(-0.02, -0.02, W + 0.02, D + 0.02, 0.1, M(0xd8d2c6), -0.1);
   k.box(T, T, W - T, D - T, 0.02, M(0x7c5233));
   f.rooms.forEach((r) => {
-    const w = r.r[2] - r.r[0], d = r.r[3] - r.r[1], map = (r.f === 'tile' ? tex.tile : tex.wood).clone(); map.needsUpdate = true; map.repeat.set(w / (r.f === 'tile' ? 1.2 : 1.6), d / (r.f === 'tile' ? 1.2 : 1.6));
+    const w = r.r[2] - r.r[0], d = r.r[3] - r.r[1], map = (r.f === 'tile' ? tex.tile : tex.wood).clone(); map.needsUpdate = true; map.repeat.set(w / (r.f === 'tile' ? 1.2 : 1.1), d / (r.f === 'tile' ? 1.2 : 1.1));
     k.box(r.r[0], r.r[1], r.r[2], r.r[3], 0.03, r.f === 'stone' ? M(0x6b665e, { roughness: 0.75 }) : new THREE.MeshStandardMaterial({ map, roughness: r.f === 'tile' ? 0.65 : 0.7 }), 0, false);
     if (!r.n) return; const l = label(r.n, r.a); l.position.set((r.r[0] + r.r[2]) / 2 - W / 2, H + 0.55, (r.r[1] + r.r[3]) / 2 - D / 2); g.add(l);
   });

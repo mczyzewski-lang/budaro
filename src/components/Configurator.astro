@@ -69,9 +69,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     <div data-3d-wrap hidden class="mt-5 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white">
       <div class="px-3 pt-3"><div class="-mx-3 overflow-x-auto px-3 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-navy/5 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
       <div class="flex items-center justify-between gap-2 px-4 pt-3"><span class="text-sm font-extrabold text-navy">Podgląd 3D</span>
-        <div class="flex gap-1.5" data-3d-views>{[['parter', 'Parter'], ['poddasze', 'Poddasze'], ['oba', 'Oba']].map(([k, l], i) => <button type="button" data-view={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">{l}</button>)}</div></div>
+        <div class="flex gap-1.5" data-3d-views>{[['parter', 'Parter'], ['poddasze', 'Poddasze']].map(([k, l], i) => <button type="button" data-view={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">{l}</button>)}</div></div>
       <div data-3d class="h-[58vw] max-h-[460px] min-h-[280px] w-full"></div>
-      <div class="px-4 pb-4"><p class="text-sm text-ink" data-3d-desc></p><button type="button" data-3d-pick class="btn-primary mt-3 w-full"></button></div>
+      <div class="px-4 pb-4"><div class="flex gap-2" data-3d-desc></div><button type="button" data-3d-pick class="btn-primary mt-3 w-full"></button></div>
     </div>
     <div data-layouts class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0"></div>
     <button type="button" data-go="1" class="mt-2 text-sm font-semibold text-mute underline">← Zmień projekt</button>
@@ -168,7 +168,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
       }
     }
-    function info3d() { const v = st.model!.variants[v3]; $('[data-3d-desc]').innerHTML = `<b class="text-navy">${esc(v.name)}</b> · ${esc(v.usable)} · ${esc(v.rooms)}. ${esc(v.desc)}`; $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
+    function info3d() { const v = st.model!.variants[v3]; const n = parseInt(v.rooms, 10), beds = Number.isFinite(n) ? `${n} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}` : v.rooms, chip = (s: string) => `<span class="rounded-xl border border-navy/10 bg-white px-3 py-1.5 text-sm font-extrabold text-navy">${esc(s)}</span>`;
+      $('[data-3d-desc]').innerHTML = chip(v.usable) + chip(beds); $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
     const qOrder = ['plot', 'decision', 'finance', 'contact']; let q = 0;
     function showQ(i: number) { q = i; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== qOrder[i])); const m = st.model!, v = m.variants[st.vi!]; $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`; }
 

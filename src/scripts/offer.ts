@@ -1,6 +1,6 @@
 // Wspólna logika: kod SMS po formularzu i przekazanie stanu do strony oferty.
 // W przeglądarce zostaje tylko imię, odpowiedzi i identyfikator leada. Telefonu i e-maila nie zapisujemy.
-import { requestSmsCode, verifySmsCode, smsDemo, track, normalizePhone } from './lead';
+import { requestSmsCode, verifySmsCode, track, normalizePhone } from './lead';
 
 export type OfferState = {
   variant: 'v3' | 'gpt'; name: string; model: string | null; models?: string[]; grade: string; score: number;
@@ -49,8 +49,7 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
   const phoneIn = modal.querySelector<HTMLInputElement>('[data-sms-phone-input]')!, send = modal.querySelector<HTMLButtonElement>('[data-sms-send]')!;
   const code = modal.querySelector<HTMLInputElement>('[data-sms-code]')!, submit = modal.querySelector<HTMLButtonElement>('[data-sms-submit]')!, mErr = modal.querySelector<HTMLElement>('[data-err]')!;
   const merr = (m: string) => { mErr.textContent = m; mErr.classList.toggle('hidden', !m); };
-  modal.querySelector<HTMLElement>('[data-sms-demo]')!.hidden = !smsDemo;
-  modal.querySelector('[data-sms-close]')!.addEventListener('click', () => modal.close());
+  modal.querySelector('[data-sms-close]')?.addEventListener('click', () => modal.close());
   let timer = 0;
   send.addEventListener('click', async () => {
     const p = normalizePhone(phoneIn.value);

@@ -38,11 +38,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   </nav>
 
   <!-- KROK 1 -->
-  <section data-s="1" class="wrap py-8">
-    <p class="eyebrow">Krok 1 z 4</p>
-    <h2 class="mt-1 text-3xl">Wybierz projekt</h2>
-    <p class="mt-1 text-mute">Sześć domów. W następnym kroku wybierzesz układ pomieszczeń.</p>
-    <div class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+  <section data-s="1" class="wrap py-4 sm:py-8">
+    <h2 class="text-center text-xl sm:text-3xl">Wybierz projekt:</h2>
+    <div class="-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
       {models.map((m) => (
         <article class="flex w-[84%] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm sm:w-auto">
           <div class="relative">
@@ -64,25 +62,25 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   </section>
 
   <!-- KROK 2 -->
-  <section data-s="2" class="wrap py-8" hidden>
-    <p class="eyebrow">Krok 2 z 4</p>
-    <h2 class="mt-1 text-3xl">Wybierz układ pomieszczeń</h2>
-    <p class="mt-1 text-mute"><span data-l-model class="font-bold text-navy"></span> · następny krok to kilka pytań, potem oferta PDF z ceną tego układu.</p>
-    <div data-3d-wrap hidden class="mt-5 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white">
-      <div class="px-3 pt-3"><div class="-mx-3 overflow-x-auto px-3 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-navy/5 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
-      <div class="flex items-center justify-between gap-2 px-4 pt-3"><span class="text-sm font-extrabold text-navy">Podgląd 3D</span>
-        <div class="flex gap-1.5" data-3d-views>{[['parter', 'Parter'], ['poddasze', 'Poddasze']].map(([k, l], i) => <button type="button" data-view={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">{l}</button>)}</div></div>
-      <div data-3d class="h-[58vw] max-h-[460px] min-h-[280px] w-full"></div>
-      <div class="px-4 pb-4"><div class="flex gap-2" data-3d-desc></div><button type="button" data-3d-pick class="btn-primary mt-3 w-full"></button></div>
+  <section data-s="2" class="wrap py-3 sm:py-8" hidden>
+    <h2 class="text-center text-xl sm:text-3xl">Wybierz układ pomieszczeń:</h2>
+    <div class="mt-2 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white sm:mt-4">
+      <div class="px-2 pt-2 sm:px-3 sm:pt-3"><div class="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-navy/5 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
+      <div class="flex items-center justify-between gap-2 px-3 pt-2.5 sm:px-4">
+        <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['3d', '3D'], ['2d', 'Rzut 2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="rounded-full px-3.5 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
+        <div class="flex gap-1.5" data-floors></div>
+      </div>
+      <div data-3d class="h-[50svh] max-h-[520px] min-h-[280px] w-full"></div>
+      <div data-2d hidden class="flex h-[50svh] max-h-[520px] min-h-[280px] w-full items-center justify-center p-3"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /></div>
+      <div class="px-3 pb-3 sm:px-4 sm:pb-4"><button type="button" data-3d-pick class="btn-primary w-full"></button>
+        <p class="mt-2 text-center text-sm text-mute">Układ możesz jeszcze zmienić przed podpisaniem umowy.</p></div>
     </div>
-    <div data-layouts class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0"></div>
-    <button type="button" data-go="1" class="mt-2 text-sm font-semibold text-mute underline">← Zmień projekt</button>
+    <p class="mt-3 text-center"><button type="button" data-go="1" class="text-sm font-semibold text-mute underline">← Zmień projekt</button></p>
   </section>
 
   <!-- KROK 3 -->
-  <section data-s="3" class="wrap max-w-2xl py-8" hidden>
-    <p class="eyebrow">Krok 3 z 4</p>
-    <p class="mb-4 mt-2 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
+  <section data-s="3" class="wrap max-w-2xl py-4 sm:py-8" hidden>
+    <p class="mb-3 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
     <p class="mb-3 text-xs font-bold text-mute" data-q-count></p>
     <div data-q="facade">
       <h2 class="text-2xl">Jaka elewacja podoba Ci się najbardziej?</h2>
@@ -137,23 +135,25 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     </form>
     <form data-q="contact" hidden novalidate>
       <h2 class="text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
-      <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Pobranie odblokujesz kodem SMS.</p>
-      <ContactFields consent={consent} id="cf" submitLabel="Dalej: kod SMS" />
+      <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Ofertę zobaczysz zaraz po kliknięciu.</p>
+      <ContactFields consent={consent} id="cf" submitLabel="Pokaż moją ofertę" />
     </form>
-    <SmsModal what="Oferta PDF" />
     <button type="button" data-q-back class="mt-5 text-sm font-semibold text-mute underline">← Wstecz</button>
   </section>
 
   <!-- KROK 4 -->
-  <section data-s="4" class="wrap max-w-3xl py-8" hidden>
-    <p class="eyebrow">Krok 4 z 4</p>
-    <h2 class="mt-1 text-3xl" data-o-title></h2>
-    <div data-o-body class="mt-5"></div>
-    <button type="button" data-pdf class="btn-primary mt-6 w-full !py-4 !text-lg">Pobierz ofertę PDF</button>
-    <p data-pdf-err class="mt-2 hidden text-sm font-semibold text-red-700"></p>
-    <a href="/podglad/oferta/" class="btn-ghost mt-3 w-full">Zobacz ofertę online i wybierz następny krok</a>
+  <section data-s="4" class="wrap max-w-3xl py-4 sm:py-8" hidden>
+    <div class="relative">
+      <div data-o-body data-locked class="transition data-[locked]:pointer-events-none data-[locked]:select-none data-[locked]:blur-[7px]"></div>
+      <button type="button" data-o-unlock class="btn-primary absolute left-1/2 top-40 w-[min(92%,24rem)] -translate-x-1/2 shadow-2xl">Przypisz ofertę do numeru telefonu</button>
+    </div>
+    <div data-o-actions hidden class="sticky bottom-3 z-20 mt-5">
+      <button type="button" data-pdf class="btn-primary w-full !py-4 !text-lg shadow-2xl">Pobierz ofertę PDF</button>
+      <p data-pdf-err class="mt-2 hidden rounded-lg bg-white p-2 text-sm font-semibold text-red-700"></p>
+    </div>
     <p class="mt-4 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
   </section>
+  <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy 4-cyfrowy kod SMS. Po jego wpisaniu oferta z cenami jest Twoja: zobaczysz ją tutaj i pobierzesz jako PDF." cta="Przypisz i pokaż ofertę" />
   <div data-pdf-root aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:794px"></div>
 </div>
 
@@ -197,25 +197,28 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.6 });
     root.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
 
-    async function layouts() {
-      const m = st.model!; $('[data-l-model]').textContent = m.name;
-      $('[data-layouts]').innerHTML = m.variants.map((v, i) => `
-        <article class="flex w-[86%] shrink-0 snap-center flex-col rounded-3xl border border-navy/10 bg-white p-4 shadow-sm sm:w-auto">
-          <div class="flex items-center justify-between gap-2"><h3 class="text-xl">${esc(v.name)}</h3><span class="chip">${esc(v.usable)}</span></div>
-          <p class="mt-1 text-sm font-bold text-ember">${esc(v.rooms)}</p><p class="text-sm text-ink">${esc(v.desc)}</p>
-          <div class="mt-3 grid gap-2 ${v.plans.length > 1 ? 'grid-cols-2' : ''}">${v.plans.map((p) => `<figure class="rounded-xl bg-white"><img src="${p.url}" alt="${esc(v.name)}: ${esc(p.label)}" loading="lazy" class="max-h-72 w-full object-contain" /><figcaption class="text-center text-xs font-bold text-navy">${esc(p.label)}</figcaption></figure>`).join('')}</div>
-          <button type="button" data-layout="${i}" class="btn-primary mt-4 w-full">Wybieram: ${esc(v.name)} →</button>
-        </article>`).join('');
-      const has = m.variants.some((v) => v.has3d); $('[data-3d-wrap]').hidden = !has;
-      if (has) {
-        const box = $('[data-3d-versions]'); box.querySelectorAll('button').forEach((b) => b.remove());
-        m.variants.forEach((v, i) => box.insertAdjacentHTML('beforeend', `<button type="button" role="tab" data-3d-v="${i}" aria-pressed="${i === v3}" class="group flex flex-col items-center rounded-xl px-1 py-2 leading-tight text-navy transition aria-pressed:bg-white aria-pressed:shadow-md aria-pressed:ring-2 aria-pressed:ring-ember"><span class="text-[11px] font-bold uppercase tracking-wide text-mute group-aria-pressed:text-ember">Wersja</span><span class="text-2xl font-extrabold">${i + 1}</span><span class="text-[11px] font-semibold text-mute">${esc(v.usable)}</span></button>`));
-        info3d();
-        if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
-      }
+    let mode: '3d' | '2d' = '3d', floor = 0;
+    const roomsTab = (v: V) => { const n = parseInt(v.rooms, 10); return Number.isFinite(n) ? [String(n), n === 1 ? 'pokój' : n < 5 ? 'pokoje' : 'pokoi'] : ['–', /antresol/.test(v.rooms) ? 'antresola' : v.rooms]; };
+    function layouts() {
+      const m = st.model!, box = $('[data-3d-versions]');
+      box.innerHTML = m.variants.map((v, i) => { const [n, l] = roomsTab(v); return `<button type="button" role="tab" data-3d-v="${i}" aria-pressed="${i === v3}" class="group flex flex-col items-center rounded-xl px-1 py-1.5 leading-tight text-navy transition aria-pressed:bg-white aria-pressed:shadow-md aria-pressed:ring-2 aria-pressed:ring-ember"><span class="text-[11px] font-bold uppercase tracking-wide text-mute group-aria-pressed:text-ember">${esc(m.variants.length > 1 ? v.name : 'Układ')}</span><span class="text-3xl font-extrabold leading-none">${n}</span><span class="text-xs font-bold">${esc(l)}</span><span class="text-[11px] font-semibold text-mute">${esc(v.usable)}</span></button>`; }).join('');
+      if (!m.variants[v3].has3d) mode = '2d';
+      $('[data-modes]').classList.toggle('invisible', !m.variants[v3].has3d);
+      render2();
     }
-    function info3d() { const v = st.model!.variants[v3]; const n = parseInt(v.rooms, 10), beds = Number.isFinite(n) ? `${n} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}` : v.rooms, chip = (s: string) => `<span class="rounded-xl border border-navy/10 bg-white px-3 py-1.5 text-sm font-extrabold text-navy">${esc(s)}</span>`;
-      $('[data-3d-desc]').innerHTML = chip(v.usable) + chip(beds); $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
+    // jeden widok: model 3D albo rzut 2D wybranej wersji i kondygnacji
+    async function render2() {
+      const v = st.model!.variants[v3], labels = mode === '3d' ? ['Parter', 'Poddasze'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
+      if (floor >= Math.max(1, labels.length)) floor = 0;
+      root!.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.mode === mode)));
+      $('[data-floors]').innerHTML = labels.map((l, i) => `<button type="button" data-floor="${i}" aria-pressed="${i === floor}" class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${esc(l)}</button>`).join('');
+      $('[data-3d]').hidden = mode !== '3d'; $('[data-2d]').hidden = mode !== '2d';
+      $('[data-3d-pick]').textContent = st.model!.variants.length > 1 ? `Wybierz tę wersję układu (nr ${v3 + 1})` : 'Wybierz ten układ';
+      if (mode === '2d') { if (viewer) { viewer.dispose(); viewer = null; } const p = v.plans[Math.min(floor, v.plans.length - 1)], im = $<HTMLImageElement>('[data-2d-img]'); im.src = p.url; im.alt = `${v.name}: ${p.label}`; return; }
+      if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step !== 2 || mode !== '3d' || viewer) return; viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
+      else viewer.layout(v3);
+      viewer.view(floor ? 'poddasze' : 'parter');
+    }
     // te same pytania co w quizie v3 (bez wyboru domu, bo dom jest już wybrany)
     const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
     const qPath = () => ['facade', 'plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
@@ -260,16 +263,19 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       const pr = t.closest<HTMLElement>('[data-project]');
-      if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; go(2); layouts(); return; }
+      if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; floor = 0; mode = st.model.variants[0].has3d ? '3d' : '2d'; go(2); layouts(); return; }
       const la = t.closest<HTMLElement>('[data-layout]');
       if (la) { st.vi = Number(la.dataset.layout); go(3); showQ('facade'); return; }
       const g = t.closest<HTMLElement>('[data-go]');
       if (g && !(g as HTMLButtonElement).disabled) { const n = Number(g.dataset.go); go(n); if (n === 2) layouts(); if (n === 3) showQ(q); return; }
       const tv = t.closest<HTMLElement>('[data-3d-v]');
-      if (tv) { v3 = Number(tv.dataset['3dV']); viewer?.layout(v3); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); info3d(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
+      if (tv) { v3 = Number(tv.dataset['3dV']); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); render2(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
+      const md = t.closest<HTMLElement>('[data-mode]');
+      if (md) { mode = md.dataset.mode as '3d' | '2d'; render2(); track('configurator_view_mode', { mode }); return; }
+      const fl = t.closest<HTMLElement>('[data-floor]');
+      if (fl) { floor = Number(fl.dataset.floor); render2(); return; }
+      if (t.closest('[data-o-unlock]')) { root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.showModal(); return; }
       if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ('facade'); return; }
-      const vw = t.closest<HTMLElement>('[data-view]');
-      if (vw) { viewer?.view(vw.dataset.view); root!.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === vw))); return; }
       const opt = t.closest<HTMLElement>('.opt');
       if (opt) { st.a[q] = opt.dataset.v!; nextQ(); return; }
       if (t.closest('[data-skip]')) { st.a.postal = ''; nextQ(); return; }
@@ -297,27 +303,41 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         answers: { model: m.slug, models: m.slug, layout: v.name, facade: st.a.facade ?? null, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: st.a.purpose, decision: st.a.decision, financing: st.a.budget, plot_number: st.a.plotno || null, region: st.a.region || null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0], quiz_source: 'konfigurator' } }; };
     let who = { name: '', email: '', hp: '' };
     const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
-      onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo); return res.eventId; },
+      onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo);
+        st.name = d.name; offer(); go(4); return res.eventId; }, // oferta od razu, ale zamazana do czasu kodu SMS
       onPhone: async (phone) => { await sendLead(lead(who.name, who.email, phone, who.hp)); },
       onVerified: (token, name) => {
         root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name;
         const m = st.model!, s = score();
         saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
-        offer(); go(4);
+        $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
       },
     });
 
     const validTo = () => { const d = new Date(); d.setDate(d.getDate() + cfg.valid); return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
     const handover = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }); };
     const fac = (): string => cfg.facades[st.a.facade] ?? '';
+    // ekran oferty: ta sama treść co w PDF-ie, tylko w układzie pod telefon
+    const build = ['Drewno konstrukcyjne klasy C24', 'Ściany: 20 cm wełny mineralnej', 'Dach: 25 cm wełny mineralnej', 'Okna trzyszybowe, ciepły montaż', 'Płyta żelbetowa 200 mm na XPS 100 mm', '25 lat gwarancji na konstrukcję'];
     function offer() {
-      const m = st.model!, v = m.variants[st.vi!];
-      $('[data-o-title]').textContent = `${st.name}, Twoja oferta jest gotowa`;
+      const m = st.model!, v = m.variants[st.vi!], h = (t: string) => `<h3 class="mt-7 text-xl">${t}</h3>`;
       $('[data-o-body]').innerHTML = `
-        <div class="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm"><img src="${m.img}" alt="" class="aspect-[16/9] w-full object-cover" />
-          <div class="p-5"><p class="text-2xl font-extrabold text-navy">${esc(m.name)} · ${esc(v.name)}</p><p class="text-sm text-ink">${esc(v.usable)} powierzchni użytkowej · ${esc(v.rooms)}${fac() ? ` · elewacja: ${esc(fac().toLowerCase())}` : ''}</p><p class="mt-1 text-sm text-mute">${esc(v.desc)}</p></div></div>
-        <div class="mt-4 grid gap-3 sm:grid-cols-3">${cfg.packages.map((p: any, i: number) => `<div class="rounded-2xl border-2 border-navy/10 bg-white p-4"><p class="font-extrabold text-navy">${p.name}</p><p class="text-xs text-mute">${p.short}</p><p class="mt-2 text-2xl font-extrabold text-navy">${zl(gross(m.prices[i]))}</p><p class="text-xs text-mute">brutto · ${zl(m.prices[i])} netto</p></div>`).join('')}</div>
-        <p class="mt-3 text-sm font-bold text-ember">Ceny obowiązują ${cfg.valid} dni: do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</p>`;
+        <p class="eyebrow">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</p>
+        <h2 class="mt-1 text-3xl leading-tight">${esc(m.name)}</h2>
+        <p class="text-lg font-bold text-navy">${esc(v.name)} · ${esc(v.usable)} · ${esc(v.rooms)}</p>
+        <img src="${m.img}" alt="" class="mt-3 aspect-[16/9] w-full rounded-2xl object-cover" />
+        <p class="mt-3 text-ink">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.${fac() ? ` Wybrana elewacja: ${esc(fac().toLowerCase())}.` : ''}</p>
+        ${h('Ceny pakietów')}
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">${cfg.packages.map((p: any, i: number) => `<div class="rounded-2xl border-2 ${i === 0 ? 'border-ember' : 'border-navy/10'} bg-white p-4"><p class="font-extrabold text-navy">${p.name}</p><p class="text-sm text-mute">${p.short}</p><p class="mt-2 text-2xl font-extrabold text-navy">${zl(gross(m.prices[i]))}</p><p class="text-sm text-mute">brutto z 8% VAT · ${zl(m.prices[i])} netto</p><ul class="mt-3 space-y-1 text-sm text-ink">${p.items.map((it: string) => `<li>✓ ${it}</li>`).join('')}</ul></div>`).join('')}</div>
+        <p class="mt-3 rounded-xl bg-sun-100 px-4 py-3 font-bold text-navy">Ceny obowiązują do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</p>
+        ${h(`Rzuty: ${esc(v.name)}`)}
+        <div class="mt-3 grid gap-3 ${v.plans.length > 1 ? 'sm:grid-cols-2' : ''}">${v.plans.map((p) => `<figure class="rounded-2xl border border-navy/10 bg-white p-3"><img src="${p.url}" alt="${esc(v.name)}: ${esc(p.label)}" loading="lazy" class="mx-auto max-h-[70vh] w-full object-contain" /><figcaption class="mt-1 text-center text-sm font-extrabold text-navy">${esc(p.label)}</figcaption></figure>`).join('')}</div>
+        ${h('Płatność w transzach')}
+        <table class="mt-3 w-full overflow-hidden rounded-xl border border-navy/10 bg-white text-sm"><tbody><tr><td class="p-2.5 font-extrabold">0</td><td class="p-2.5">W dniu podpisania umowy</td><td class="p-2.5 text-right font-bold">${zl(cfg.deposit)} netto</td></tr>${cfg.payment.map(([n, w, pct]: [string, string, number], i: number) => `<tr class="border-t border-navy/10"><td class="p-2.5 font-extrabold">${n}</td><td class="p-2.5">${w}</td><td class="p-2.5 text-right font-bold">${i === 0 ? '25% minus transza 0' : pct + '%'}</td></tr>`).join('')}</tbody></table>
+        ${h('Z czego jest zbudowany')}
+        <ul class="mt-3 space-y-1 text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
+        <p class="mt-5 text-sm text-mute"><b class="text-navy">Poza umową:</b> przyłącza mediów, wykończenie wnętrza (podłogi, łazienka, kuchnia), otoczenie domu. Kwoty zależą od działki i podamy je po jej sprawdzeniu.</p>
+        <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Następny krok: sprawdzenie działki i 15 minut rozmowy</p><p class="mt-1 text-sm">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
     }
 
     // PDF: dwie strony A4 składane z HTML i zamieniane na obraz (html2canvas-pro), potem jsPDF
@@ -337,7 +357,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const p2 = `<div style="font-size:17px;font-weight:800;color:${nv};margin-top:20px">Rzuty: ${esc(m.name)}, ${esc(v.name)}</div>
         <div style="display:flex;gap:12px;margin-top:8px;height:400px">${v.plans.map((p) => `<div style="flex:1;border:1px solid ${line};border-radius:12px;padding:8px;display:flex;flex-direction:column"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img src="${p.url}" style="max-width:100%;max-height:100%" /></div><div style="text-align:center;font-weight:800;font-size:11px;color:${nv}">${esc(p.label)}</div></div>`).join('')}</div>
         <div style="display:flex;gap:16px;margin-top:16px"><div style="flex:1.25"><div style="font-size:15px;font-weight:800;color:${nv}">Płatność w transzach</div><table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;border:1px solid ${line}">${pay}</table></div>
-          <div style="flex:1"><div style="font-size:15px;font-weight:800;color:${nv}">Z czego jest zbudowany</div><div style="font-size:11px;margin-top:6px">${['Drewno konstrukcyjne klasy C24', 'Ściany: 20 cm wełny mineralnej', 'Dach: 25 cm wełny mineralnej', 'Okna trzyszybowe, ciepły montaż', 'Płyta żelbetowa 200 mm na XPS 100 mm', '25 lat gwarancji na konstrukcję'].map((x) => `<div>✓ ${x}</div>`).join('')}</div></div></div>
+          <div style="flex:1"><div style="font-size:15px;font-weight:800;color:${nv}">Z czego jest zbudowany</div><div style="font-size:11px;margin-top:6px">${build.map((x) => `<div>✓ ${x}</div>`).join('')}</div></div></div>
         <div style="margin-top:14px;font-size:11px;color:${mute}"><b style="color:${nv}">Poza umową:</b> przyłącza mediów, wykończenie wnętrza (podłogi, łazienka, kuchnia), otoczenie domu. Kwoty zależą od działki i podamy je po jej sprawdzeniu.</div>
         <div style="margin-top:14px;background:${nv};color:#fff;border-radius:14px;padding:14px 16px"><div style="font-weight:800;color:#fdc231;font-size:14px">Następny krok: sprawdzenie działki i 15 minut rozmowy</div><div style="margin-top:3px;font-size:11.5px">${cfg.guarantee} Zadzwoń: ${cfg.phone} albo wybierz krok na budaro.pl.</div></div>`;
       return page(p1, 1) + page(p2, 2);

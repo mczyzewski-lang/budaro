@@ -1,8 +1,9 @@
 ---
-// Sam konfigurator na osobnej podstronie: bez treści landingu nad i pod krokami.
+// Sam konfigurator na osobnej podstronie: bez treści landingu nad i pod krokami, bez stopki.
 import Base from '../../layouts/Base.astro';
 import Configurator from '../../components/Configurator.astro';
 ---
 <Base title="Konfigurator domu: projekt, układ, oferta PDF | Budaro" description="Wybierz projekt i układ pomieszczeń, odpowiedz na kilka pytań i pobierz ofertę PDF z cenami." bare noindex sticky={false}>
   <Configurator />
 </Base>
+<style is:global>body > footer, main ~ footer { display: none; }</style>

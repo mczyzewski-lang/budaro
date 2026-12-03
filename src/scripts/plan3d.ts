@@ -258,28 +258,26 @@ function build(f: Floor, tex: { wood: THREE.Texture; tile: THREE.Texture }) {
 
 /** Żółta tablica jak z placu budowy (błyszcząca pleksa): czarna belka z napisem, niżej logo. */
 function signBoard(days: number) {
-  const CW = 800, CH = 1040, c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d')!;
+  const CW = 1400, CH = 640, c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d')!;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const font = (px: number) => `800 ${px}px Manrope, "Manrope Variable", system-ui, sans-serif`;
   const draw = (logo?: HTMLImageElement) => {
     x.fillStyle = '#ffd400'; x.fillRect(0, 0, CW, CH);
-    x.fillStyle = '#111'; x.fillRect(36, 36, CW - 72, 560); // czarna belka z napisem
+    x.fillStyle = '#111'; x.fillRect(30, 30, CW - 60, 230); // czarna belka z napisem w jednej linii
     x.fillStyle = '#ffd400'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = font(104); x.fillText('TEN DOM', CW / 2, 150);
-    x.font = font(150); x.fillText(`W ${days} DNI`, CW / 2, 318);
-    x.font = font(104); x.fillText('POSTAWI', CW / 2, 486);
-    if (logo) { const w = 600, h = (w * logo.height) / logo.width; x.drawImage(logo, CW / 2 - w / 2, 690 + (190 - h) / 2, w, h); } else { x.fillStyle = '#111'; x.font = font(140); x.fillText('Budaro.pl', CW / 2, 785); }
-    x.fillStyle = '#111'; x.fillRect(36, CH - 110, CW - 72, 74); x.fillStyle = '#ffd400'; x.font = font(44); x.fillText('BUDARO.PL', CW / 2, CH - 71);
+    const t = `TEN DOM W ${days} DNI POSTAWI`; let px = 96; x.font = font(px); while (x.measureText(t).width > CW - 140 && px > 40) x.font = font(--px);
+    x.fillText(t, CW / 2, 150);
+    if (logo) { const w = 760, h = (w * logo.height) / logo.width; x.drawImage(logo, CW / 2 - w / 2, 260 + (CH - 290 - h) / 2, w, h); } else { x.fillStyle = '#111'; x.font = font(170); x.fillText('Budaro.pl', CW / 2, 445); }
     tex.needsUpdate = true;
   };
   draw(); const im = new Image(); im.onload = () => draw(im); im.src = '/logo/logo-dark.svg';
   (document as any).fonts?.ready?.then(() => draw(im.complete && im.naturalWidth ? im : undefined));
-  const g = new THREE.Group(), w = 0.84, h = (w * CH) / CW;
+  const g = new THREE.Group(), w = 1.7, h = (w * CH) / CW;
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.03, h, w), new THREE.MeshStandardMaterial({ color: 0xd9b400, roughness: 0.5 })); back.castShadow = true; g.add(back);
   // lakierowana powierzchnia: odbija otoczenie jak pleksa
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 })); face.rotation.y = -Math.PI / 2; face.position.x = -0.017; g.add(face);
   for (const [dy, dz] of [[h / 2 - 0.06, w / 2 - 0.06], [h / 2 - 0.06, -w / 2 + 0.06], [-h / 2 + 0.06, w / 2 - 0.06], [-h / 2 + 0.06, -w / 2 + 0.06]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 12), new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.25 })); b.rotation.z = Math.PI / 2; b.position.set(-0.022, dy, dz); g.add(b); }
-  g.position.set(-W / 2 - 0.02, 0.63, 6.35 - D / 2); // ściana zachodnia, między wejściem a narożnikiem
+  g.position.set(-W / 2 - 0.02, 0.66, 6.3 - D / 2); // ściana zachodnia, między wejściem a narożnikiem
   return g;
 }
 

@@ -137,16 +137,16 @@ const rightStairs = (v: 2 | 3): Layout => ({
     furnish(k) {
       const m = k.mat;
       // kuchnia w literę L przy ścianie północnej i zachodniej
-      k.box(0.3, 0.3, 2.9, 0.9, 0.86, m.white); k.box(0.3, 0.3, 2.92, 0.92, 0.04, m.top, 0.86); k.box(0.3, 0.9, 0.9, 3.3, 0.86, m.white); k.box(0.3, 0.9, 0.92, 3.32, 0.04, m.top, 0.86);
+      k.box(0.3, 0.3, 2.9, 0.9, 0.86, m.white); k.box(0.3, 0.3, 2.92, 0.92, 0.04, m.top, 0.86); k.box(0.3, 0.9, 0.9, 2.1, 0.86, m.white); k.box(0.3, 0.9, 0.92, 2.1, 0.04, m.top, 0.86);
       k.box(1.35, 0.4, 1.95, 0.8, 0.012, m.cap, 0.9, false); for (const [cx, cy] of [[1.5, 0.5], [1.8, 0.5], [1.5, 0.7], [1.8, 0.7]]) k.cyl(cx, cy, 0.07, 0.006, m.frame, 0.912);
-      k.box(0.4, 1.45, 0.8, 1.95, 0.02, m.chrome, 0.9, false); k.cyl(0.4, 1.7, 0.015, 0.25, m.chrome, 0.9); k.box(0.32, 3.3, 0.9, 3.9, 1.25, m.chrome);
-      k.tableRect(1.35, 4.55, 2.95, 5.35); k.rug(1.0, 4.2, 3.3, 5.7, m.sage);
+      k.box(0.4, 1.0, 0.8, 1.5, 0.02, m.chrome, 0.9, false); k.cyl(0.4, 1.25, 0.015, 0.25, m.chrome, 0.9); k.box(0.32, 2.1, 0.9, 2.72, 1.25, m.chrome);
+      k.tableRect(0.95, 3.5, 2.55, 4.3); k.rug(0.6, 3.15, 2.9, 4.65, m.sage);
       // łazienka
       k.toilet(4.55, 0.52, 'S'); k.sink(3.62, 1.3, 4.25, 1.92); k.shower(4.95, 0.3, 5.7, 1.1); k.box(5.15, 1.38, 5.7, 1.94, 0.85, m.white);
       v === 2 ? k.wardrobe(4.64, 2.1, 5.7, 2.6) : k.wardrobe(3.6, 2.1, 4.7, 2.6); k.rug(v === 2 ? 4.75 : 4.3, 2.9, 5.6, 3.7, m.blue);
       // salon
       k.box(0.3, 6.9, 0.68, 8.4, 0.42, m.oak); k.box(0.34, 7.1, 0.4, 8.2, 0.65, m.frame, 0.55); k.rug(1.0, 6.45, 3.95, 8.4); k.sofa(3.0, 6.6, 3.9, 8.3, 'E'); k.box(1.9, 7.15, 2.55, 7.8, 0.32, m.oak);
-      k.plant(0.6, 6.3, 1.2); k.plant(5.4, 8.3, 0.8); k.stairs(4.3, 5.0, 5.69, 7.9, true);
+      k.plant(0.6, 5.5, 1.2); k.plant(5.4, 8.3, 0.8); k.stairs(4.3, 5.0, 5.69, 7.9, true);
     },
   },
   poddasze: {
@@ -244,7 +244,7 @@ function build(f: Floor, tex: { wood: THREE.Texture; tile: THREE.Texture }) {
       piece(side, at, o.a, 0, H); at = o.b;
       if (o.sill > 0) piece(side, o.a, o.b, 0, o.sill, false);
       const mid = T / 2, r = (i: number, j: number): R4 => side === 'N' ? [o.a, i, o.b, j] : side === 'S' ? [o.a, D - j, o.b, D - i] : side === 'W' ? [i, o.a, j, o.b] : [W - j, o.a, W - i, o.b];
-      if (o.door) { const leaf = k.box(T, o.a, T + 0.05, o.b, H, m.oak, 0); leaf.position.x += 0.42; leaf.position.z -= 0.3; leaf.rotation.y = 1.05; }
+      if (o.door) { const e = side === 'E', leaf = e ? k.box(W - T - 0.05, o.a, W - T, o.b, H, m.oak, 0) : k.box(T, o.a, T + 0.05, o.b, H, m.oak, 0); leaf.position.x += e ? -0.42 : 0.42; leaf.position.z -= 0.3; leaf.rotation.y = e ? -1.05 : 1.05; }
       else { k.box(...r(mid - 0.02, mid + 0.02), H + 0.35 - o.sill, m.glass, o.sill, false); k.box(...r(mid - 0.04, mid + 0.04), 0.05, m.frame, o.sill, false); k.box(...r(mid - 0.04, mid + 0.04), 0.05, m.frame, H + 0.35, false);
         const post = (p: number) => side === 'N' || side === 'S' ? k.box(p - 0.025, r(mid - 0.04, mid + 0.04)[1], p + 0.025, r(mid - 0.04, mid + 0.04)[3], H + 0.35 - o.sill, m.frame, o.sill, false) : null; post(o.a); post(o.b); if (o.b - o.a > 1.5) post((o.a + o.b) / 2); }
     });

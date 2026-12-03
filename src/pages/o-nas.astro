@@ -11,7 +11,7 @@ import { img } from '../data/img';
   <section class="section"><div class="wrap">
     <p class="eyebrow">O nas</p>
     <h1 class="mt-2 text-4xl sm:text-5xl">Firma z Wielkopolski, domy w całej Polsce</h1>
-    <p class="lead max-w-3xl">Budaro to marka {site.legalName}, spółki działającej w grupie kapitałowej istniejącej od 2013 roku. Domy produkujemy we własnej hali w Gowarzewie pod Poznaniem i stawiamy na działkach klientów od Pomorza po Dolny Śląsk.</p>
+    <p class="lead max-w-3xl">{site.legalName} działa w grupie kapitałowej istniejącej od 2013 roku. Domy produkujemy we własnej hali w Gowarzewie pod Poznaniem i stawiamy na działkach klientów od Pomorza po Dolny Śląsk.</p>
   </div></section>
   <ProofBar />
   <section class="section"><div class="wrap">
@@ -22,7 +22,7 @@ import { img } from '../data/img';
     </ul>
   </div></section>
   <section class="section bg-sand"><div class="wrap grid gap-8 md:grid-cols-2">
-    <div><h2 class="text-2xl">Dane firmy</h2><address class="mt-4 not-italic text-ink">{site.legalName}<br />NIP: {site.nip}<br />{site.city}, {site.street}<br />{site.postal}, {site.region}</address></div>
+    <div><h2 class="text-2xl">Dane firmy</h2><address class="mt-4 not-italic text-ink">{site.legalName}<br />NIP: {site.nip}<br />{site.street}<br />{site.postalCode} {site.city}</address></div>
     <div><h2 class="text-2xl">Kontakt</h2><p class="mt-4 text-ink">{site.advisor.name}, {site.advisor.role}<br /><a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a><br /><a class="underline" href={`mailto:${site.email}`}>{site.email}</a></p></div>
   </div></section>
   <CtaBand />

@@ -13,8 +13,8 @@ import { img } from '../data/img';
 import SmsStep from './SmsStep.astro';
 const { source = 'podglad-v3', offerUrl = '/podglad/oferta/' } = Astro.props;
 const data = models.map((m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom }));
-const consentCall = 'Zgadzam się na kontakt telefoniczny, SMS i e-mail ze strony AV Modules Sp. z o.o. (Budaro) w sprawie oferty na dom.';
-const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy ze strony AV Modules Sp. z o.o. (Budaro).';
+const consentCall = 'Zgadzam się na kontakt telefoniczny, SMS i e-mail ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
+const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy ze strony Budaro Sp. z o.o..';
 const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
 ---
 <section id="quiz" class="quiz qq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8"

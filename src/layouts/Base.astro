@@ -10,7 +10,7 @@ const gtm = import.meta.env.PUBLIC_GTM_ID;
 const org = {
   '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: site.name, legalName: site.legalName,
   url: site.url, telephone: site.phone, email: site.email, taxID: site.nip, logo: site.url + '/logo/logo-dark.svg',
-  address: { '@type': 'PostalAddress', streetAddress: `${site.city}, ${site.street}`, postalCode: '63-004', addressLocality: 'Tulce', addressRegion: site.region, addressCountry: 'PL' },
+  address: { '@type': 'PostalAddress', streetAddress: site.street, postalCode: site.postalCode, addressLocality: site.city, addressRegion: site.region, addressCountry: 'PL' },
   areaServed: 'PL',
 };
 ---

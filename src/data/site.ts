@@ -2,11 +2,11 @@
 export const site = {
   name: 'Budaro',
   url: 'https://budaro.pl',
-  legalName: 'AV Modules Sp. z o.o.',
-  nip: '7831874633',
-  street: 'ul. Szewska 7',
-  city: 'Gowarzewo',
-  postal: '63-004 Tulce',
+  legalName: 'Budaro Sp. z o.o.',
+  nip: '7773454511',
+  street: 'Villa Morena 9',
+  postalCode: '62-004',
+  city: 'Mielno',
   region: 'Wielkopolskie',
   // hala produkcyjna / siedziba — punkt odniesienia dla odległości transportu
   geo: { lat: 52.372, lon: 17.103 },

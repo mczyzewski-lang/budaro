@@ -41,7 +41,7 @@ const magnets = Object.keys(allMagnets).map((s) => ({ href: `/materialy/${s}/`, 
   )}
   <div class="border-t border-white/10">
     <div class="wrap flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-      <p>{site.legalName} · NIP {site.nip} · {site.city}, {site.street}, {site.postal}</p>
+      <p>{site.legalName} · NIP {site.nip} · {site.street}, {site.postalCode} {site.city}</p>
       <p><a class="hover:text-white" href={`tel:${site.phoneHref}`}>{site.phone}</a> · <a class="hover:text-white" href={`mailto:${site.email}`}>{site.email}</a> · <a class="hover:text-white" href="/polityka-prywatnosci/">Polityka prywatności</a></p>
     </div>
   </div>

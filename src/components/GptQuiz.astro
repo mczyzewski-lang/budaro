@@ -10,7 +10,7 @@ import { getImage } from 'astro:assets';
 import SmsStep from './SmsStep.astro';
 const data = await Promise.all(models.map(async (m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom, usable: m.usable, rooms: m.rooms, tagline: m.tagline,
   img: (await getImage({ src: img('modele/' + m.images[0]), width: 720 })).src })));
-const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony AV Modules Sp. z o.o. (Budaro) w sprawie planu budowy domu.';
+const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony Budaro Sp. z o.o. w sprawie planu budowy domu.';
 ---
 <section id="quiz" class="quiz gq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8" data-models={JSON.stringify(data)} data-vat={site.vat} data-consent={consent}>
   <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><span class="text-base">🔓</span> Na końcu odblokujesz Plan Budowy Domu z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>

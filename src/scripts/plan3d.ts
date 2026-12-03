@@ -70,9 +70,9 @@ function kit(g: THREE.Group) {
     sink(x1: number, y1: number, x2: number, y2: number) { box(x1, y1, x2, y2, 0.8, mat.oak); box(x1 - 0.01, y1 - 0.01, x2 + 0.01, y2 + 0.01, 0.04, mat.white, 0.8); cyl((x1 + x2) / 2, (y1 + y2) / 2, 0.14, 0.02, mat.blue, 0.83); },
     shower(x1: number, y1: number, x2: number, y2: number) { box(x1, y1, x2, y2, 0.06, mat.white); box(x1, y2 - 0.02, x2, y2, 1.1, mat.glass, 0.06, false); box(x2 - 0.02, y1, x2, y2, 1.1, mat.glass, 0.06, false); cyl(x1 + 0.12, y1 + 0.12, 0.02, 1.2, mat.chrome); },
     rug(x1: number, y1: number, x2: number, y2: number, m = mat.rug) { box(x1, y1, x2, y2, 0.015, m, 0.03, false); },
-    stairs(x1: number, y1: number, x2: number, y2: number, up: boolean, axis: 'y' | 'x' = 'y') { const n = 10, len = axis === 'y' ? y2 - y1 : x2 - x1, d = len / n;
-      for (let i = 0; i < n; i++) { const p = (axis === 'y' ? y1 : x1) + d * i, h0 = up ? 0.13 * (n - i) : 0.02; axis === 'y' ? box(x1, p, x2, p + d - 0.015, 0.045, mat.oak, h0) : box(p, y1, p + d - 0.015, y2, 0.045, mat.oak, h0);
-        if (up) axis === 'y' ? box(x1, p + d - 0.03, x2, p + d - 0.015, 0.13, mat.wall, h0 - 0.13) : box(p + d - 0.03, y1, p + d - 0.015, y2, 0.13, mat.wall, h0 - 0.13); }
+    stairs(x1: number, y1: number, x2: number, y2: number, up: boolean, axis: 'y' | 'x' = 'y') { const n = up ? 15 : 10, rise = 0.175, len = axis === 'y' ? y2 - y1 : x2 - x1, d = len / n; // bieg na pełną wysokość kondygnacji, ponad przekrój ścian
+      for (let i = 0; i < n; i++) { const p = (axis === 'y' ? y1 : x1) + d * i, h0 = up ? rise * (n - i) : 0.02; axis === 'y' ? box(x1, p, x2, p + d - 0.015, 0.045, mat.oak, h0) : box(p, y1, p + d - 0.015, y2, 0.045, mat.oak, h0);
+        if (up) axis === 'y' ? box(x1, p + d - 0.03, x2, p + d - 0.015, rise, mat.wall, h0 - rise) : box(p + d - 0.03, y1, p + d - 0.015, y2, rise, mat.wall, h0 - rise); }
     },
   };
 }

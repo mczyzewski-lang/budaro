@@ -35,12 +35,12 @@ export const magnetContent: Partial<Record<MagnetSlug, Doc>> = {
       { kind: 'table', title: 'Przyłącza i dojazd', cols: ['Pozycja', 'Budaro', 'Twoja kwota'], widths: ['58%', '17%', '25%'], rows: [
         ['7. Przyłącze prądu i linia od skrzynki do domu', N], ['8. Przyłącze wody albo studnia', N], ['9. Kanalizacja, szambo albo przydomowa oczyszczalnia', N], ['10. Zjazd z drogi i utwardzenie dojazdu', N] ] },
       { kind: 'table', title: 'Budynek', cols: ['Pozycja', 'Budaro', 'Twoja kwota'], widths: ['58%', '17%', '25%'], rows: [
-        ['11. Płyta fundamentowa', B], ['12. Transport i dźwig', B], ['13. Konstrukcja, dach, okna, drzwi wejściowe, elewacja', B], ['14. Ściany działowe i płyty g-k', D], ['15. Instalacja elektryczna', D], ['16. Instalacja wodno-kanalizacyjna', D], ['17. Ogrzewanie i klimatyzacja', P], ['18. Wylewka i szpachlowanie', P], ['19. Schody', P], ['20. Podłogi, drzwi wewnętrzne, malowanie', N], ['21. Łazienka: płytki i armatura', N], ['22. Kuchnia: meble i sprzęt', N] ] },
+        ['11. Płyta fundamentowa', B], ['12. Transport i dźwig', B], ['13. Konstrukcja, dach, okna, drzwi wejściowe, elewacja', B], ['14. Ściany działowe', B], ['15. Instalacja elektryczna', D], ['16. Instalacja wodno-kanalizacyjna i płyty wewnętrzne', D], ['17. Ogrzewanie i klimatyzacja', P], ['18. Wylewka i szpachlowanie', P], ['19. Schody', P], ['20. Podłogi, drzwi wewnętrzne, malowanie', N], ['21. Łazienka: płytki i armatura', N], ['22. Kuchnia: meble i sprzęt', N] ] },
       { kind: 'table', title: 'Otoczenie i po budowie', cols: ['Pozycja', 'Budaro', 'Twoja kwota'], widths: ['58%', '17%', '25%'], rows: [
         ['23. Taras', N], ['24. Podjazd i ogrodzenie', N], ['25. Odprowadzenie wody z dachu', N], ['26. Inwentaryzacja geodezyjna powykonawcza', N], ['27. Ubezpieczenie domu', N], ['RAZEM', '', ''] ] },
       { kind: 'note', tone: 'sun', title: 'Rezerwa', text: 'Do sumy dolicz rezerwę na nieprzewidziane wydatki. Najczęściej budżet rozbijają przyłącza (pozycje 7–9) i wykończenie wnętrz (pozycje 20–22), bo rzadko są w ofertach wykonawców.' },
     ],
-    footnote: 'Podział pozycji między pakiety ma charakter poglądowy. Wiążący zakres znajduje się w wycenie i umowie.',
+    footnote: 'Wiążący zakres pakietu znajduje się w wycenie i umowie.',
   },
   'przygotowanie-dzialki-do-montazu': {
     heading: 'Działka gotowa na montaż: lista przed przyjazdem dźwigu',

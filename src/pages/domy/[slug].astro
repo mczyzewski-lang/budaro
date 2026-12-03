@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Quiz from '../../components/Quiz.astro';
 import VideoTestimonials from '../../components/VideoTestimonials.astro';
 import LeadMagnet from '../../components/LeadMagnet.astro';
+import PaymentPlan from '../../components/PaymentPlan.astro';
 import { Image } from 'astro:assets';
 import { img } from '../../data/img';
 import { models, fullName, packages, facades } from '../../data/models';
@@ -41,7 +42,7 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
           <p class="mt-3 text-sm text-ink">W cenie: formalności, płyta fundamentowa, transport, montaż, dach, okna, drzwi i elewacja.</p>
           <a href="#wycena" class="btn-primary mt-4 w-full">Wyceń {m.name} dla swojej działki</a>
           <p class="mt-3 text-center text-xs text-mute">{site.guarantee.short}</p>
-          <p class="mt-1 text-center text-xs font-bold text-ember">Ostatnie wolne terminy realizacji: {site.nextSlot}</p>
+          <p class="mt-1 text-center text-xs font-bold text-ember">Najbliższy termin odbioru kluczy: {site.nextSlot}</p>
         </div>
       </div>
     </div>
@@ -66,14 +67,37 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
     </div>
   </div></section>
 
+  {m.variants && (
+    <section class="section"><div class="wrap">
+      <p class="eyebrow">Układ pomieszczeń</p>
+      <h2 class="h2">Wersje układu do wyboru: {m.versions}</h2>
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        {m.variants.map((v) => (
+          <details class="group rounded-2xl border border-navy/10 bg-white p-5 open:shadow-md">
+            <summary class="cursor-pointer list-none"><span class="flex items-center justify-between gap-3"><span class="text-lg font-extrabold text-navy">{v.name}</span><span class="chip">{v.usable} · {v.rooms}</span></span><span class="mt-1 block text-sm text-mute">{v.desc}</span><span class="mt-2 block text-sm font-bold text-ember group-open:hidden">Pokaż rzut</span></summary>
+            <div class:list={['mt-4 grid gap-3', v.plans.length > 1 && 'grid-cols-2']}>{v.plans.map((pl) => <figure><Image src={img('rzuty/' + pl.file)} alt={`${name}, ${v.name}: ${pl.label.toLowerCase()}`} widths={[400, 800]} sizes="(max-width: 768px) 50vw, 260px" class="w-full" /><figcaption class="mt-1 text-center text-xs font-bold text-navy">{pl.label}</figcaption></figure>)}</div>
+          </details>
+        ))}
+      </div>
+      {m.plansPdf && <a href={m.plansPdf} download class="btn-ghost mt-6">Pobierz wszystkie rzuty (PDF)</a>}
+    </div></section>
+  )}
+
   <section class="section"><div class="wrap">
     <h2 class="h2">Co dostajesz w każdym pakiecie</h2>
     <div class="mt-8 grid gap-5 md:grid-cols-3">
-      {packages.map((p, i) => <div class:list={['card', i === 0 && 'border-2 !border-ember']}><h3 class="text-xl">{p.name}</h3><p class="mt-1 text-sm text-mute">{p.short}</p>{i === 0 ? <p class="mt-3 text-lg font-extrabold text-navy">od {zl(m.priceFrom)} netto</p> : <p class="mt-3 text-sm font-bold text-ember">Dopłatę podajemy w wycenie</p>}<ul class="mt-4 grid gap-2 text-sm">{p.items.map((it) => <li class="tick">{it}</li>)}</ul></div>)}
+      {packages.map((p, i) => <div class:list={['card', i === 0 && 'border-2 !border-ember']}><h3 class="text-xl">{p.name}</h3><p class="mt-1 text-sm text-mute">{p.short}</p>{i === 0 ? <p class="mt-3 text-lg font-extrabold text-navy">{zl(brutto(m.priceFrom))} brutto</p> : <a href="/podglad/nowy-lejek/#quiz" class="mt-3 inline-block text-sm font-bold text-ember underline">Cena w ofercie: odblokuj kodem SMS</a>}<ul class="mt-4 grid gap-2 text-sm">{p.items.map((it) => <li class="tick">{it}</li>)}</ul></div>)}
     </div>
   </div></section>
 
   <section class="section bg-sand"><div class="wrap">
+    <p class="eyebrow">Płatność</p>
+    <h2 class="h2">Płacisz etapami, nie z góry</h2>
+    <p class="lead max-w-2xl">Transze są powiązane z postępem prac. Poniżej kwoty dla pakietu Podstawowego.</p>
+    <div class="mt-8 max-w-3xl"><PaymentPlan price={m.priceFrom} /></div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
     <h2 class="h2">Możliwe wykończenie wnętrza</h2>
     <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {interiors.map((i) => <Image src={img('wnetrza/' + i)} alt="Przykładowa aranżacja wnętrza domu modułowego" widths={[400, 800]} sizes="(max-width: 640px) 100vw, 280px" class="aspect-[16/10] w-full rounded-xl object-cover" />)}
@@ -81,7 +105,7 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
     <p class="mt-3 text-xs text-mute">Wizualizacje przykładowych aranżacji.</p>
   </div></section>
 
-  <section class="section"><div class="wrap">
+  <section class="section bg-sand"><div class="wrap">
     <h2 class="h2">Klienci o współpracy</h2>
     <div class="mt-8"><VideoTestimonials limit={3} /></div>
   </div></section>

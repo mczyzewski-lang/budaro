@@ -21,7 +21,7 @@ Uproszczona ścieżka dotyczy budynku, który:
 - jego obszar oddziaływania **mieści się w całości na Twojej działce**,
 - jest budowany **na własne potrzeby mieszkaniowe** inwestora.
 
-Powierzchnia zabudowy to nie to samo, co powierzchnia użytkowa. Dom o zabudowie 70 m² z piętrem może mieć ponad 100 m² powierzchni użytkowej. Tak jest w [Modern Harmony XL 115 m²](/domy/modern-harmony-115/), który ma 70 m² zabudowy i 105 m² powierzchni użytkowej.
+Powierzchnia zabudowy to nie to samo, co powierzchnia użytkowa. Dom o zabudowie 70 m² z piętrem może mieć około 100 m² powierzchni użytkowej. Tak jest w [Modern Harmony XL 115 m²](/domy/modern-harmony-115/), który ma 69,85 m² zabudowy i do 103 m² powierzchni użytkowej.
 
 ## Własne potrzeby mieszkaniowe, czyli nie pod wynajem
 

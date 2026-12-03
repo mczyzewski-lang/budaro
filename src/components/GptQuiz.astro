@@ -183,7 +183,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony
       steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
       if (name === 'teaser') {
         const m = recommend();
-        $('[data-t-title]').textContent = a.bedrooms === 'big' ? 'Nasz największy dom ma 105 m² powierzchni użytkowej' : 'Do Twoich potrzeb pasuje ten dom';
+        $('[data-t-title]').textContent = a.bedrooms === 'big' ? 'Nasz największy dom ma około 100 m² powierzchni użytkowej' : 'Do Twoich potrzeb pasuje ten dom';
         $<HTMLImageElement>('[data-t-img]').src = m.img; $('[data-t-name]').textContent = m.name;
         $('[data-t-desc]').textContent = `${m.tagline}. ${m.usable} powierzchni użytkowej, ${m.rooms} pomieszczeń.`;
         $('[data-t-price]').textContent = `od ${fmt(gross(m))} brutto · pełne ceny pakietów w planie`;

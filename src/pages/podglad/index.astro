@@ -62,7 +62,7 @@ const openers = [
   ['Dom pod wynajem', '„Ile domów Pan planuje i na jakiej działce? Przy wynajmie obowiązuje inny tryb formalny.”'],
   ['Wrócił po kilku tygodniach', '„Widzę, że wrócił Pan do oferty. Co się zmieniło od ostatniego razu?”'],
 ];
-const handoff = ['Dom z naszej oferty i pakiet wstępnie wybrany', 'Działka z prawem zabudowy albo analiza w toku', 'Klient usłyszał kwotę za wybrany pakiet i ją przyjął', 'Finansowanie: środki, decyzja kredytowa albo pozytywna ocena doradcy', 'Umowa planowana w ciągu 6 miesięcy', 'Na spotkaniu będą wszyscy, którzy decydują'];
+const handoff = ['Dom z naszej oferty i pakiet wstępnie wybrany', 'Działka z prawem zabudowy albo analiza w toku', 'Klient usłyszał kwotę za wybrany pakiet i ją przyjął', 'Finansowanie: środki, decyzja kredytowa albo pozytywna ocena doradcy', 'Klient wie o wpłacie 14 000 zł netto przy podpisaniu umowy', 'Umowa planowana w ciągu 6 miesięcy', 'Na spotkaniu będą wszyscy, którzy decydują'];
 const next = [
   ['Brak działki', 'Checklista działki. Prośba o przysłanie ogłoszeń do oceny. Kontakt za 30 dni.'],
   ['Działka do sprawdzenia', 'Wstępne sprawdzenie albo analiza za 300 zł. Rozmowa o domu po wyniku.'],
@@ -70,7 +70,7 @@ const next = [
   ['Budżet poniżej ceny', 'Mniejszy dom albo niższy pakiet. Jeśli nadal za dużo: uczciwie zakończyć.'],
   ['Porównuje wykonawców', 'PDF z 15 pytaniami, porównanie zakresów. Spotkanie z handlowcem.'],
   ['Odległy termin', 'Sekwencja e-mail. Telefon kontrolny w ustalonym miesiącu.'],
-  ['Brak przeszkód', 'Spotkanie z handlowcem w ciągu 3 dni.'],
+  ['Brak przeszkód', 'Wideorozmowa z ekspertem w ciągu 3 dni. Wcześniej prośba o wypis z planu miejscowego albo decyzję o warunkach zabudowy.'],
 ];
 const crmFields = ['Powód zakupu (cytat)', 'Numer działki, gmina, właściciel', 'Status działki: plan, warunki zabudowy, do sprawdzenia', 'Data, na którą chce zamieszkać', 'Budżet na całość', 'Źródło finansowania i etap', 'Decydenci', 'Z kim porównuje', 'Główna przeszkoda', 'Następny krok i jego data'];
 const sms = [
@@ -100,7 +100,7 @@ const google = [
   ['Metraż i model', 'dom modułowy 50m2, dom modułowy 80m2, dom z piętrem 100m2', 'Strona konkretnego modelu z ceną i quizem'],
   ['Lokalne', 'domy modułowe Poznań, domy modułowe Wrocław…', 'Strony „Domy modułowe {miasto}”'],
 ];
-const headlines = ['Dom modułowy od 229 635 zł netto', 'Gotowy w 90 dni od formalności', '1000 zł za każdy dzień opóźnienia', 'Stała cena w umowie', 'Fundament i transport w cenie', 'Sprawdzimy Twoją działkę bezpłatnie', '200+ domów, ocena 5,0 w Google', 'Zobacz ceny 6 modeli'];
+const headlines = ['Dom modułowy od 248 006 zł brutto', 'Gotowy w 90 dni od formalności', '1000 zł za każdy dzień opóźnienia', 'Stała cena w umowie', 'Fundament i transport w cenie', 'Sprawdzimy Twoją działkę bezpłatnie', '200+ domów, ocena 5,0 w Google', 'Zobacz ceny 6 modeli'];
 const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx', 'na kółkach, mobilny, holenderski', 'projekt pdf, darmowy projekt, rzut', 'wynajem, nocleg, na weekend', 'jak zbudować samemu, krok po kroku', 'ogrodowy, altana, domek narzędziowy', 'kontener, pawilon'];
 ---
 <Base title="Podgląd: założenia nowego lejka | Budaro" description="Wewnętrzny opis nowego lejka reklamowego." bare noindex sticky={false}>
@@ -159,7 +159,7 @@ const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx
     <div class="mt-4 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Przeszkoda</th><th class="p-3">Następny krok</th></tr></thead><tbody>{next.map(([k, v]) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{k}</th><td class="p-3">{v}</td></tr>)}</tbody></table></div>
 
     <div class="mt-10 grid gap-6 md:grid-cols-2">
-      <div class="rounded-2xl bg-navy p-6 text-white"><h3 class="text-xl !text-sun">4.7. Kiedy przekazać handlowcowi</h3><p class="mt-1 text-sm text-white/75">Wszystkie sześć warunków. Jeśli brakuje jednego, klient zostaje u pre-sales z krokiem i datą.</p><ul class="mt-4 grid gap-2 text-sm">{handoff.map((h) => <li class="tick">{h}</li>)}</ul></div>
+      <div class="rounded-2xl bg-navy p-6 text-white"><h3 class="text-xl !text-sun">4.7. Kiedy przekazać handlowcowi</h3><p class="mt-1 text-sm text-white/75">Wszystkie siedem warunków. Jeśli brakuje jednego, klient zostaje u pre-sales z krokiem i datą.</p><ul class="mt-4 grid gap-2 text-sm">{handoff.map((h) => <li class="tick">{h}</li>)}</ul></div>
       <div class="card"><h3 class="text-xl">4.8. Pola w CRM po każdej rozmowie</h3><ul class="mt-4 grid gap-2 text-sm">{crmFields.map((c) => <li class="tick">{c}</li>)}</ul></div>
     </div>
 
@@ -179,8 +179,15 @@ const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx
       <p class="mt-3 font-semibold text-navy">Wiadomość: „Kilka miesięcy temu pytali Państwo o dom [typ]. Mamy teraz ofertę z cenami wszystkich pakietów: [link]. Czy temat budowy jest nadal aktualny?”</p>
     </div>
 
-    <h3 class="mt-10 text-xl">4.12. Co zostaje dla handlowca</h3>
-    <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">{['Wariant układu pomieszczeń', 'Pakiet i elewacja', 'Wynik analizy działki i koszty po stronie klienta', 'Harmonogram płatności i transze kredytu', 'Termin produkcji i rezerwacja', 'Umowa'].map((i) => <li class="tick">{i}</li>)}</ul>
+    <h3 class="mt-10 text-xl">4.12. Ceny tylko przez ofertę online, nie mailem</h3>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="card !p-5"><p class="font-extrabold text-navy">Problem z mailem z cennikiem</p><p class="mt-2 text-sm text-mute">Mail z cenami wszystkich domów wysłany przed rozmową kończy temat: klient ma liczby, nie ma powodu rozmawiać, a my nie wiemy, czy go otworzył. Zespół sam to zauważył.</p></div>
+      <div class="card !p-5"><p class="font-extrabold text-navy">Czym różni się oferta online</p><ul class="mt-2 grid gap-2 text-sm"><li class="tick">Pokazuje ceny jednego, dobranego domu, a nie cały cennik.</li><li class="tick">Widzimy, czy klient ją otworzył, który pakiet zaznaczył i czy wrócił.</li><li class="tick">Każda cena stoi obok kroku: działka, kredyt, rozmowa.</li><li class="tick">Ceny są ważne 14 dni, więc jest powód, żeby wrócić.</li></ul></div>
+    </div>
+    <p class="mt-3 text-sm text-mute">Zasada dla pre-sales: na prośbę „proszę wysłać cennik” odpowiadamy linkiem do oferty z kodem SMS, nie PDF-em z cenami. Jeśli po miesiącu oferta online da mniej rozmów niż ścieżka „najpierw konsultacja”, wracamy do pokazywania cen dopiero po rozmowie.</p>
+
+    <h3 class="mt-10 text-xl">4.13. Co zostaje dla eksperta i handlowca</h3>
+    <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">{['Analiza wypisu z planu miejscowego lub warunków zabudowy', 'Wersja układu pomieszczeń (od 1 do 5 zależnie od domu)', 'Pakiet, elewacja i wariant schodów', 'Wycena pod konkretną działkę', 'Harmonogram płatności: 14 000 zł netto przy umowie, potem pięć transz', 'Termin produkcji i umowa'].map((i) => <li class="tick">{i}</li>)}</ul>
 
     <h2 class="mt-14 text-2xl">5. Reklamy Meta: dziesięć różnych koncepcji</h2>
     <p class="mt-2 text-mute">Dziś jest dziesięć filmów o jednej budowie (hook eksperta i montaż opinii). Dla systemu to jedna koncepcja. Poniżej dziesięć różnych.</p>

@@ -5,7 +5,11 @@ export type Model = {
   footprint: string; usable: string; total: string; rooms: string; height: string; roof: string;
   permit: string; images: string[];
   /** ceny netto pakietów [Podstawowy, Deweloperski, Deweloperski Plus]; brak = do uzupełnienia w cenniku */
-  packagePrices?: [number, number, number]; plans: { label: string; file: string }[]; video?: string;
+  packagePrices: [number, number, number];
+  /** liczba dostępnych wersji układu pomieszczeń */
+  versions: number;
+  variants?: { name: string; desc: string; usable: string; rooms: string; plans: { label: string; file: string }[] }[];
+  plansPdf?: string; plans: { label: string; file: string }[]; video?: string;
 };
 
 export const models: Model[] = [
@@ -16,6 +20,7 @@ export const models: Model[] = [
     forWhom: 'Dla singla lub pary, jako dom rekreacyjny albo pod wynajem.',
     footprint: 'do 35 m²', usable: '31–33 m²', total: '40,7 m²', rooms: '1–2 + antresola', height: '5,62 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
+    packagePrices: [229635, 282135, 340935], versions: 3,
     images: ['oasis-1', 'oasis-2', 'oasis-3', 'oasis-4'],
     plans: [{ label: 'Parter', file: 'modernoasis-rzut-parter' }, { label: 'Antresola', file: 'modernoasis-rzut-antresola' }],
   },
@@ -24,8 +29,14 @@ export const models: Model[] = [
     tagline: 'Do 3 sypialni na 35 m² zabudowy',
     desc: 'Od 3 do 5 pomieszczeń na dwóch kondygnacjach. Pokoje na górze możesz przeznaczyć na pokój dziecka, gabinet albo pokój gościnny. Duże okna wpuszczają dużo światła.',
     forWhom: 'Dla pary lub małej rodziny, która potrzebuje osobnych pokoi.',
-    footprint: 'do 35 m²', usable: '44–47 m²', total: '53,3 m²', rooms: '3–5', height: '6,78 m', roof: '45°',
+    footprint: '35 m²', usable: '45–46 m²', total: '53 m²', rooms: '3–5', height: '6,78 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
+    packagePrices: [234635, 287135, 345935], versions: 3, plansPdf: '/pdf/rzuty/budaro-modern-family-rzuty.pdf',
+    variants: [
+      { name: 'Wersja 1', desc: 'Wydzielona kuchnia (6,81 m²), dwa pokoje na poddaszu.', usable: '44,94 m²', rooms: '2 pokoje', plans: [{ label: 'Parter i poddasze', file: 'wersje/family-w1' }] },
+      { name: 'Wersja 2', desc: 'W pełni otwarty układ: salon z kuchnią 22,83 m² i jedna duża przestrzeń na poddaszu.', usable: '46,27 m²', rooms: '1 pokój', plans: [{ label: 'Parter i poddasze', file: 'wersje/family-w2' }] },
+      { name: 'Wersja 3', desc: 'Pokój na parterze i dwa pokoje na poddaszu, łącznie trzy pokoje.', usable: '44,90 m²', rooms: '3 pokoje', plans: [{ label: 'Parter i poddasze', file: 'wersje/family-w3' }] },
+    ],
     images: ['family-1', 'family-3', 'family-2', 'family-4', 'family-5'],
     plans: [{ label: 'Parter', file: 'modernfamily-rzut-parter' }, { label: 'Poddasze', file: 'modernfamily-rzut-poddasze' }],
   },
@@ -34,8 +45,9 @@ export const models: Model[] = [
     tagline: 'Dom parterowy bez schodów',
     desc: 'Wszystko na jednym poziomie: otwarty salon z kuchnią i wydzielona część prywatna. Duże przeszklenie w ścianie szczytowej i szerokie drzwi tarasowe łączą wnętrze z ogrodem.',
     forWhom: 'Dla pary lub małej rodziny, także dla osób, które nie chcą schodów.',
-    footprint: '70 m²', usable: '59,3 m²', total: '70 m²', rooms: '2–3', height: '4,98 m', roof: '25°',
+    footprint: '70 m²', usable: '58,7 m²', total: '59 m²', rooms: '2–3', height: '4,98 m', roof: '25°',
     permit: 'do 70 m² zabudowy',
+    packagePrices: [257900, 319900, 379900], versions: 1, plansPdf: '/pdf/rzuty/budaro-harmony-59-rzut.pdf',
     images: ['harmony59-1', 'harmony59-2', 'harmony59-3', 'harmony59-4', 'harmony59-5'],
     plans: [{ label: 'Parter', file: 'modernharmony59-rzut-parter' }],
   },
@@ -46,27 +58,39 @@ export const models: Model[] = [
     forWhom: 'Dla osób, które lubią otwartą przestrzeń i dużo światła.',
     footprint: 'do 35 m²', usable: '47–49 m²', total: '63 m²', rooms: '3–5', height: '6,72 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
+    packagePrices: [229635, 282135, 340935], versions: 5,
     images: ['heaven-1', 'heaven-4', 'heaven-3', 'heaven-2', 'heaven-5'],
-    packagePrices: [229635, 232000, 247000], // jedyny model z kompletem cen na starej stronie
     plans: [{ label: 'Parter', file: 'modernheaven-rzut-parter' }, { label: 'Poddasze', file: 'modernheaven-rzut-poddasze' }],
   },
   {
     slug: 'modern-harmony-83', name: 'Modern Harmony', size: 83, type: 'pietrowy', priceFrom: 333300,
     tagline: 'Pełnowymiarowy dom dla rodziny',
-    desc: 'Prawie 75 m² powierzchni użytkowej, od 6 do 9 pomieszczeń. Jasna strefa dzienna z wyjściem na taras i wydzielona część nocna na piętrze. Cztery warianty układu.',
+    desc: 'Około 75 m² powierzchni użytkowej, trzy lub cztery pokoje. Jasna strefa dzienna z wyjściem na taras i wydzielona część nocna na piętrze. Cztery warianty układu.',
     forWhom: 'Dla rodziny 2+1 lub 2+2 jako główny dom do życia.',
-    footprint: '52,8 m²', usable: '74,65 m²', total: '83 m²', rooms: '6–9', height: '7,4 m', roof: '45°',
+    footprint: '53 m²', usable: '74–77 m²', total: '83 m²', rooms: '6–9', height: '7,4 m', roof: '45°',
     permit: 'do 70 m² zabudowy',
+    packagePrices: [333300, 410700, 483100], versions: 4, plansPdf: '/pdf/rzuty/budaro-harmony-83-rzuty.pdf',
+    variants: [
+      { name: 'Wersja 1', desc: 'Kuchnia otwarta na salon i pokój na parterze.', usable: '75,97 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h83-w1-parter' }, { label: 'Poddasze', file: 'wersje/h83-w1-poddasze' }] },
+      { name: 'Wersja 2', desc: 'Wydzielona kuchnia z jadalnią (11,74 m²) i przedsionek.', usable: '76,86 m²', rooms: '3 pokoje', plans: [{ label: 'Parter', file: 'wersje/h83-w2-parter' }, { label: 'Poddasze', file: 'wersje/h83-w2-poddasze' }] },
+      { name: 'Wersja 3', desc: 'Wydzielona kuchnia z jadalnią, bez pokoju na parterze.', usable: '77,02 m²', rooms: '3 pokoje', plans: [{ label: 'Parter', file: 'wersje/h83-w3-parter' }, { label: 'Poddasze', file: 'wersje/h83-w3-poddasze' }] },
+      { name: 'Wersja 4', desc: 'Kuchnia otwarta na salon, pokój na parterze i pomieszczenie porządkowe na poddaszu.', usable: '74,06 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h83-w4-parter' }, { label: 'Poddasze', file: 'wersje/h83-w4-poddasze' }] },
+    ],
     images: ['harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'],
     plans: [{ label: 'Parter', file: 'modernharmony83-rzut-parter' }, { label: 'Piętro', file: 'modernharmony83-rzut-pietro' }],
   },
   {
     slug: 'modern-harmony-115', name: 'Modern Harmony XL', size: 115, type: 'pietrowy', priceFrom: 400500,
     tagline: 'Największy dom na zgłoszenie',
-    desc: '105 m² powierzchni użytkowej przy 70 m² zabudowy, czyli maksimum tego, co można postawić na zgłoszenie. Od 8 do 10 pomieszczeń, duże przeszklenia i szerokie drzwi tarasowe.',
+    desc: 'Około 100 m² powierzchni użytkowej przy niespełna 70 m² zabudowy, czyli maksimum tego, co można postawić na zgłoszenie. Cztery pokoje, duże przeszklenia i szerokie drzwi tarasowe.',
     forWhom: 'Dla większej rodziny, która nie chce kompromisów w metrażu.',
-    footprint: '70 m²', usable: '105 m²', total: '105–115 m²', rooms: '8–10', height: '7,19 m', roof: '40°',
+    footprint: '69,85 m²', usable: '99–103 m²', total: '115 m²', rooms: '8–10', height: '7,19 m', roof: '40°',
     permit: 'do 70 m² zabudowy',
+    packagePrices: [400500, 483500, 566000], versions: 2, plansPdf: '/pdf/rzuty/budaro-harmony-115-rzuty.pdf',
+    variants: [
+      { name: 'Wersja 1', desc: 'Salon z aneksem 30,30 m², duża sypialnia na poddaszu (17,72 m²), przedpokój.', usable: '102,93 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h115-w1-parter' }, { label: 'Poddasze', file: 'wersje/h115-w1-poddasze' }] },
+      { name: 'Wersja 2', desc: 'Spiżarnia i garderoba, trzy porównywalne pokoje na poddaszu, duży wiatrołap.', usable: '98,72 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h115-w2-parter' }, { label: 'Poddasze', file: 'wersje/h115-w2-poddasze' }] },
+    ],
     images: ['harmony-xl-1', 'harmony-xl-2'],
     plans: [{ label: 'Parter', file: 'modernharmony115-rzut-parter' }, { label: 'Poddasze', file: 'modernharmony115-rzut-poddasze' }],
   },
@@ -75,15 +99,14 @@ export const models: Model[] = [
 export const modelBySlug = (s: string) => models.find((m) => m.slug === s)!;
 export const fullName = (m: Model) => `${m.name} ${m.size} m²`;
 
-// Zakres pakietów — lista pozycji ze starej strony. DO POTWIERDZENIA: podział pozycji między pakiety
-// odtworzony z kolejności tabeli, bo stara strona nie pokazuje go w tekście.
+// Zakres pakietów zgodny z ofertą handlową (grudzień 2026).
 export const packages = [
-  { key: 'podstawowy', name: 'Podstawowy', short: 'Dom zamknięty i wykończony z zewnątrz',
-    items: ['Dokumentacja projektowa', 'Transport na terenie całej Polski', 'Płyta fundamentowa', 'Konstrukcja domu', 'Montaż', 'Pokrycie dachowe', 'Stolarka okienna', 'Drzwi wejściowe', 'Elewacja'] },
-  { key: 'deweloperski', name: 'Deweloperski', short: 'Dodatkowo ściany działowe i instalacje',
-    items: ['Wszystko z pakietu Podstawowego', 'Ściany działowe', 'Instalacja elektryczna', 'Instalacja wodno-kanalizacyjna', 'Płyta GK'] },
-  { key: 'deweloperski-plus', name: 'Deweloperski Plus', short: 'Dodatkowo ogrzewanie, wylewka i schody',
-    items: ['Wszystko z pakietu Deweloperskiego', 'Klimatyzacja', 'Maty grzewcze na parterze', 'Wylewka', 'Szpachlowanie', 'Schody'] },
+  { key: 'podstawowy', name: 'Podstawowy', short: 'Dom zamknięty z zewnątrz, ze ścianami działowymi',
+    items: ['Dokumentacja projektowa i formalności', 'Fundament', 'Konstrukcja', 'Okna', 'Drzwi wejściowe', 'Dach', 'Transport', 'Elewacja (deska w cenie)', 'Ściany działowe'] },
+  { key: 'deweloperski', name: 'Deweloperski', short: 'Dodatkowo instalacje i płyty wewnętrzne',
+    items: ['Wszystko z pakietu Podstawowego', 'Instalacja elektryczna', 'Instalacja wodno-kanalizacyjna', 'Płyty wewnętrzne'] },
+  { key: 'deweloperski-plus', name: 'Deweloperski Plus', short: 'Dodatkowo ogrzewanie, klimatyzacja, wylewka i schody',
+    items: ['Wszystko z pakietu Deweloperskiego', 'Klimatyzacja', 'Maty grzewcze na parterze', 'Wylewka', 'Szpachlowanie', 'Schody (domy dwukondygnacyjne)'] },
 ];
 
 export const facades = [

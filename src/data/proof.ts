@@ -42,7 +42,7 @@ export const process = [
 ];
 
 export const faq = [
-  { q: 'Co dokładnie jest w cenie „od”?', a: 'Cena pakietu Podstawowego obejmuje dokumentację projektową, formalności, płytę fundamentową, konstrukcję, transport i montaż, dach, okna, drzwi wejściowe i elewację z deski. Instalacje i wykończenie wnętrza są w pakietach Deweloperski i Deweloperski Plus.' },
+  { q: 'Co dokładnie jest w cenie „od”?', a: 'Cena pakietu Podstawowego obejmuje dokumentację projektową, formalności, fundament, konstrukcję, transport, dach, okna, drzwi wejściowe, elewację z deski i ściany działowe. Instalacje i płyty wewnętrzne są w pakiecie Deweloperskim, a klimatyzacja, maty grzewcze, wylewka, szpachlowanie i schody w pakiecie Deweloperski Plus.' },
   { q: 'Czy cena zawiera transport?', a: 'Tak. Transport na terenie całej Polski jest ujęty w wycenie, którą dostajesz przed podpisaniem umowy.' },
   { q: 'Jaka stawka VAT obowiązuje?', a: 'Dla domu mieszkalnego budowanego z montażem stosujemy stawkę 8% VAT. Wszystkie ceny na stronie podajemy netto i brutto.' },
   { q: 'Czy potrzebuję pozwolenia na budowę?', a: 'Nasze domy mają do 35 m² lub do 70 m² powierzchni zabudowy i są projektowane pod tryb zgłoszenia. Dokumentację i zgłoszenie przygotowuje nasz architekt.' },

@@ -1,0 +1,15 @@
+---
+// Harmonogram płatności z oferty handlowej. Z `interactive` kwoty przelicza skrypt strony oferty.
+import { site, zl } from '../data/site';
+const { price = 0 } = Astro.props;
+const first = price ? Math.round(price * 0.25) - site.deposit : 0;
+---
+<div class="overflow-x-auto rounded-2xl border border-navy/10 bg-white">
+  <table class="w-full min-w-[520px] text-left text-sm" data-payment>
+    <thead><tr class="bg-navy text-white"><th class="p-3">Transza</th><th class="p-3">Kiedy</th><th class="p-3 text-right">Kwota netto</th></tr></thead>
+    <tbody>
+      <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">0</th><td class="p-3">W dniu podpisania umowy. Po zaksięgowaniu zaczynamy formalności.</td><td class="p-3 text-right font-bold">{zl(site.deposit)}</td></tr>
+      {site.payment.map(([n, when, pct], i) => <tr class="border-t border-navy/10"><th class="p-3 font-bold text-navy">{n}</th><td class="p-3">{when}</td><td class="p-3 text-right font-bold" data-pct={pct} data-first={i === 0 ? '1' : undefined}>{price ? zl(i === 0 ? first : Math.round(price * pct / 100)) : (i === 0 ? '25% minus transza 0' : pct + '%')}</td></tr>)}
+    </tbody>
+  </table>
+</div>

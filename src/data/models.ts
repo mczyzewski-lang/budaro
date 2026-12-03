@@ -11,7 +11,9 @@ export type Model = {
   variants?: { name: string; desc: string; usable: string; rooms: string; plans: { label: string; file: string }[] }[];
   plansPdf?: string;
   /** główna wizualizacja wideo: /video/modele/{slug}.mp4 + .jpg jako plakat */
-  video?: boolean; plans: { label: string; file: string }[]; video?: string;
+  video?: boolean;
+  /** liczba pokoi wg rzutów, pokazywana na kafelkach */
+  roomsLabel: string; plans: { label: string; file: string }[]; video?: string;
 };
 
 export const models: Model[] = [
@@ -23,6 +25,7 @@ export const models: Model[] = [
     footprint: 'do 35 m²', usable: '31–32 m²', total: '40,7 m²', rooms: '1–2 + antresola', height: '5,62 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
     video: true,
+    roomsLabel: 'salon, opcja z pokojem',
     packagePrices: [229635, 282135, 340935], versions: 3, plansPdf: '/pdf/rzuty/budaro-modern-oasis-rzuty.pdf',
     variants: [
       { name: 'Wersja 1', desc: 'Otwarty salon z kuchnią (20,16 m²), największa przestrzeń dzienna.', usable: '31,81 m²', rooms: 'salon i antresola', plans: [{ label: 'Parter i antresola', file: 'wersje/oasis-w1' }] },
@@ -40,6 +43,7 @@ export const models: Model[] = [
     footprint: '35 m²', usable: '45–46 m²', total: '53 m²', rooms: '3–5', height: '6,78 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
     video: true,
+    roomsLabel: '1–3 pokoje',
     packagePrices: [234635, 287135, 345935], versions: 3, plansPdf: '/pdf/rzuty/budaro-modern-family-rzuty.pdf',
     variants: [
       { name: 'Wersja 1', desc: 'Wydzielona kuchnia (6,81 m²), dwa pokoje na poddaszu.', usable: '44,94 m²', rooms: '2 pokoje', plans: [{ label: 'Parter i poddasze', file: 'wersje/family-w1' }] },
@@ -56,6 +60,7 @@ export const models: Model[] = [
     forWhom: 'Dla pary lub małej rodziny, także dla osób, które nie chcą schodów.',
     footprint: '70 m²', usable: '58,7 m²', total: '59 m²', rooms: '2–3', height: '4,98 m', roof: '25°',
     permit: 'do 70 m² zabudowy',
+    roomsLabel: '2 pokoje',
     packagePrices: [257900, 319900, 379900], versions: 1, plansPdf: '/pdf/rzuty/budaro-harmony-59-rzut.pdf',
     images: ['harmony59-1', 'harmony59-2', 'harmony59-3', 'harmony59-4', 'harmony59-5'],
     plans: [{ label: 'Parter', file: 'modernharmony59-rzut-parter' }],
@@ -68,6 +73,7 @@ export const models: Model[] = [
     footprint: 'do 35 m²', usable: '41–48 m²', total: '63 m²', rooms: '3–5', height: '6,72 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
     video: true,
+    roomsLabel: '1–2 pokoje',
     packagePrices: [229635, 282135, 340935], versions: 5, plansPdf: '/pdf/rzuty/budaro-modern-heaven-rzuty.pdf',
     variants: [
       { name: 'Wersja 1', desc: 'Dwa pokoje na poddaszu (12,09 i 8,89 m²), największa kuchnia (6,95 m²).', usable: '47,87 m²', rooms: '2 pokoje', plans: [{ label: 'Parter i poddasze', file: 'wersje/heaven-w1' }] },
@@ -87,6 +93,7 @@ export const models: Model[] = [
     footprint: '53 m²', usable: '74–77 m²', total: '83 m²', rooms: '6–9', height: '7,4 m', roof: '45°',
     permit: 'do 70 m² zabudowy',
     video: true,
+    roomsLabel: '3–4 pokoje',
     packagePrices: [333300, 410700, 483100], versions: 4, plansPdf: '/pdf/rzuty/budaro-harmony-83-rzuty.pdf',
     variants: [
       { name: 'Wersja 1', desc: 'Kuchnia otwarta na salon i pokój na parterze.', usable: '75,97 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h83-w1-parter' }, { label: 'Poddasze', file: 'wersje/h83-w1-poddasze' }] },
@@ -105,6 +112,7 @@ export const models: Model[] = [
     footprint: '69,85 m²', usable: '99–103 m²', total: '115 m²', rooms: '8–10', height: '7,19 m', roof: '40°',
     permit: 'do 70 m² zabudowy',
     video: true,
+    roomsLabel: '4 pokoje',
     packagePrices: [400500, 483500, 566000], versions: 2, plansPdf: '/pdf/rzuty/budaro-harmony-115-rzuty.pdf',
     variants: [
       { name: 'Wersja 1', desc: 'Salon z aneksem 30,30 m², duża sypialnia na poddaszu (17,72 m²), przedpokój.', usable: '102,93 m²', rooms: '4 pokoje', plans: [{ label: 'Parter', file: 'wersje/h115-w1-parter' }, { label: 'Poddasze', file: 'wersje/h115-w1-poddasze' }] },

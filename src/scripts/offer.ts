@@ -1,9 +1,9 @@
 // Wspólna logika: kod SMS po formularzu i przekazanie stanu do strony oferty.
 // W przeglądarce zostaje tylko imię, odpowiedzi i identyfikator leada. Telefonu i e-maila nie zapisujemy.
-import { requestSmsCode, verifySmsCode, smsDemo, track } from './lead';
+import { requestSmsCode, verifySmsCode, smsDemo, track, normalizePhone } from './lead';
 
 export type OfferState = {
-  variant: 'v3' | 'gpt'; name: string; model: string | null; grade: string; score: number;
+  variant: 'v3' | 'gpt'; name: string; model: string | null; models?: string[]; grade: string; score: number;
   constraint: string; parts: [string, string][]; answers: Record<string, string>;
   leadEventId: string; token: string; returning: boolean; demo?: boolean;
 };
@@ -15,29 +15,58 @@ export function markVisit(): boolean {
   try { const n = Number(localStorage.getItem('budaro_quiz_done') || 0); localStorage.setItem('budaro_quiz_done', String(n + 1)); return n > 0; } catch { return false; }
 }
 
-/** Obsługa kroku [data-step="sms"]. onVerified dostaje token z CRM. */
-export function initSms(root: HTMLElement, opts: { onVerified: (token: string) => void; onBack: () => void }) {
-  const step = root.querySelector<HTMLElement>('[data-step="sms"]')!;
-  const input = step.querySelector<HTMLInputElement>('[data-sms-code]')!, errEl = step.querySelector<HTMLElement>('[data-err]')!;
-  const again = step.querySelector<HTMLButtonElement>('[data-sms-again]')!;
-  let phone = '', leadId = '', timer = 0;
-  const err = (m: string) => { errEl.textContent = m; errEl.classList.toggle('hidden', !m); };
-  step.querySelector<HTMLElement>('[data-sms-demo]')!.hidden = !smsDemo;
-  function cooldown() {
-    let s = 30; again.disabled = true; clearInterval(timer);
-    timer = window.setInterval(() => { again.textContent = s > 0 ? `Wyślij kod ponownie (${s--} s)` : 'Wyślij kod ponownie'; if (s < 0) { again.disabled = false; clearInterval(timer); } }, 1000);
-  }
-  async function send() { cooldown(); const ok = await requestSmsCode(phone, leadId); track('sms_code_sent', { ok }); if (!ok) err('Nie udało się wysłać kodu. Spróbuj ponownie za chwilę.'); }
-  again.addEventListener('click', () => { err(''); send(); });
-  step.querySelector('[data-sms-change]')!.addEventListener('click', opts.onBack);
-  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 4); });
-  step.querySelector('form')!.addEventListener('submit', async (e) => {
+/**
+ * Krok z danymi (imię, e-mail, zgoda po wpisaniu poprawnego adresu) i okno z kodem SMS.
+ * onContact: wysyła leada z samym e-mailem i zwraca jego identyfikator (albo null przy błędzie).
+ * onPhone: dopisuje do leada numer telefonu przed wysłaniem kodu.
+ */
+export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
+  onContact: (d: { name: string; email: string; hp: string }) => Promise<string | null>;
+  onPhone: (phone: string) => void | Promise<void>;
+  onVerified: (token: string, name: string) => void;
+}) {
+  const f = form.elements as any, modal = root.querySelector<HTMLDialogElement>('[data-sms-modal]')!;
+  const wrap = form.querySelector<HTMLElement>('[data-consent-wrap]')!, errEl = form.querySelector<HTMLElement>('[data-err]')!;
+  const err = (m: string, field?: HTMLElement) => { errEl.textContent = m; errEl.classList.toggle('hidden', !m); field?.focus(); };
+  const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  // zgoda pokazuje się dopiero, gdy adres ma @ i co najmniej dwa znaki po kropce
+  f.email.addEventListener('input', () => { if (emailOk(f.email.value)) wrap.hidden = false; });
+  let leadId = '', name = '', phone = '';
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (input.value.length !== 4) return err('Wpisz 4 cyfry z SMS-a.');
-    const btn = step.querySelector<HTMLButtonElement>('[data-sms-submit]')!; btn.disabled = true;
-    const token = await verifySmsCode(phone, input.value, leadId); btn.disabled = false;
-    if (!token) { track('sms_code_wrong'); return err('Kod się nie zgadza. Sprawdź SMS albo wyślij kod ponownie.'); }
-    track('sms_verified'); opts.onVerified(token);
+    name = f.name.value.trim(); const email = f.email.value.trim();
+    if (!name) return err('Podaj imię.', f.name);
+    if (!emailOk(email)) return err('Podaj poprawny adres e-mail.', f.email);
+    wrap.hidden = false;
+    if (!f.consent.checked) return err('Zaznacz zgodę, żebyśmy mogli wysłać ofertę.', f.consent);
+    err('');
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!, label = btn.textContent; btn.disabled = true; btn.textContent = 'Chwila…';
+    const id = await opts.onContact({ name, email, hp: f.company_site.value }); btn.disabled = false; btn.textContent = label;
+    if (!id) return err('Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
+    leadId = id; track('contact_step_done'); modal.showModal(); setTimeout(() => phoneIn.focus(), 60);
   });
-  return { start(p: string, id: string) { phone = p; leadId = id; input.value = ''; err(''); step.querySelector('[data-sms-phone]')!.textContent = p.replace(/^\+48/, '').replace(/(\d{3})(?=\d)/g, '$1 '); send(); setTimeout(() => input.focus(), 50); } };
+  // okno SMS
+  const phoneIn = modal.querySelector<HTMLInputElement>('[data-sms-phone-input]')!, send = modal.querySelector<HTMLButtonElement>('[data-sms-send]')!;
+  const code = modal.querySelector<HTMLInputElement>('[data-sms-code]')!, submit = modal.querySelector<HTMLButtonElement>('[data-sms-submit]')!, mErr = modal.querySelector<HTMLElement>('[data-err]')!;
+  const merr = (m: string) => { mErr.textContent = m; mErr.classList.toggle('hidden', !m); };
+  modal.querySelector<HTMLElement>('[data-sms-demo]')!.hidden = !smsDemo;
+  modal.querySelector('[data-sms-close]')!.addEventListener('click', () => modal.close());
+  let timer = 0;
+  send.addEventListener('click', async () => {
+    const p = normalizePhone(phoneIn.value);
+    if (!p) return merr('Podaj poprawny numer komórkowy, np. 600 100 200.');
+    merr(''); phone = p; send.disabled = true; send.textContent = 'Wysyłam…';
+    await opts.onPhone(p);
+    const ok = await requestSmsCode(p, leadId); track('sms_code_sent', { ok });
+    if (!ok) { send.disabled = false; send.textContent = 'Wyślij kod'; return merr('Nie udało się wysłać kodu. Spróbuj ponownie za chwilę.'); }
+    code.disabled = false; code.focus();
+    let s = 30; clearInterval(timer); timer = window.setInterval(() => { send.textContent = s > 0 ? `Ponów (${s--} s)` : 'Wyślij ponownie'; if (s < 0) { send.disabled = false; clearInterval(timer); } }, 1000);
+  });
+  code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, '').slice(0, 4); submit.disabled = code.value.length !== 4; });
+  submit.addEventListener('click', async () => {
+    submit.disabled = true; const token = await verifySmsCode(phone, code.value, leadId); submit.disabled = false;
+    if (!token) { track('sms_code_wrong'); return merr('Kod się nie zgadza. Sprawdź SMS albo wyślij kod ponownie.'); }
+    track('sms_verified'); opts.onVerified(token, name);
+  });
+  return { leadId: () => leadId };
 }

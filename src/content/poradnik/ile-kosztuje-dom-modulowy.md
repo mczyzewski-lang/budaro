@@ -65,4 +65,4 @@ Porównując oferty, sprawdź trzy rzeczy:
 
 ## Jak poznać cenę dla siebie
 
-[Odpowiedz na 7 pytań](/wycena/), a cenę dopasowanego domu zobaczysz od razu na ekranie. Dopłatę za wyższy pakiet i ewentualne koszty działki potwierdzi doradca.
+[Odpowiedz na 6 pytań](/wycena/), a cenę dopasowanego domu zobaczysz od razu na ekranie. Dopłatę za wyższy pakiet i ewentualne koszty działki potwierdzi doradca.

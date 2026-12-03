@@ -10,16 +10,17 @@ import { models, fullName } from '../data/models';
 import { site, zl } from '../data/site';
 import { Image } from 'astro:assets';
 import { img } from '../data/img';
-import SmsStep from './SmsStep.astro';
-const { source = 'podglad-v3', offerUrl = '/podglad/oferta/' } = Astro.props;
+import ContactFields from './ContactFields.astro';
+import SmsModal from './SmsModal.astro';
+const { source = 'podglad-v3', offerUrl = '/podglad/oferta/', preselect = '' } = Astro.props;
 const data = models.map((m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom }));
-const consentCall = 'Zgadzam się na kontakt telefoniczny, SMS i e-mail ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
+const consentCall = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
 const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy ze strony Budaro Sp. z o.o..';
 const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
 ---
 <section id="quiz" class="quiz qq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8"
-  data-models={JSON.stringify(data)} data-vat={site.vat} data-source={source} data-offer={offerUrl} data-consent-call={consentCall} data-consent-mail={consentMail}>
-  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><span class="text-base">🔓</span> Na końcu odblokujesz ofertę z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
+  data-models={JSON.stringify(data)} data-vat={site.vat} data-source={source} data-offer={offerUrl} data-preselect={preselect} data-consent-call={consentCall} data-consent-mail={consentMail}>
+  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Na końcu odblokujesz ofertę z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
   <div class="mb-6 flex items-center gap-3" data-progress-wrap>
     <button type="button" data-back class="hidden rounded-lg border border-navy/15 px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy/40">← Wstecz</button>
     <div class="h-2 flex-1 overflow-hidden rounded-full bg-navy/10"><div data-bar class="h-full w-0 rounded-full bg-ember transition-all"></div></div>
@@ -71,17 +72,23 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
     </div>
   </div>
   <div data-step="model" hidden>
-    <h2 class="text-2xl">Który dom bierzesz pod uwagę?</h2>
-    <p class="mt-1 text-mute">Pełne ceny trzech pakietów zobaczysz w ofercie.</p>
-    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+    <h2 class="text-2xl">Które domy bierzesz pod uwagę?</h2>
+    <p class="mt-1 text-mute">Możesz zaznaczyć kilka. W ofercie zobaczysz ceny wszystkich pakietów dla każdego z nich.</p>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
       {models.map((m) => (
-        <button class="opt !p-0 overflow-hidden text-left" data-v={m.slug}>
-          <Image src={img('modele/' + m.images[0])} alt="" widths={[320, 640]} sizes="320px" class="h-24 w-full object-cover" />
-          <span class="block p-3.5"><span class="block font-extrabold">{fullName(m)}</span><span class="block text-sm font-normal text-mute">{m.usable} użytkowej · {typeLabel[m.type]}</span><span class="mt-0.5 block text-sm font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
+        <button type="button" class="pick overflow-hidden rounded-2xl border-2 border-navy/15 bg-white text-left transition hover:border-ember aria-pressed:border-ember aria-pressed:bg-sun-100" data-pick={m.slug} aria-pressed="false">
+          <span class="relative block">
+            <Image src={img('modele/' + m.images[0])} alt={`Dom ${fullName(m)}`} widths={[400, 800]} sizes="(max-width: 640px) 100vw, 300px" class="aspect-[4/3] w-full object-cover" />
+            <span class="absolute left-3 top-3 rounded-xl bg-navy/90 px-3 py-1.5 text-xl font-extrabold text-white">{m.size} m²</span>
+            <span class="check absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-white/70 text-lg font-extrabold text-transparent">✓</span>
+          </span>
+          <span class="block p-4"><span class="block text-lg font-extrabold text-navy">{m.name}</span><span class="block text-sm text-ink">{m.roomsLabel} · {typeLabel[m.type]}</span><span class="mt-1 block font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
         </button>
       ))}
-      <button class="opt sm:col-span-2" data-v="unknown">Nie wiem, doradźcie mi</button>
     </div>
+    <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
+    <button type="button" data-model-next class="btn-primary mt-5 w-full">Dalej</button>
+    <button type="button" data-model-unknown class="mt-3 w-full text-sm font-semibold text-mute underline">Nie wiem, doradźcie mi</button>
   </div>
   <div data-step="budget" hidden>
     <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
@@ -95,30 +102,28 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
   </div>
   <form data-step="place" hidden novalidate>
     <h2 class="text-2xl">Gdzie leży działka?</h2>
-    <p class="mt-1 text-mute">Po kodzie ustalimy urząd i transport. Numer działki pozwala sprawdzić plan miejscowy.</p>
+    <p class="mt-1 text-mute">Po kodzie pocztowym ustalimy urząd i policzymy transport.</p>
     <label class="mt-5 block text-sm font-bold text-navy" for="qq-postal">Kod pocztowy</label>
-    <input id="qq-postal" name="postal" inputmode="numeric" autocomplete="postal-code" placeholder="np. 62-020" maxlength="6" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-plotno">Numer działki lub link do ogłoszenia <span class="font-normal text-mute">(opcjonalnie)</span></label>
-    <input id="qq-plotno" name="plotno" placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" />
+    <input id="qq-postal" name="postal" inputmode="text" autocomplete="postal-code" placeholder="np. 62-020" maxlength="6" class="field mt-1.5" />
+    <div data-town-wrap hidden>
+      <label class="mt-4 block text-sm font-bold text-navy" for="qq-town">Miejscowość</label>
+      <select id="qq-town" name="town" class="field mt-1.5"></select>
+    </div>
+    <button type="button" data-plot-toggle hidden class="mt-4 text-sm font-semibold text-navy underline">Znam numer działki, chcę go podać</button>
+    <div data-plot-wrap hidden>
+      <label class="mt-4 block text-sm font-bold text-navy" for="qq-plotno">Numer działki i obręb albo link do ogłoszenia</label>
+      <input id="qq-plotno" name="plotno" placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" />
+    </div>
     <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
     <button class="btn-primary mt-5 w-full">Dalej</button>
     <button type="button" data-skip class="mt-3 w-full text-sm font-semibold text-mute underline">Pomiń</button>
   </form>
   <form data-step="contact" hidden novalidate>
-    <h2 class="text-2xl">Gdzie wysłać kod do oferty?</h2>
-    <p class="mt-1 text-mute">Na ten numer przyjdzie SMS z kodem. Po jego wpisaniu od razu zobaczysz ofertę z cenami.</p>
-    <label class="mt-5 block text-sm font-bold text-navy" for="qq-name">Imię</label>
-    <input id="qq-name" name="name" autocomplete="given-name" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-phone">Telefon komórkowy</label>
-    <input id="qq-phone" name="phone" type="tel" autocomplete="tel" placeholder="np. 600 100 200" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-email">E-mail <span class="font-normal text-mute">(opcjonalnie, wyślemy kopię oferty)</span></label>
-    <input id="qq-email" name="email" type="email" autocomplete="email" class="field mt-1.5" />
-    <input name="company_site" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
-    <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consentCall} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
-    <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
-    <button class="btn-primary mt-5 w-full" data-submit>Wyślij mi kod SMS</button>
+    <h2 class="text-2xl">Gdzie wysłać ofertę z cenami wszystkich pakietów?</h2>
+    <p class="mt-1 text-mute">Kopię oferty dostaniesz na e-mail. W następnym kroku odblokujesz ją kodem SMS.</p>
+    <ContactFields consent={consentCall} id="qq" />
   </form>
-  <SmsStep />
+  <SmsModal />
 
   <form data-step="nurture" hidden novalidate>
     <h2 class="text-2xl">Zacznijmy od działki</h2>
@@ -149,16 +154,19 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
 
 <script>
   import { sendLead, normalizePhone, validEmail, track, trackLead } from '../scripts/lead';
-  import { initSms, saveOffer, markVisit } from '../scripts/offer';
+  import { initContact, saveOffer, markVisit } from '../scripts/offer';
   const root = document.querySelector<HTMLElement>('.qq');
   if (root) {
     type A = Record<string, string>;
     const models: { slug: string; name: string; priceFrom: number }[] = JSON.parse(root.dataset.models!);
     const vat = Number(root.dataset.vat), source = root.dataset.source!;
-    const KEY = 'budaro_quiz_v3b';
+    const KEY = 'budaro_quiz_v3c';
     let a: A = {};
     try { a = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch {}
+    const pre = root.dataset.preselect || '';
+    if (pre) a.model = pre;
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
+    const picked = () => (a.model && a.model !== 'unknown' ? a.model.split(',') : []);
     const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
     const fmt = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
@@ -166,8 +174,8 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
     // krótka ścieżka tylko dla: brak działki + "rozglądam się" (chyba że klient sam chce ofertę)
     const isNurture = () => !hasPlot() && a.stage === 'browsing' && !a.force;
     const path = () => isNurture() ? ['plot', 'stage', 'nurture']
-      : ['plot', 'stage', ...(a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'model', 'budget', ...(hasPlot() ? ['place'] : []), 'contact', 'sms'];
-    let cur = 'plot', started = false, pending: { phone: string; name: string; eventId: string } | null = null;
+      : ['plot', 'stage', ...(a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', ...(pre ? [] : ['model']), 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
+    let cur = 'plot', started = false;
 
     // punktacja: etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10
     function score() {
@@ -189,14 +197,16 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
       steps.forEach((s) => (s.hidden = s.dataset.step !== name));
       const p = path(), i = p.indexOf(name), done = name.startsWith('result'), n = p.length;
       $('[data-progress-wrap]').classList.toggle('hidden', done);
-      $('[data-promise]').classList.toggle('hidden', done || name === 'nurture' || name === 'sms');
+      $('[data-promise]').classList.toggle('hidden', done || name === 'nurture');
       $('[data-back]').classList.toggle('hidden', i <= 0);
       $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / n) * 100)) + '%';
       $('[data-count]').textContent = done || i < 1 ? '' : `${i + 1} z ${n}`;
       steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
+      if (name === 'model') root!.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(picked().includes(b.dataset.pick!))));
       if (name === 'budget') {
-        const m = models.find((x) => x.slug === a.model), min = Math.min(...models.map((x) => x.priceFrom));
-        $('[data-budget-hint]').textContent = `${m ? m.name : 'Nasze domy'}: od ${fmt(Math.round((m?.priceFrom ?? min) * (1 + vat)))} brutto w pakiecie Podstawowym. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
+        const sel = models.filter((x) => picked().includes(x.slug)), list = sel.length ? sel : models;
+        const g = (n: number) => fmt(Math.round(n * (1 + vat))), lo = Math.min(...list.map((x) => x.priceFrom)), hi = Math.max(...list.map((x) => x.priceFrom));
+        $('[data-budget-hint]').textContent = `${sel.length === 1 ? sel[0].name : sel.length ? 'Wybrane domy' : 'Nasze domy'}: od ${lo === hi ? g(lo) : `${g(lo)} do ${g(hi)}`} brutto w najtańszym pakiecie. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
       }
       track('quiz_step', { quiz_step: name, quiz_step_index: i + 1, quiz_source: source, quiz_version: 'v3' });
       if (focus) root!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -209,50 +219,69 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
       if (opt) { if (!started) { started = true; track('quiz_start', { quiz_source: source, quiz_version: 'v3' }); } a[cur] = opt.dataset.v!; if (cur === 'plot' || cur === 'stage') delete a.force; save(); next(); return; }
       if (t.closest('[data-back]')) return back();
       if (t.closest('[data-skip]')) { a.postal = ''; save(); next(); return; }
-      if (t.closest('[data-force]')) { a.force = '1'; save(); show('purpose'); }
+      if (t.closest('[data-force]')) { a.force = '1'; save(); show('purpose'); return; }
+      const pick = t.closest<HTMLElement>('[data-pick]');
+      if (pick) { const set = new Set(picked()); set.has(pick.dataset.pick!) ? set.delete(pick.dataset.pick!) : set.add(pick.dataset.pick!); a.model = [...set].join(','); save(); pick.setAttribute('aria-pressed', String(set.has(pick.dataset.pick!))); err($('[data-step="model"]'), ''); return; }
+      if (t.closest('[data-model-next]')) { if (!picked().length) return err($('[data-step="model"]'), 'Zaznacz co najmniej jeden dom albo kliknij „Nie wiem, doradźcie mi”.'); next(); return; }
+      if (t.closest('[data-model-unknown]')) { a.model = 'unknown'; save(); next(); return; }
+      if (t.closest('[data-plot-toggle]')) { $('[data-plot-wrap]').hidden = false; $('[data-plot-toggle]').hidden = true; $<HTMLInputElement>('#qq-plotno').focus(); }
     });
     const err = (form: HTMLElement, msg: string, field?: HTMLElement) => { const p = $('[data-err]', form); p.textContent = msg; p.classList.toggle('hidden', !msg); field?.focus(); };
 
     const place = $<HTMLFormElement>('[data-step="place"]'), postal = place.elements.namedItem('postal') as HTMLInputElement;
-    postal.addEventListener('input', () => { const d = postal.value.replace(/\D/g, '').slice(0, 5); postal.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d; });
+    const townWrap = $('[data-town-wrap]'), town = $<HTMLSelectElement>('#qq-town'), plotToggle = $('[data-plot-toggle]');
+    let lookedUp = '';
+    // po pełnym kodzie szukamy miejscowości; klient wybiera ją sam (stary quiz brał pierwszą z listy)
+    async function lookup(code: string) {
+      if (code === lookedUp) return; lookedUp = code; plotToggle.hidden = false;
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
+        const r = await fetch(`https://kodpocztowy.intami.pl/api/${code}`, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+        const rows: any[] = r.ok ? await r.json() : [];
+        const names = [...new Set(rows.map((x) => String(x.miejscowosc || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pl'));
+        if (postal.value !== code || !names.length) return;
+        town.innerHTML = ''; if (names.length > 1) town.add(new Option('Wybierz miejscowość', ''));
+        names.forEach((n) => town.add(new Option(n, n))); townWrap.hidden = false;
+        a.region = [rows[0]?.gmina, rows[0]?.powiat, rows[0]?.wojewodztwo].filter(Boolean).join(', ');
+      } catch { /* bez podpowiedzi też można przejść dalej */ }
+    }
+    postal.addEventListener('input', () => {
+      const raw = postal.value, d = raw.replace(/\D/g, '').slice(0, 5);
+      // myślnik wstawia się sam, ale można go też wpisać ręcznie
+      postal.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d.length === 2 && raw.endsWith('-') ? d + '-' : d;
+      if (d.length === 5) lookup(postal.value); else { townWrap.hidden = true; }
+    });
     place.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!/^\d{2}-\d{3}$/.test(postal.value)) return err(place, 'Wpisz kod w formacie 00-000 albo kliknij „Pomiń”.', postal);
-      err(place, ''); a.postal = postal.value; a.plotno = (place.elements.namedItem('plotno') as HTMLInputElement).value.trim(); save(); next();
+      err(place, ''); a.postal = postal.value; a.town = townWrap.hidden ? '' : town.value; a.plotno = (place.elements.namedItem('plotno') as HTMLInputElement).value.trim(); save(); next();
     });
 
-    const sms = initSms(root, {
-      onBack: () => show('contact'),
-      onVerified: (token) => {
-        const { total, grade, constraint, parts } = score();
-        saveOffer({ variant: 'v3', name: pending!.name, model: a.model === 'unknown' ? null : a.model, grade, score: total, constraint, parts, answers: a, leadEventId: pending!.eventId, token, returning: markVisit() });
+    // krok z danymi i okno z kodem SMS
+    const contact = $<HTMLFormElement>('[data-step="contact"]');
+    const leadData = (name: string, email: string, phone: string | null, hp: string, verified = false) => {
+      const { total, grade, constraint } = score(), m = models.find((x) => x.slug === picked()[0]);
+      return { formKey: 'quiz-v3', segment: (grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consentCall!,
+        contact: { first_name: name, phone, email, postal_code: a.postal || null, city: a.town || null },
+        answers: { plot: a.plot, stage: a.stage, plot_status: a.plotstatus ?? null, purpose: a.purpose, decision: a.decision, models: a.model, financing: a.budget, plot_number: a.plotno || null, region: a.region || null, lead_score: total, lead_grade: grade, constraint, phone_verified: verified, price_from_net: m?.priceFrom ?? null, quiz_source: source } };
+    };
+    let who = { name: '', email: '', hp: '' };
+    const ctl = initContact(root, contact, {
+      // lead z e-mailem idzie do CRM od razu: kto nie poda telefonu, zostaje w bazie z samym adresem
+      onContact: async (d) => {
+        who = d; const { total, grade } = score(), data = leadData(d.name, d.email, null, d.hp);
+        const res = await sendLead(data); if (!res.ok) return null;
+        trackLead(res.eventId, 'quiz-v3', data.segment, { A: 100, B: 30, C: 5 }[grade]!, res.demo);
+        track('quiz_complete', { quiz_source: source, quiz_version: 'v3', lead_grade: grade, lead_score: total });
+        return res.eventId;
+      },
+      onPhone: async (phone) => { await sendLead(leadData(who.name, who.email, phone, who.hp)); },
+      onVerified: (token, name) => {
+        const { total, grade, constraint, parts } = score(), list = picked();
+        saveOffer({ variant: 'v3', name, model: list[0] ?? null, models: list, grade, score: total, constraint, parts, answers: a, leadEventId: ctl.leadId(), token, returning: markVisit() });
         try { sessionStorage.removeItem(KEY); } catch {}
         location.href = root!.dataset.offer!;
       },
-    });
-
-    const contact = $<HTMLFormElement>('[data-step="contact"]');
-    contact.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = contact.elements as any, name = f.name.value.trim(), phone = normalizePhone(f.phone.value), email = f.email.value.trim();
-      if (!name) return err(contact, 'Podaj imię.', f.name);
-      if (!phone) return err(contact, 'Podaj poprawny numer komórkowy, np. 600 100 200.', f.phone);
-      if (email && !validEmail(email)) return err(contact, 'Sprawdź adres e-mail albo zostaw pole puste.', f.email);
-      if (!f.consent.checked) return err(contact, 'Zaznacz zgodę na kontakt.', f.consent);
-      err(contact, '');
-      const { total, grade, constraint } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
-      const btn = $<HTMLButtonElement>('[data-submit]', contact); btn.disabled = true; btn.textContent = 'Wysyłam…';
-      const m = models.find((x) => x.slug === a.model);
-      // lead idzie do CRM już teraz, przed kodem: kto nie wpisze kodu, zostaje w bazie jako niezweryfikowany
-      const res = await sendLead({ formKey: 'quiz-v3', segment, hp: f.company_site.value, consentText: root!.dataset.consentCall!,
-        contact: { first_name: name, phone, email: email || null, postal_code: a.postal || null },
-        answers: { plot: a.plot, stage: a.stage, plot_status: a.plotstatus ?? null, purpose: a.purpose, decision: a.decision, model: a.model, financing: a.budget, plot_number: a.plotno || null, lead_score: total, lead_grade: grade, constraint, phone_verified: false, price_from_net: m?.priceFrom ?? null, quiz_source: source } });
-      btn.disabled = false; btn.textContent = 'Wyślij mi kod SMS';
-      if (!res.ok) return err(contact, 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
-      trackLead(res.eventId, 'quiz-v3', segment, { A: 100, B: 30, C: 5 }[grade]!, res.demo);
-      track('quiz_complete', { quiz_source: source, quiz_version: 'v3', lead_grade: grade, lead_score: total });
-      pending = { phone, name, eventId: res.eventId };
-      show('sms'); sms.start(phone, res.eventId);
     });
 
     const nurture = $<HTMLFormElement>('[data-step="nurture"]');
@@ -271,8 +300,8 @@ const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy
       show('result-nurture'); try { sessionStorage.removeItem(KEY); } catch {}
     });
 
-    const p0 = path(); const firstOpen = p0.find((s) => (s === 'place' ? a.postal === undefined : ['contact', 'nurture', 'sms'].includes(s) ? true : !a[s])) || 'plot';
-    if (a.postal) postal.value = a.postal;
-    show(firstOpen === 'sms' ? 'contact' : firstOpen, false);
+    const p0 = path(); const firstOpen = p0.find((s) => (s === 'place' ? a.postal === undefined : ['contact', 'nurture'].includes(s) ? true : !a[s])) || 'plot';
+    if (a.postal) { postal.value = a.postal; lookup(a.postal); }
+    show(firstOpen, false);
   }
 </script>

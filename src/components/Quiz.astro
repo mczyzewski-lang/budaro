@@ -36,7 +36,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony Buda
 
   <div data-step="model">
     <h2 class="text-2xl">Który dom podoba Ci się najbardziej?</h2>
-    <p class="mt-1 text-mute">7 krótkich pytań, na końcu cena. Kwoty netto z fundamentem, transportem i montażem.</p>
+    <p class="mt-1 text-mute">6 krótkich pytań, na końcu cena. Kwoty netto z fundamentem, transportem i montażem.</p>
     <div class="mt-5 grid gap-3 sm:grid-cols-2">
       {models.map((m) => (
         <button class="opt !p-0 overflow-hidden text-left" data-v={m.slug}>
@@ -45,14 +45,6 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony Buda
         </button>
       ))}
       <button class="opt sm:col-span-2" data-v="unknown">Nie wiem, doradźcie mi</button>
-    </div>
-  </div>
-
-  <div data-step="standard" hidden>
-    <h2 class="text-2xl">W jakim standardzie?</h2>
-    <div class="mt-5 grid gap-3">
-      {packages.map((p) => <button class="opt text-left" data-v={p.key}><span class="block font-extrabold">{p.name}</span><span class="block text-sm font-normal text-mute">{p.short}</span></button>)}
-      <button class="opt" data-v="unknown">Jeszcze nie wiem</button>
     </div>
   </div>
 
@@ -129,7 +121,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony Buda
     const vat = Number(root.dataset.vat);
     const source = root.dataset.source!;
     const KEY = 'budaro_quiz_v2';
-    const order = ['model', 'standard', 'plot', 'start', 'finance', 'place', 'contact'];
+    const order = ['model', 'plot', 'start', 'finance', 'place', 'contact'];
     let a: Record<string, string> = {};
     try { a = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch {}
     if (root.dataset.preselect) a.model = root.dataset.preselect;
@@ -193,7 +185,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony Buda
       const res = await sendLead({
         formKey: 'quiz-v2', segment, hp: f.company_site.value, consentText: root!.dataset.consent!,
         contact: { first_name: name, phone, email: email || null, postal_code: a.postal || null, city: a.city || null },
-        answers: { hasPlot: a.plot, buildStart: a.start, model: a.model, package: a.standard, financing: a.finance, callback_time: f.callback.value, quiz_source: source, price_from_net: m?.priceFrom ?? null },
+        answers: { hasPlot: a.plot, buildStart: a.start, model: a.model, financing: a.finance, callback_time: f.callback.value, quiz_source: source, price_from_net: m?.priceFrom ?? null },
       });
       btn.disabled = false; btn.textContent = 'Pokaż moją wycenę';
       if (!res.ok) return err(contact, res.reason === 'network' ? 'Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie albo zadzwoń: +48 736 441 555.' : 'Zgłoszenie zostało odrzucone. Zadzwoń do nas: +48 736 441 555.');

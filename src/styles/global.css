@@ -18,7 +18,11 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  /* większa czcionka bazowa: wszystko w rem skaluje się razem */
+  html { scroll-behavior: smooth; font-size: 17px; }
+  @media (min-width: 1024px) { html { font-size: 18px; } }
+  /* pola formularzy nigdy poniżej 16px, inaczej iPhone powiększa stronę po dotknięciu pola */
+  input, select, textarea { font-size: max(16px, 1rem) !important; }
   body { @apply bg-white text-ink antialiased; font-family: var(--font-sans); }
   h1, h2, h3 { @apply text-navy font-extrabold tracking-tight; text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -39,6 +43,7 @@
   .field { @apply w-full rounded-xl border border-navy/20 bg-white px-4 py-3 text-base text-navy placeholder:text-mute/60 focus:border-navy; }
   .quiz .opt { @apply w-full cursor-pointer rounded-xl border-2 border-navy/15 bg-white px-5 py-4 text-left text-base font-bold text-navy transition hover:border-ember; }
   .quiz .opt[aria-pressed="true"] { @apply border-ember bg-sun-100; }
+  .quiz .pick[aria-pressed="true"] .check { border-color: var(--color-ember) !important; background: var(--color-ember) !important; color: #fff !important; }
   .tick { @apply flex gap-2.5; }
   .tick::before { content: "✓"; @apply font-extrabold text-emerald-600; }
 }

@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Quiz from '../../components/Quiz.astro';
+import QualQuiz from '../../components/QualQuiz.astro';
 import VideoTestimonials from '../../components/VideoTestimonials.astro';
 import LeadMagnet from '../../components/LeadMagnet.astro';
 import PaymentPlan from '../../components/PaymentPlan.astro';
@@ -44,7 +44,7 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
           <p class="mt-1 text-3xl font-extrabold text-navy">{zl(m.priceFrom)} <span class="text-base font-semibold text-mute">netto</span></p>
           <p class="text-sm text-mute">{zl(brutto(m.priceFrom))} brutto z 8% VAT</p>
           <p class="mt-3 text-sm text-ink">W cenie: formalności, płyta fundamentowa, transport, montaż, dach, okna, drzwi i elewacja.</p>
-          <a href="#wycena" class="btn-primary mt-4 w-full">Wyceń {m.name} dla swojej działki</a>
+          <a href="#wycena" class="btn-primary mt-4 w-full">Odblokuj ceny wszystkich pakietów</a>
           <p class="mt-3 text-center text-xs text-mute">{site.guarantee.short}</p>
           <p class="mt-1 text-center text-xs font-bold text-ember">Najbliższy termin odbioru kluczy: {site.nextSlot}</p>
         </div>
@@ -123,9 +123,9 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
   </div></section>
 
   <section class="section bg-navy" id="wycena"><div class="wrap">
-    <h2 class="text-center text-3xl !text-white sm:text-4xl">Wyceń {name} dla swojej działki</h2>
-    <p class="mx-auto mt-3 max-w-xl text-center text-white/75">Kilka pytań o standard, działkę i termin. Cenę zobaczysz od razu.</p>
-    <div class="mt-8"><Quiz preselect={m.slug} source={`model-${m.slug}`} /></div>
+    <h2 class="text-center text-3xl !text-white sm:text-4xl">Odblokuj ofertę na {name}</h2>
+    <p class="mx-auto mt-3 max-w-xl text-center text-white/75">Kilka pytań o działkę i termin. Potem ceny wszystkich pakietów dla tego domu.</p>
+    <div class="mt-8"><QualQuiz preselect={m.slug} source={`model-${m.slug}`} /></div>
   </div></section>
 
   <section class="section"><div class="wrap">

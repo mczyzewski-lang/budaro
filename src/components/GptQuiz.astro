@@ -7,13 +7,14 @@ import { models, fullName } from '../data/models';
 import { site } from '../data/site';
 import { img } from '../data/img';
 import { getImage } from 'astro:assets';
-import SmsStep from './SmsStep.astro';
+import ContactFields from './ContactFields.astro';
+import SmsModal from './SmsModal.astro';
 const data = await Promise.all(models.map(async (m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom, usable: m.usable, rooms: m.rooms, tagline: m.tagline,
   img: (await getImage({ src: img('modele/' + m.images[0]), width: 720 })).src })));
-const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony Budaro Sp. z o.o. w sprawie planu budowy domu.';
+const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie planu budowy domu.';
 ---
 <section id="quiz" class="quiz gq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8" data-models={JSON.stringify(data)} data-vat={site.vat} data-consent={consent}>
-  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><span class="text-base">🔓</span> Na końcu odblokujesz Plan Budowy Domu z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
+  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Na końcu odblokujesz Plan Budowy Domu z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
   <div class="mb-6 flex items-center gap-3" data-progress-wrap>
     <button type="button" data-back class="hidden rounded-lg border border-navy/15 px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy/40">← Wstecz</button>
     <div class="h-2 flex-1 overflow-hidden rounded-full bg-navy/10"><div data-bar class="h-full w-0 rounded-full bg-ember transition-all"></div></div>
@@ -111,27 +112,17 @@ const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony
       <img data-t-img alt="" class="aspect-[16/9] w-full object-cover" />
       <div class="p-4"><p class="font-extrabold text-navy" data-t-name></p><p class="text-sm text-mute" data-t-desc></p><p class="mt-2 text-sm font-bold text-ember" data-t-price></p></div>
     </div>
-    <p class="mt-5 font-extrabold text-navy">Podaj numer, a odblokujesz pełny Plan Budowy Domu 360°</p>
-    <ul class="mt-2 grid gap-1 text-sm text-ink"><li class="tick">Ceny trzech pakietów dla tego domu</li><li class="tick">Koszty do doliczenia poza ceną domu</li><li class="tick">Wstępna ocena działki</li><li class="tick">Harmonogram z orientacyjną datą wprowadzenia</li><li class="tick">Kolejne kroki i finansowanie</li></ul>
-    <label class="mt-4 block text-sm font-bold text-navy" for="gq-name">Imię</label>
-    <input id="gq-name" name="name" autocomplete="given-name" class="field mt-1.5" />
-    <label class="mt-3 block text-sm font-bold text-navy" for="gq-phone">Telefon komórkowy <span class="font-normal text-mute">(przyjdzie na niego kod SMS)</span></label>
-    <input id="gq-phone" name="phone" type="tel" autocomplete="tel" class="field mt-1.5" />
-    <label class="mt-3 block text-sm font-bold text-navy" for="gq-email">E-mail</label>
-    <input id="gq-email" name="email" type="email" autocomplete="email" class="field mt-1.5" />
-    <input name="company_site" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
-    <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consent} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
-    <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
-    <button class="btn-primary mt-5 w-full" data-submit>Wyślij mi kod SMS</button>
+    <p class="mt-5 font-extrabold text-navy">Gdzie wysłać plan z cenami wszystkich pakietów?</p>
+    <ul class="mt-2 grid gap-1 text-sm text-ink"><li class="tick">Ceny trzech pakietów dla tego domu</li><li class="tick">Koszty do doliczenia, działka, harmonogram, kolejne kroki</li></ul>
+    <ContactFields consent={consent} id="gq" />
     <p class="mt-2 text-center text-xs text-mute">Bezpłatnie i bez zobowiązań</p>
   </form>
-
-  <SmsStep />
+  <SmsModal what="Plan" />
 </section>
 
 <script>
-  import { sendLead, normalizePhone, validEmail, track, trackLead } from '../scripts/lead';
-  import { initSms, saveOffer, markVisit } from '../scripts/offer';
+  import { sendLead, track, trackLead } from '../scripts/lead';
+  import { initContact, saveOffer, markVisit } from '../scripts/offer';
   const root = document.querySelector<HTMLElement>('.gq');
   if (root) {
     type M = { slug: string; name: string; priceFrom: number; usable: string; rooms: string; tagline: string; img: string };
@@ -141,7 +132,7 @@ const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony
     const fmt = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
     const hasPlot = () => a.plot === 'own' || a.plot === 'buying';
-    const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'type', 'budget', 'finance', 'start', 'teaser', 'sms'];
+    const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'type', 'budget', 'finance', 'start', 'teaser'];
     let cur = 'stage', started = false;
     // dobór: liczba sypialni x typ domu
     const recommend = (): M => {
@@ -174,12 +165,12 @@ const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony
 
     function show(name: string) {
       cur = name; steps.forEach((s) => (s.hidden = s.dataset.step !== name));
-      const p = path(), i = p.indexOf(name), done = false, n = p.length - 2;
+      const p = path(), i = p.indexOf(name), done = false, n = p.length - 1;
       $('[data-progress-wrap]').classList.toggle('hidden', done);
       $('[data-back]').classList.toggle('hidden', i <= 0);
       $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / n) * 100)) + '%';
-      $('[data-count]').textContent = name === 'teaser' || name === 'sms' ? '' : `Krok ${i + 1} z ${n}`;
-      $('[data-promise]').classList.toggle('hidden', name === 'teaser' || name === 'sms');
+      $('[data-count]').textContent = name === 'teaser' ? '' : `Krok ${i + 1} z ${n}`;
+      $('[data-promise]').classList.toggle('hidden', name === 'teaser');
       steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
       if (name === 'teaser') {
         const m = recommend();
@@ -200,38 +191,29 @@ const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony
     const place = $<HTMLFormElement>('[data-step="place"]');
     place.addEventListener('submit', (e) => { e.preventDefault(); const f = place.elements as any; a.postal = f.postal.value.trim(); a.mpzp = f.mpzp.value || ''; next(); });
 
-    let pending: any = null;
-    const sms = initSms(root, {
-      onBack: () => show('teaser'),
-      onVerified: (token) => {
-        const m = recommend(), p = pending;
-        saveOffer({ variant: 'gpt', name: p.name, model: m.slug, grade: p.grade, score: p.total, constraint: p.constraint[0],
-          parts: [['Działka', `${p.parts.plot} / 25`], ['Termin', `${p.parts.start} / 25`], ['Budżet', `${p.parts.budget} / 30`], ['Finansowanie', `${p.parts.fin} / 20`]],
-          answers: a, leadEventId: p.eventId, token, returning: markVisit() });
+    const form = $<HTMLFormElement>('[data-step="teaser"]');
+    const leadData = (name: string, email: string, phone: string | null, hp: string) => {
+      const m = recommend(), { total, grade, constraint } = score();
+      return { formKey: 'quiz-gpt', segment: (grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, phone, email, postal_code: a.postal || null },
+        answers: { stage: a.stage, plot: a.plot, mpzp: a.mpzp || null, bedrooms: a.bedrooms, house_type: a.type, budget_up_to_k: a.budget, financing: a.finance, buildStart: a.start, recommended_model: m.slug, lead_score: total, lead_grade: grade, constraint: constraint[0], phone_verified: false } };
+    };
+    let who = { name: '', email: '', hp: '' };
+    const ctl = initContact(root, form, {
+      onContact: async (d) => {
+        who = d; const { total, grade } = score(), data = leadData(d.name, d.email, null, d.hp);
+        const res = await sendLead(data); if (!res.ok) return null;
+        trackLead(res.eventId, 'quiz-gpt', data.segment, { A: 100, B: 30, C: 5, D: 0 }[grade]!, res.demo);
+        track('quiz_complete', { quiz_version: 'gpt', lead_grade: grade, lead_score: total });
+        return res.eventId;
+      },
+      onPhone: async (phone) => { await sendLead(leadData(who.name, who.email, phone, who.hp)); },
+      onVerified: (token, name) => {
+        const m = recommend(), { total, grade, constraint, parts } = score();
+        saveOffer({ variant: 'gpt', name, model: m.slug, models: [m.slug], grade, score: total, constraint: constraint[0],
+          parts: [['Działka', `${parts.plot} / 25`], ['Termin', `${parts.start} / 25`], ['Budżet', `${parts.budget} / 30`], ['Finansowanie', `${parts.fin} / 20`]],
+          answers: a, leadEventId: ctl.leadId(), token, returning: markVisit() });
         location.href = '/gpt/oferta/';
       },
-    });
-    const form = $<HTMLFormElement>('[data-step="teaser"]');
-    const err = (m: string, field?: HTMLElement) => { const p = $('[data-err]', form); p.textContent = m; p.classList.toggle('hidden', !m); field?.focus(); };
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = form.elements as any, name = f.name.value.trim(), phone = normalizePhone(f.phone.value), email = f.email.value.trim();
-      if (!name) return err('Podaj imię.', f.name);
-      if (!phone) return err('Podaj poprawny numer telefonu, np. 600 100 200.', f.phone);
-      if (!validEmail(email)) return err('Podaj poprawny adres e-mail, na niego wyślemy plan.', f.email);
-      if (!f.consent.checked) return err('Zaznacz zgodę na kontakt.', f.consent);
-      err('');
-      const m = recommend(), { total, grade, constraint, parts } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
-      const btn = $<HTMLButtonElement>('[data-submit]', form); btn.disabled = true;
-      const res = await sendLead({ formKey: 'quiz-gpt', segment, hp: f.company_site.value, consentText: root!.dataset.consent!, contact: { first_name: name, phone, email, postal_code: a.postal || null },
-        answers: { stage: a.stage, plot: a.plot, mpzp: a.mpzp || null, bedrooms: a.bedrooms, budget_up_to_k: a.budget, financing: a.finance, buildStart: a.start, recommended_model: m.slug, lead_score: total, lead_grade: grade, constraint: constraint[0], phone_verified: false } });
-      btn.disabled = false;
-      if (!res.ok) return err('Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
-      trackLead(res.eventId, 'quiz-gpt', segment, { A: 100, B: 30, C: 5, D: 0 }[grade]!, res.demo);
-      track('quiz_complete', { quiz_version: 'gpt', lead_grade: grade, lead_score: total });
-
-      pending = { phone, name, eventId: res.eventId, total, grade, constraint, parts };
-      show('sms'); sms.start(phone, res.eventId);
     });
     show('stage');
   }

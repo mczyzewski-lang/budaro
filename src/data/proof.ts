@@ -46,7 +46,7 @@ export const faq = [
   { q: 'Czy cena zawiera transport?', a: 'Tak. Transport na terenie całej Polski jest ujęty w wycenie, którą dostajesz przed podpisaniem umowy.' },
   { q: 'Jaka stawka VAT obowiązuje?', a: 'Dla domu mieszkalnego budowanego z montażem stosujemy stawkę 8% VAT. Wszystkie ceny na stronie podajemy netto i brutto.' },
   { q: 'Czy potrzebuję pozwolenia na budowę?', a: 'Nasze domy mają do 35 m² lub do 70 m² powierzchni zabudowy i są projektowane pod tryb zgłoszenia. Dokumentację i zgłoszenie przygotowuje nasz architekt.' },
-  { q: 'Czy to są domy całoroczne?', a: 'Tak. Domy są ocieplone i projektowane do zamieszkania przez cały rok. Można w nich zastosować pompę ciepła, ogrzewanie gazowe i fotowoltaikę.' },
+  { q: 'Czy to są domy całoroczne?', a: 'Tak. Ściany mają 20 cm wełny mineralnej, dach 25 cm, a okna są trzyszybowe z ciepłym montażem. Domy są projektowane do zamieszkania przez cały rok. Można w nich zastosować pompę ciepła, ogrzewanie gazowe i fotowoltaikę.' },
   { q: 'Czy pomagacie z kredytem?', a: 'Tak, pomagamy uzyskać kredyt lub leasing inwestycyjny i przygotowujemy dokumenty, których wymaga bank.' },
   { q: 'Nie mam jeszcze działki. Czy mogę zacząć?', a: 'Tak. Najlepiej sprawdzić działkę z nami przed zakupem, bo nie każda nadaje się pod dom na zgłoszenie. Pobierz naszą checklistę działki albo zadzwoń.' },
   { q: 'Czy dom szkieletowy jest trwały?', a: 'Tak. Technologia szkieletu drewnianego jest stosowana od dziesięcioleci, a w Niemczech powstaje w niej duża część nowych domów. Na konstrukcję dajemy 25 lat gwarancji.' },

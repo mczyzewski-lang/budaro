@@ -23,7 +23,7 @@ export const magnetContent: Partial<Record<MagnetSlug, Doc>> = {
         ['9. Z jakiego drewna jest konstrukcja? Jest certyfikat i suszenie komorowe?'], ['10. Jaka jest grubość i rodzaj ocieplenia ścian i dachu?'], ['11. Ile lat gwarancji na konstrukcję i co dokładnie obejmuje?'], ['12. Kto przeprowadza odbiór końcowy?'] ] },
       { kind: 'table', title: 'Formalności i płatności', cols: ['Pytanie', 'Firma A', 'Firma B', 'Firma C'], widths: ['46%', '18%', '18%', '18%'], rows: [
         ['13. Kto przygotowuje i składa zgłoszenie w urzędzie?'], ['14. Jak wygląda harmonogram płatności? Ile wynosi pierwsza wpłata?'], ['15. Co z zaliczką, jeśli urząd albo warunki działki zablokują budowę?'] ] },
-      { kind: 'note', tone: 'navy', title: 'Odpowiedzi Budaro', text: 'Fundament, transport, projekt i formalności są w cenie. Cena jest stała. Termin: 90 dni od skompletowania formalności, kara 1000 zł za każdy dzień opóźnienia. Gwarancja na konstrukcję: 25 lat. Odbiór z udziałem niezależnej firmy. Pozostałe odpowiedzi podamy na piśmie: +48 736 441 555.' },
+      { kind: 'note', tone: 'navy', title: 'Odpowiedzi Budaro', text: 'Fundament, transport, projekt i formalności są w cenie. Cena jest stała. Termin: 90 dni od skompletowania formalności, kara 1000 zł za każdy dzień opóźnienia. Konstrukcja z drewna klasy C24, 20 cm wełny mineralnej w ścianach i 25 cm w dachu, okna trzyszybowe. Gwarancja na konstrukcję: 25 lat. Odbiór z udziałem niezależnej firmy. Pozostałe odpowiedzi podamy na piśmie: +48 736 441 555.' },
     ],
   },
   'budzet-inwestycji': {

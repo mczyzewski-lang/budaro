@@ -4,6 +4,8 @@ import Quiz from '../../components/Quiz.astro';
 import VideoTestimonials from '../../components/VideoTestimonials.astro';
 import LeadMagnet from '../../components/LeadMagnet.astro';
 import PaymentPlan from '../../components/PaymentPlan.astro';
+import SpecTable from '../../components/SpecTable.astro';
+import StairOptions from '../../components/StairOptions.astro';
 import { Image } from 'astro:assets';
 import { img } from '../../data/img';
 import { models, fullName, packages, facades } from '../../data/models';
@@ -91,13 +93,21 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
   </div></section>
 
   <section class="section bg-sand"><div class="wrap">
+    <p class="eyebrow">Z czego jest zbudowany</p>
+    <h2 class="h2">Specyfikacja techniczna</h2>
+    <p class="lead max-w-2xl">20 cm wełny w ścianach, 25 cm w dachu, okna trzyszybowe i drewno konstrukcyjne klasy C24.</p>
+    <div class="mt-8"><SpecTable /></div>
+    {m.type !== 'parterowy' && <div class="mt-12"><h3 class="text-xl">Warianty schodów</h3><div class="mt-4"><StairOptions /></div></div>}
+  </div></section>
+
+  <section class="section"><div class="wrap">
     <p class="eyebrow">Płatność</p>
     <h2 class="h2">Płacisz etapami, nie z góry</h2>
     <p class="lead max-w-2xl">Transze są powiązane z postępem prac. Poniżej kwoty dla pakietu Podstawowego.</p>
     <div class="mt-8 max-w-3xl"><PaymentPlan price={m.priceFrom} /></div>
   </div></section>
 
-  <section class="section"><div class="wrap">
+  <section class="section bg-sand"><div class="wrap">
     <h2 class="h2">Możliwe wykończenie wnętrza</h2>
     <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {interiors.map((i) => <Image src={img('wnetrza/' + i)} alt="Przykładowa aranżacja wnętrza domu modułowego" widths={[400, 800]} sizes="(max-width: 640px) 100vw, 280px" class="aspect-[16/10] w-full rounded-xl object-cover" />)}
@@ -105,7 +115,7 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
     <p class="mt-3 text-xs text-mute">Wizualizacje przykładowych aranżacji.</p>
   </div></section>
 
-  <section class="section bg-sand"><div class="wrap">
+  <section class="section"><div class="wrap">
     <h2 class="h2">Klienci o współpracy</h2>
     <div class="mt-8"><VideoTestimonials limit={3} /></div>
   </div></section>

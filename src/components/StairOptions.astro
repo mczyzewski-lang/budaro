@@ -1,0 +1,9 @@
+---
+import { stairs, stairsNote } from '../data/spec';
+import { Image } from 'astro:assets';
+import { img } from '../data/img';
+---
+<div class="grid gap-4 md:grid-cols-3">
+  {stairs.map((s) => <figure class="overflow-hidden rounded-2xl border border-navy/10 bg-white"><Image src={img('schody/' + s.img)} alt={s.name} widths={[500, 1000]} sizes="(max-width: 768px) 100vw, 360px" class="w-full" /><figcaption class="p-3 text-center text-sm font-extrabold text-navy">{s.name}</figcaption></figure>)}
+</div>
+<p class="mt-3 text-sm text-mute">{stairsNote} <a href="/pdf/budaro-warianty-schodow.pdf" download class="font-bold text-ember hover:underline">Pobierz warianty (PDF)</a></p>

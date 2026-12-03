@@ -7,6 +7,8 @@ import { Image } from 'astro:assets';
 import { img } from '../data/img';
 import VideoTestimonials from './VideoTestimonials.astro';
 import PaymentPlan from './PaymentPlan.astro';
+import SpecTable from './SpecTable.astro';
+import StairOptions from './StairOptions.astro';
 interface Props { variant: 'v3' | 'gpt'; quizUrl: string }
 const { variant, quizUrl } = Astro.props;
 const gpt = variant === 'gpt';
@@ -136,12 +138,19 @@ const plotPaid = ['Analiza planu miejscowego albo wniosek o warunki zabudowy pod
         <p class="mt-1 text-sm text-mute">Katalog z rzutami i cenami do pokazania rodzinie oraz lista pytań, które warto zadać każdemu wykonawcy.</p>
         <div class="mt-4 grid gap-3">
           <a href="/pdf/budaro-katalog-z-cenami.pdf" download data-act="pdf-katalog" class="btn-dark !py-2.5 text-sm">Pobierz katalog z cenami (PDF)</a>
+          <a href="/pdf/budaro-specyfikacja-techniczna.pdf" download data-act="pdf-specyfikacja" class="btn-ghost !py-2.5 text-sm">Specyfikacja techniczna (PDF)</a>
           <a href="/pdf/budaro-pytania-do-wykonawcy.pdf" download data-act="pdf-pytania" class="btn-ghost !py-2.5 text-sm">15 pytań do wykonawcy (PDF)</a>
           <a href="/pdf/budaro-budzet-inwestycji.pdf" download data-act="pdf-budzet" class="btn-ghost !py-2.5 text-sm">Arkusz budżetu inwestycji (PDF)</a>
         </div>
       </article>
     </div>
     <p class="mt-6 text-center text-sm text-white/70">Wolisz zadzwonić sam? <a href={`tel:${site.phoneHref}`} class="font-bold text-sun underline">{site.phone}</a></p>
+  </div></section>
+
+  <section class="section bg-sand"><div class="wrap">
+    <p class="eyebrow">Z czego jest zbudowany</p><h2 class="h2">Specyfikacja techniczna</h2>
+    <div class="mt-8"><SpecTable /></div>
+    <div class="mt-12" data-stairs><h3 class="text-xl">Warianty schodów w pakiecie Deweloperski Plus</h3><div class="mt-4"><StairOptions /></div></div>
   </div></section>
 
   <section class="section"><div class="wrap"><p class="eyebrow">Zanim zdecydujesz</p><h2 class="h2">Zobacz ludzi, którzy przeszli tę drogę</h2><div class="mt-8"><VideoTestimonials limit={3} /></div></div></section>
@@ -175,6 +184,7 @@ const plotPaid = ['Analiza planu miejscowego albo wniosek o warunki zabudowy pod
     const slug = s.model || root.dataset.default!;
     root.querySelectorAll<HTMLElement>('[data-m]').forEach((el) => (el.hidden = el.dataset.m !== slug));
     const modelBox = $(`[data-m="${slug}"]`);
+    if (slug === 'modern-harmony-59') $('[data-stairs]').hidden = true;
 
     // orientacyjna data wprowadzenia
     const off = { '0-3': 1, '3-6': 4, '6-12': 9, '12+': 14, later: 12, unknown: 6 }[a.start ?? a.decision] ?? 6, d = new Date(); d.setMonth(d.getMonth() + off + 5);

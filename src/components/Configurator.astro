@@ -1,7 +1,7 @@
 ---
 // Konfigurator krokowy (wariant trzeci): 1 projekt → 2 układ → 3 pytania → 4 oferta PDF.
 // Mobile first. Podgląd 3D (three.js) dla Harmony 83. Pytania jak w quizie v3. PDF powstaje w przeglądarce.
-import { models, fullName, packages } from '../data/models';
+import { models, fullName, packages, facades } from '../data/models';
 import { site, zl, brutto } from '../data/site';
 import { img } from '../data/img';
 import { getImage, Image } from 'astro:assets';
@@ -17,7 +17,7 @@ const data = await Promise.all(models.map(async (m) => ({
     plans: await Promise.all(v.plans.map(async (p) => ({ label: p.label, url: await url('rzuty/' + p.file, 900) }))) }))),
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
-const cfg = { days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
+const cfg = { facades: Object.fromEntries(facades.map((f) => [f.key, f.name])), days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
 const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
 ---
 <div class="cfg quiz" id="konfigurator" data-models={JSON.stringify(data)} data-cfg={JSON.stringify(cfg)} data-consent={consent}>
@@ -82,7 +82,20 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     <p class="eyebrow">Krok 3 z 4</p>
     <p class="mb-4 mt-2 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
     <p class="mb-3 text-xs font-bold text-mute" data-q-count></p>
-    <div data-q="plot">
+    <div data-q="facade">
+      <h2 class="text-2xl">Jaka elewacja podoba Ci się najbardziej?</h2>
+      <p class="mt-1 text-mute">Wybór możesz zmienić przed podpisaniem umowy.</p>
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        {facades.map((f) => (
+          <button type="button" class="opt !flex !items-center !p-0 overflow-hidden text-left sm:!flex-col sm:!items-stretch" data-v={f.key}>
+            <Image src={img('img/' + f.img)} alt="" widths={[240, 480]} sizes="(max-width: 640px) 30vw, 200px" class="aspect-square w-28 shrink-0 object-cover sm:w-full" />
+            <span class="block px-4 py-2 sm:p-3"><span class="block text-base font-extrabold leading-tight text-navy">{f.name}</span><span class="mt-1 block text-sm font-normal leading-snug text-mute">{f.desc}</span></span>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="opt mt-3 w-full" data-v="unknown">Jeszcze nie wiem</button>
+    </div>
+    <div data-q="plot" hidden>
       <h2 class="text-2xl">Czy masz działkę pod dom?</h2>
       <div class="mt-5 grid gap-3"><button class="opt" data-v="own">Tak, mam działkę</button><button class="opt" data-v="buying">Kupuję konkretną działkę</button><button class="opt" data-v="searching">Szukam działki</button><button class="opt" data-v="none">Nie mam i na razie nie szukam</button></div>
     </div>
@@ -203,8 +216,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       $('[data-3d-desc]').innerHTML = chip(v.usable) + chip(beds); $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
     // te same pytania co w quizie v3 (bez wyboru domu, bo dom jest już wybrany)
     const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
-    const qPath = () => ['plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
-    let q = 'plot';
+    const qPath = () => ['facade', 'plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
+    let q = 'facade';
     function showQ(name: string) {
       q = name; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== name));
       const m = st.model!, v = m.variants[st.vi!], p = qPath(); $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`;
@@ -247,12 +260,12 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const pr = t.closest<HTMLElement>('[data-project]');
       if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; go(2); layouts(); return; }
       const la = t.closest<HTMLElement>('[data-layout]');
-      if (la) { st.vi = Number(la.dataset.layout); go(3); showQ('plot'); return; }
+      if (la) { st.vi = Number(la.dataset.layout); go(3); showQ('facade'); return; }
       const g = t.closest<HTMLElement>('[data-go]');
       if (g && !(g as HTMLButtonElement).disabled) { const n = Number(g.dataset.go); go(n); if (n === 2) layouts(); if (n === 3) showQ(q); return; }
       const tv = t.closest<HTMLElement>('[data-3d-v]');
       if (tv) { v3 = Number(tv.dataset['3dV']); viewer?.layout(v3); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); info3d(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
-      if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ('plot'); return; }
+      if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ('facade'); return; }
       const vw = t.closest<HTMLElement>('[data-view]');
       if (vw) { viewer?.view(vw.dataset.view); root!.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === vw))); return; }
       const opt = t.closest<HTMLElement>('.opt');
@@ -279,7 +292,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     }
     const lead = (name: string, email: string, phone: string | null, hp: string) => { const m = st.model!, v = m.variants[st.vi!], s = score();
       return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone, postal_code: st.a.postal || null, city: st.a.town || null },
-        answers: { model: m.slug, models: m.slug, layout: v.name, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: st.a.purpose, decision: st.a.decision, financing: st.a.budget, plot_number: st.a.plotno || null, region: st.a.region || null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0], quiz_source: 'konfigurator' } }; };
+        answers: { model: m.slug, models: m.slug, layout: v.name, facade: st.a.facade ?? null, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: st.a.purpose, decision: st.a.decision, financing: st.a.budget, plot_number: st.a.plotno || null, region: st.a.region || null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0], quiz_source: 'konfigurator' } }; };
     let who = { name: '', email: '', hp: '' };
     const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
       onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo); return res.eventId; },
@@ -294,12 +307,13 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
 
     const validTo = () => { const d = new Date(); d.setDate(d.getDate() + cfg.valid); return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
     const handover = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }); };
+    const fac = (): string => cfg.facades[st.a.facade] ?? '';
     function offer() {
       const m = st.model!, v = m.variants[st.vi!];
       $('[data-o-title]').textContent = `${st.name}, Twoja oferta jest gotowa`;
       $('[data-o-body]').innerHTML = `
         <div class="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm"><img src="${m.img}" alt="" class="aspect-[16/9] w-full object-cover" />
-          <div class="p-5"><p class="text-2xl font-extrabold text-navy">${esc(m.name)} · ${esc(v.name)}</p><p class="text-sm text-ink">${esc(v.usable)} powierzchni użytkowej · ${esc(v.rooms)}</p><p class="mt-1 text-sm text-mute">${esc(v.desc)}</p></div></div>
+          <div class="p-5"><p class="text-2xl font-extrabold text-navy">${esc(m.name)} · ${esc(v.name)}</p><p class="text-sm text-ink">${esc(v.usable)} powierzchni użytkowej · ${esc(v.rooms)}${fac() ? ` · elewacja: ${esc(fac().toLowerCase())}` : ''}</p><p class="mt-1 text-sm text-mute">${esc(v.desc)}</p></div></div>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">${cfg.packages.map((p: any, i: number) => `<div class="rounded-2xl border-2 border-navy/10 bg-white p-4"><p class="font-extrabold text-navy">${p.name}</p><p class="text-xs text-mute">${p.short}</p><p class="mt-2 text-2xl font-extrabold text-navy">${zl(gross(m.prices[i]))}</p><p class="text-xs text-mute">brutto · ${zl(m.prices[i])} netto</p></div>`).join('')}</div>
         <p class="mt-3 text-sm font-bold text-ember">Ceny obowiązują ${cfg.valid} dni: do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</p>`;
     }
@@ -313,7 +327,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const p1 = `<div style="margin-top:20px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#e8502f;text-transform:uppercase">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</div>
         <div style="font-size:30px;font-weight:800;color:${nv};line-height:1.15;margin-top:4px">${esc(m.name)}<br/><span style="font-size:20px">${esc(v.name)} · ${esc(v.usable)} · ${esc(v.rooms)}</span></div>
         <img src="${m.img}" style="width:100%;height:300px;object-fit:cover;border-radius:16px;margin-top:14px" />
-        <div style="margin-top:10px;color:${mute}">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.</div>
+        <div style="margin-top:10px;color:${mute}">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.${fac() ? ` Wybrana elewacja: ${esc(fac().toLowerCase())}.` : ''}</div>
         <div style="font-size:17px;font-weight:800;color:${nv};margin-top:18px">Ceny pakietów</div>
         <div style="display:flex;gap:10px;margin-top:8px">${cfg.packages.map((p: any, i: number) => `<div style="flex:1;border:2px solid ${i === 0 ? '#e8502f' : line};border-radius:14px;padding:12px"><div style="font-weight:800;color:${nv};font-size:14px">${p.name}</div><div style="font-size:10.5px;color:${mute};min-height:30px">${p.short}</div><div style="font-size:21px;font-weight:800;color:${nv};margin-top:6px">${zl(gross(m.prices[i]))}</div><div style="font-size:10.5px;color:${mute}">brutto z 8% VAT<br/>${zl(m.prices[i])} netto</div><div style="margin-top:8px;font-size:10.5px">${p.items.map((it: string) => `<div>✓ ${it}</div>`).join('')}</div></div>`).join('')}</div>
         <div style="margin-top:14px;background:#fff4d6;border-radius:12px;padding:10px 14px;font-weight:700;color:${nv}">Ceny obowiązują do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</div>`;

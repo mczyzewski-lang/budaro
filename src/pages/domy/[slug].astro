@@ -26,9 +26,11 @@ const specs = [['Powierzchnia zabudowy', m.footprint], ['Powierzchnia użytkowa'
     <nav class="text-sm text-mute" aria-label="Okruszki"><a href="/domy/" class="hover:text-ember">Domy i ceny</a> / <span class="text-navy">{name}</span></nav>
     <div class="mt-5 grid gap-10 lg:grid-cols-[1.25fr_1fr]">
       <div>
-        <Image src={img('modele/' + m.images[0])} alt={`Dom modułowy ${name}`} widths={[640, 1000, 1400]} sizes="(max-width: 1024px) 100vw, 660px" loading="eager" class="aspect-[4/3] w-full rounded-3xl object-cover" />
+        {m.video
+          ? <video class="aspect-[4/3] w-full rounded-3xl bg-sand object-cover" autoplay muted loop playsinline poster={`/video/modele/${m.slug}.jpg`} src={`/video/modele/${m.slug}.mp4`} aria-label={`Wizualizacja wideo: ${name}`}></video>
+          : <Image src={img('modele/' + m.images[0])} alt={`Dom modułowy ${name}`} widths={[640, 1000, 1400]} sizes="(max-width: 1024px) 100vw, 660px" loading="eager" class="aspect-[4/3] w-full rounded-3xl object-cover" />}
         <div class="mt-3 grid grid-cols-4 gap-3">
-          {m.images.slice(1, 5).map((i) => <Image src={img('modele/' + i)} alt={`${name}, wizualizacja`} widths={[200, 400]} sizes="160px" class="aspect-[4/3] w-full rounded-xl object-cover" />)}
+          {m.images.slice(m.video ? 0 : 1, m.video ? 4 : 5).map((i) => <Image src={img('modele/' + i)} alt={`${name}, wizualizacja`} widths={[200, 400]} sizes="160px" class="aspect-[4/3] w-full rounded-xl object-cover" />)}
         </div>
       </div>
       <div>

@@ -23,18 +23,21 @@ const beds = (label: string) => { const r = label.match(/^(\d+)(?:–(\d+))?/); 
 const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
 ---
 <div class="cfg quiz" id="konfigurator" data-models={JSON.stringify(data)} data-cfg={JSON.stringify(cfg)} data-consent={consent}>
-  <nav class="sticky top-16 z-30 border-b border-navy/10 bg-white/95 backdrop-blur" aria-label="Kroki konfiguratora">
-    <ol class="wrap flex items-center gap-1 py-3 sm:gap-3">
+  <nav class="sticky top-0 z-30 border-b border-navy/10 bg-white/95 backdrop-blur" aria-label="Kroki konfiguratora">
+    <div class="wrap flex items-center gap-3 py-2.5 sm:gap-8">
+    <a href="/konfigurator/" aria-label="Budaro" class="shrink-0"><img src="/logo/logo-dark.svg" alt="Budaro" width="131" height="24" class="h-5 w-auto sm:h-6" /></a>
+    <ol class="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
       {steps.map((s, i) => (
         <li class="flex flex-1 items-center gap-1 sm:gap-3">
-          <button type="button" data-go={i + 1} disabled class="step flex min-w-0 items-center gap-2 text-left disabled:cursor-default" aria-current={i === 0 ? 'step' : undefined}>
-            <span class="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-sm font-extrabold text-mute">{i + 1}</span>
+          <button type="button" data-go={i + 1} disabled class="step flex min-w-0 items-center gap-1.5 sm:gap-2 text-left disabled:cursor-default" aria-current={i === 0 ? 'step' : undefined}>
+            <span class="num flex h-7 w-7 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 border-navy/20 text-sm font-extrabold text-mute">{i + 1}</span>
             <span class="lab truncate text-sm font-bold text-mute">{s}</span>
           </button>
           {i < 3 && <span class="h-0.5 flex-1 rounded bg-navy/10" data-line={i + 1}></span>}
         </li>
       ))}
     </ol>
+    </div>
   </nav>
 
   <!-- KROK 1 -->
@@ -62,10 +65,11 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   </section>
 
   <!-- KROK 2 -->
-  <section data-s="2" class="wrap py-3 sm:py-8" hidden>
+  <section data-s="2" class="min-h-[calc(100svh-49px)] bg-gradient-to-b from-sun-100 via-sun-100/50 to-white py-3 sm:py-8" hidden>
+    <div class="wrap">
     <h2 class="text-center text-xl sm:text-3xl">Wybierz układ pomieszczeń:</h2>
-    <div class="mt-2 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white sm:mt-4">
-      <div class="px-2 pt-2 sm:px-3 sm:pt-3"><div class="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-navy/5 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
+    <div class="-mx-2 mt-2 sm:mx-0 sm:mt-4">
+      <div class="px-2 pt-2 sm:px-3 sm:pt-3"><div class="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-white/60 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
       <div class="flex items-center justify-between gap-2 px-3 pt-2.5 sm:px-4">
         <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['3d', '3D'], ['2d', 'Rzut 2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="rounded-full px-3.5 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
         <div class="flex gap-1.5" data-floors></div>
@@ -76,6 +80,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <p class="mt-2 text-center text-sm text-mute">Układ możesz jeszcze zmienić przed podpisaniem umowy.</p></div>
     </div>
     <p class="mt-3 text-center"><button type="button" data-go="1" class="text-sm font-semibold text-mute underline">← Zmień projekt</button></p>
+    </div>
   </section>
 
   <!-- KROK 3 -->

@@ -17,7 +17,7 @@ const data = await Promise.all(models.map(async (m) => ({
     plans: await Promise.all(v.plans.map(async (p) => ({ label: p.label, url: await url('rzuty/' + p.file, 900) }))) }))),
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
-const cfg = { facades: Object.fromEntries(facades.map((f) => [f.key, f.name])), days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
+const cfg = { plot: site.plotCheck, facades: Object.fromEntries(facades.map((f) => [f.key, f.name])), days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
 // „1–3 pokoje" → „1–3 sypialnie"; dom bez liczby pokoi w opisie (Oasis) → „do 1 sypialni"
 const beds = (label: string) => { const r = label.match(/^(\d+)(?:–(\d+))?/); if (!r) return 'do 1 sypialni'; const n = Number(r[2] ?? r[1]); return `${r[0]} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}`; };
 const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
@@ -65,7 +65,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   </section>
 
   <!-- KROK 2 -->
-  <section data-s="2" class="min-h-[calc(100svh-49px)] bg-gradient-to-b from-sun-100 via-sun-100/50 to-white py-3 sm:py-8" hidden>
+  <section data-s="2" class="min-h-[calc(100svh-49px)] bg-gradient-to-b from-sun-100 via-sun-100/50 to-white pb-28 pt-3 sm:pt-8" hidden>
     <div class="wrap">
     <h2 class="text-center text-xl sm:text-3xl">Wybierz układ pomieszczeń:</h2>
     <div class="-mx-2 mt-2 sm:mx-0 sm:mt-4">
@@ -74,19 +74,18 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['3d', '3D'], ['2d', 'Rzut 2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="rounded-full px-3.5 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
         <div class="flex gap-1.5" data-floors></div>
       </div>
-      <div data-3d class="h-[50svh] max-h-[520px] min-h-[280px] w-full"></div>
-      <div data-2d hidden class="flex h-[50svh] max-h-[520px] min-h-[280px] w-full items-center justify-center p-3"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /></div>
-      <div class="px-3 pb-3 sm:px-4 sm:pb-4"><button type="button" data-3d-pick class="btn-primary w-full"></button>
-        <p class="mt-2 text-center text-sm text-mute">Układ możesz jeszcze zmienić przed podpisaniem umowy.</p></div>
+      <div data-3d class="h-[46svh] max-h-[520px] min-h-[260px] w-full"></div>
+      <div data-2d hidden class="flex h-[46svh] max-h-[520px] min-h-[260px] w-full items-center justify-center p-3"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /></div>
+      <p class="px-3 text-center text-sm text-mute">Układ możesz jeszcze zmienić przed podpisaniem umowy. <button type="button" data-go="1" class="font-semibold underline">Zmień projekt</button></p>
     </div>
-    <p class="mt-3 text-center"><button type="button" data-go="1" class="text-sm font-semibold text-mute underline">← Zmień projekt</button></p>
     </div>
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl"><button type="button" data-3d-pick class="btn-primary w-full !py-3.5"></button></div></div>
   </section>
 
   <!-- KROK 3 -->
   <section data-s="3" class="wrap max-w-2xl py-4 sm:py-8" hidden>
     <p class="mb-3 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
-    <p class="mb-3 text-xs font-bold text-mute" data-q-count></p>
+    <div class="mb-4 h-2.5 overflow-hidden rounded-full bg-navy/10" role="progressbar" aria-label="Postęp" aria-valuemin="0" aria-valuemax="100" data-q-prog><div data-q-bar class="h-full rounded-full bg-ember transition-all duration-500" style="width:40%"></div></div>
     <div data-q="facade">
       <h2 class="text-2xl">Jaka elewacja podoba Ci się najbardziej?</h2>
       <p class="mt-1 text-mute">Wybór możesz zmienić przed podpisaniem umowy.</p>
@@ -152,12 +151,36 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       <div data-o-body data-locked class="transition data-[locked]:pointer-events-none data-[locked]:select-none data-[locked]:blur-[7px]"></div>
       <button type="button" data-o-unlock class="btn-primary absolute left-1/2 top-40 w-[min(92%,24rem)] -translate-x-1/2 shadow-2xl">Przypisz ofertę do numeru telefonu</button>
     </div>
-    <div data-o-actions hidden class="sticky bottom-3 z-20 mt-5">
-      <button type="button" data-pdf class="btn-primary w-full !py-4 !text-lg shadow-2xl">Pobierz ofertę PDF</button>
-      <p data-pdf-err class="mt-2 hidden rounded-lg bg-white p-2 text-sm font-semibold text-red-700"></p>
-    </div>
-    <p class="mt-4 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+    <p class="mt-4 pb-36 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+    <div data-o-actions hidden class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl">
+      <button type="button" data-plot-open class="btn-primary w-full !px-3 !py-3.5 !text-base sm:!text-lg">Sprawdź parametry działki za {site.plotCheck.price} zł</button>
+      <button type="button" data-pdf class="mt-1.5 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-bold text-navy hover:bg-navy/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg><span data-pdf-label>Pobierz ofertę PDF</span></button>
+      <p data-pdf-err class="mt-1 hidden text-center text-sm font-semibold text-red-700"></p>
+    </div></div>
   </section>
+  <!-- analiza działki za 300 zł -->
+  <dialog data-plot-modal class="mx-auto mb-0 mt-auto max-h-[92svh] w-full max-w-full overflow-y-auto rounded-t-3xl p-0 shadow-2xl backdrop:bg-navy/60 sm:m-auto sm:w-[min(92vw,34rem)] sm:rounded-3xl">
+    <div class="p-5 pb-6 sm:p-8">
+      <div class="flex items-start justify-between gap-3"><p class="eyebrow">Analiza działki · {site.plotCheck.price} zł</p><button type="button" data-plot-close class="-mt-1 rounded-lg px-2 text-2xl leading-none text-mute hover:text-navy" aria-label="Zamknij">×</button></div>
+      <h2 class="mt-1 text-2xl leading-tight">Sprawdź, jaki dom i w którym miejscu postawisz na swojej działce</h2>
+      <p class="mt-3 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2.5 text-sm font-extrabold text-navy"><svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Te {site.plotCheck.price} zł odliczamy potem od ceny domu. Idą na poczet budowy.</p>
+      <div data-plot-form>
+        <ul class="mt-4 space-y-3 text-ink">
+          <li class="tick"><span><b class="text-navy">Wiesz, jak duży dom się zmieści.</b> Sprawdzamy naraz około 25 parametrów z planu miejscowego albo warunków zabudowy: powierzchnię zabudowy, intensywność, zieleń, wysokość, kąt dachu, szerokość frontu i odsunięcia od granic.</span></li>
+          <li class="tick"><span><b class="text-navy">Wiesz, gdzie dom stanie na działce.</b> Dostajesz odpowiedź, który z naszych domów pasuje i jak go usytuować.</span></li>
+          <li class="tick"><span><b class="text-navy">Nie zaskoczy Cię nic po drodze.</b> Przechodzimy około 60 punktów kontrolnych z wcześniejszych spraw, czyli listę rzeczy, które naprawdę wywracały budowy innych klientów.</span></li>
+          <li class="tick"><span><b class="text-navy">Decydujesz na faktach.</b> Zanim wydasz pieniądze na projekt albo kupisz działkę, wiesz, czy i co da się na niej zbudować.</span></li>
+        </ul>
+        <label class="mt-5 block text-sm font-bold text-navy" for="cf-pa-plot">Numer działki i obręb albo link do ogłoszenia <span class="font-normal text-mute">(możesz podać później)</span></label>
+        <input id="cf-pa-plot" data-plot-no placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" />
+        <p data-plot-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
+        <button type="button" data-plot-buy class="btn-primary mt-4 w-full !py-4 !text-lg">Zamawiam analizę za {site.plotCheck.price} zł</button>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Metody płatności">{['BLIK', 'PKO BP', 'mBank', 'ING', 'Santander', 'Pekao', 'Alior', 'Millennium'].map((b) => <span class="rounded-md border border-navy/15 bg-white px-2 py-1 text-xs font-extrabold text-navy">{b}</span>)}</div>
+        <p class="mt-2 text-center text-xs text-mute">Szybki przelew z Twojego banku albo BLIK. Kwota wraca do Ciebie w cenie domu.</p>
+      </div>
+      <div data-plot-done hidden class="mt-5 rounded-2xl bg-emerald-50 p-5 text-navy"><p class="text-xl font-extrabold">Zamówienie przyjęte</p><p class="mt-1 text-ink">Link do płatności wyślemy SMS-em i e-mailem. Po wpłacie zaczynamy analizę, a {site.plotCheck.price} zł odliczymy od ceny domu.</p></div>
+    </div>
+  </dialog>
   <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy 4-cyfrowy kod SMS. Po jego wpisaniu oferta z cenami jest Twoja: zobaczysz ją tutaj i pobierzesz jako PDF." cta="Przypisz i pokaż ofertę" />
   <div data-pdf-root aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:794px"></div>
 </div>
@@ -168,12 +191,17 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   .cfg .step.done .num { border-color: #059669; background: #059669; color: #fff; }
   .cfg .step.done .lab { color: #0b162a; }
   .cfg [data-line].done { background: #059669; }
+  @keyframes q-in { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes q-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  .cfg .q-in { animation: q-in .28s ease-out both; } .cfg .q-back { animation: q-back .28s ease-out both; }
+  .cfg [data-s="3"] { overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back { animation: none; } }
   @media (max-width: 639px) { .cfg .step:not([aria-current="step"]) .lab { display: none; } }
 </style>
 
 <script>
-  import { sendLead, track, trackLead } from '../scripts/lead';
-  import { initContact, saveOffer, markVisit } from '../scripts/offer';
+  import { sendLead, track, trackLead, sendOfferEvent, payUrl } from '../scripts/lead';
+  import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; has3d: boolean; plans: { label: string; url: string }[] };
@@ -227,11 +255,13 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     // te same pytania co w quizie v3 (bez wyboru domu, bo dom jest już wybrany)
     const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
     const qPath = () => ['facade', 'plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
-    let q = 'facade';
+    let q = 'facade', qPrev = 'facade'; const qSeq = ['facade', 'plot', 'stage', 'plotstatus', 'purpose', 'decision', 'budget', 'place', 'contact'];
     function showQ(name: string) {
       q = name; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== name));
       const m = st.model!, v = m.variants[st.vi!], p = qPath(); $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`;
-      $('[data-q-count]').textContent = name === 'contact' ? 'Ostatni krok' : `Pytanie ${p.indexOf(name) + 1}`;
+      // pasek startuje od 40%: projekt i układ są już wybrane
+      const pct = Math.round(40 + 55 * (p.indexOf(name) / (p.length - 1))); $<HTMLElement>('[data-q-bar]').style.width = pct + '%'; $('[data-q-prog]').setAttribute('aria-valuenow', String(pct));
+      const el = $(`[data-q="${name}"]`), back = qSeq.indexOf(name) < qSeq.indexOf(qPrev); el.classList.remove('q-in', 'q-back'); void el.offsetWidth; el.classList.add(back ? 'q-back' : 'q-in'); qPrev = name;
       root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
       if (name === 'budget') $('[data-budget-hint]').textContent = `${m.name}: od ${zl(gross(m.prices[0]))} brutto w najtańszym pakiecie. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
       track('quiz_step', { quiz_step: name, quiz_step_index: p.indexOf(name) + 1, quiz_source: 'konfigurator', quiz_version: 'v3' });
@@ -286,10 +316,21 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       if (t.closest('[data-skip]')) { st.a.postal = ''; nextQ(); return; }
       if (t.closest('[data-plot-toggle]')) { $('[data-plot-wrap]').hidden = false; $('[data-plot-toggle]').hidden = true; $<HTMLInputElement>('#cf-plotno').focus(); return; }
       if (t.closest('[data-q-back]')) { const p = qPath(), i = p.indexOf(q); i > 0 ? showQ(p[i - 1]) : (go(2), layouts()); return; }
-      if (t.closest('[data-pdf]')) makePdf();
+      if (t.closest('[data-pdf]')) return void makePdf();
+      if (t.closest('[data-plot-open]')) { $<HTMLInputElement>('[data-plot-no]').value ||= st.a.plotno || ''; plotModal.showModal(); track('plot_check_open'); return; }
+      if (t.closest('[data-plot-close]')) return plotModal.close();
+      if (t.closest('[data-plot-buy]')) buyPlot();
     });
 
     // punktacja jak w quizie v3: etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10
+    const plotModal = $<HTMLDialogElement>('[data-plot-modal]'); keepInView(root); keepInView(plotModal);
+    // zamówienie analizy: z operatorem płatności przechodzimy do płatności, bez niego zamówienie trafia do CRM
+    async function buyPlot() {
+      const btn = $<HTMLButtonElement>('[data-plot-buy]'), plot = $<HTMLInputElement>('[data-plot-no]').value.trim(); btn.disabled = true;
+      await sendOfferEvent(ctl.leadId(), 'plot-paid', { price: cfg.plot.price, plot: plot || null, model: st.model?.slug, source: 'konfigurator' }); track('offer_plot_paid', { price: cfg.plot.price });
+      if (payUrl) { location.href = `${payUrl}${payUrl.includes('?') ? '&' : '?'}lead=${encodeURIComponent(ctl.leadId())}&plot=${encodeURIComponent(plot)}`; return; }
+      $('[data-plot-form]').hidden = true; $('[data-plot-done]').hidden = false; btn.disabled = false;
+    }
     function score() {
       const a = st.a, parts: [string, number, number][] = [
         ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],
@@ -368,7 +409,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       return page(p1, 1) + page(p2, 2);
     }
     async function makePdf() {
-      const btn = $<HTMLButtonElement>('[data-pdf]'), errEl = $('[data-pdf-err]'); btn.disabled = true; btn.textContent = 'Przygotowuję PDF…'; errEl.classList.add('hidden');
+      const btn = $<HTMLButtonElement>('[data-pdf]'), lab = $('[data-pdf-label]'), errEl = $('[data-pdf-err]'); btn.disabled = true; lab.textContent = 'Przygotowuję PDF…'; errEl.classList.add('hidden');
       try {
         const box = $('[data-pdf-root]'); box.innerHTML = pdfHtml();
         await Promise.all([...box.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
@@ -380,7 +421,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         pdf.save(`budaro-oferta-${st.model!.slug}.pdf`); box.innerHTML = '';
         track('configurator_pdf', { model: st.model!.slug, layout: st.vi! + 1 });
       } catch (e) { console.error(e); errEl.textContent = 'Nie udało się przygotować PDF-a. Spróbuj ponownie albo zobacz ofertę online.'; errEl.classList.remove('hidden'); }
-      btn.disabled = false; btn.textContent = 'Pobierz ofertę PDF';
+      btn.disabled = false; lab.textContent = 'Pobierz ofertę PDF';
     }
   }
 </script>

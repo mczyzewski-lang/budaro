@@ -51,6 +51,13 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
   const merr = (m: string) => { mErr.textContent = m; mErr.classList.toggle('hidden', !m); };
   modal.querySelector('[data-sms-close]')?.addEventListener('click', () => modal.close());
   let timer = 0;
+  // klawiatura na telefonie: okno trzyma się widocznej części ekranu, a aktywne pole i przycisk zostają na widoku
+  const vv = window.visualViewport;
+  const fit = () => { if (!vv || !modal.open) return; const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    modal.style.top = vv.offsetTop + 'px'; modal.style.bottom = kb + 'px'; modal.style.maxHeight = vv.height + 'px'; modal.classList.toggle('kb', kb > 80); };
+  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+  modal.addEventListener('focusin', (e) => { const el = e.target as HTMLElement; setTimeout(() => { fit(); (el.closest('[data-keep]') ?? el).scrollIntoView({ block: 'center' }); }, 320); });
+  keepInView(form);
   send.addEventListener('click', async () => {
     const p = normalizePhone(phoneIn.value);
     if (!p) return merr('Podaj poprawny numer komórkowy, np. 600 100 200.');
@@ -59,7 +66,7 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
     const ok = await requestSmsCode(p, leadId); track('sms_code_sent', { ok });
     if (!ok) { send.disabled = false; send.textContent = 'Wyślij kod'; return merr('Nie udało się wysłać kodu. Spróbuj ponownie za chwilę.'); }
     code.disabled = false; code.focus();
-    let s = 30; clearInterval(timer); timer = window.setInterval(() => { send.textContent = s > 0 ? `Ponów (${s--} s)` : 'Wyślij ponownie'; if (s < 0) { send.disabled = false; clearInterval(timer); } }, 1000);
+    let s = 180; clearInterval(timer); timer = window.setInterval(() => { send.textContent = s > 0 ? `Ponów za ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Wyślij ponownie'; if (s-- <= 0) { send.disabled = false; clearInterval(timer); } }, 1000);
   });
   code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, '').slice(0, 4); submit.disabled = code.value.length !== 4; });
   submit.addEventListener('click', async () => {
@@ -68,4 +75,9 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
     track('sms_verified'); opts.onVerified(token, name);
   });
   return { leadId: () => leadId };
+}
+
+/** Po dotknięciu pola przewija je na środek widocznej części ekranu (klawiatura na telefonie potrafi je zasłonić). */
+export function keepInView(el: HTMLElement) {
+  el.addEventListener('focusin', (e) => { const t = e.target as HTMLElement; if (!t.matches('input:not([type=checkbox]), select, textarea')) return; setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320); });
 }

@@ -119,3 +119,6 @@ export async function sendOfferEvent(leadEventId: string, action: string, data: 
   if (!EVT) { console.info('[budaro] tryb demo, zdarzenie oferty:', action, data); return true; }
   try { return (await postTo(EVT, { form_key: 'offer-action', lead_event_id: leadEventId, action, data, attribution: attribution(), is_test: !/(^|\.)budaro\.pl$/.test(location.hostname) })).ok; } catch { return false; }
 }
+
+/** Adres strony płatności za analizę działki (operator płatności). Pusty: zamówienie trafia do CRM, link do płatności wysyła handlowiec. */
+export const payUrl: string = import.meta.env.PUBLIC_PAY_URL || '';

@@ -1,0 +1,254 @@
+---
+// Konfigurator krokowy (wariant trzeci): 1 projekt → 2 układ → 3 pytania → 4 oferta PDF.
+// Mobile first. Podgląd 3D (three.js) dla Harmony 83, wersja 1. PDF powstaje w przeglądarce.
+import { models, fullName, packages } from '../data/models';
+import { site, zl, brutto } from '../data/site';
+import { img } from '../data/img';
+import { getImage, Image } from 'astro:assets';
+import ContactFields from './ContactFields.astro';
+import SmsModal from './SmsModal.astro';
+const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
+const url = async (p: string, w: number) => (await getImage({ src: img(p), width: w })).src;
+const data = await Promise.all(models.map(async (m) => ({
+  slug: m.slug, name: fullName(m), size: m.size, type: typeLabel[m.type], rooms: m.roomsLabel, usable: m.usable, footprint: m.footprint, tagline: m.tagline,
+  prices: m.packagePrices, img: await url('modele/' + m.images[0], 900),
+  variants: await Promise.all((m.variants ?? [{ name: 'Układ', desc: m.desc, usable: m.usable, rooms: m.roomsLabel, plans: m.plans }]).map(async (v, i) => ({
+    name: v.name, desc: v.desc, usable: v.usable, rooms: v.rooms, has3d: m.slug === 'modern-harmony-83' && i === 0,
+    plans: await Promise.all(v.plans.map(async (p) => ({ label: p.label, url: await url('rzuty/' + p.file, 900) }))) }))),
+})));
+const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
+const cfg = { vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
+const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
+---
+<div class="cfg quiz" id="konfigurator" data-models={JSON.stringify(data)} data-cfg={JSON.stringify(cfg)} data-consent={consent}>
+  <nav class="sticky top-16 z-30 border-b border-navy/10 bg-white/95 backdrop-blur" aria-label="Kroki konfiguratora">
+    <ol class="wrap flex items-center gap-1 py-3 sm:gap-3">
+      {steps.map((s, i) => (
+        <li class="flex flex-1 items-center gap-1 sm:gap-3">
+          <button type="button" data-go={i + 1} disabled class="step flex min-w-0 items-center gap-2 text-left disabled:cursor-default" aria-current={i === 0 ? 'step' : undefined}>
+            <span class="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-sm font-extrabold text-mute">{i + 1}</span>
+            <span class="lab truncate text-sm font-bold text-mute">{s}</span>
+          </button>
+          {i < 3 && <span class="h-0.5 flex-1 rounded bg-navy/10" data-line={i + 1}></span>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <!-- KROK 1 -->
+  <section data-s="1" class="wrap py-8">
+    <p class="eyebrow">Krok 1 z 4</p>
+    <h2 class="mt-1 text-3xl">Wybierz projekt</h2>
+    <p class="mt-1 text-mute">Sześć domów. W następnym kroku wybierzesz układ pomieszczeń.</p>
+    <div class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      {models.map((m) => (
+        <article class="flex w-[84%] shrink-0 snap-center flex-col overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm sm:w-auto">
+          <div class="relative">
+            {m.video
+              ? <video class="aspect-[4/3] w-full bg-sand object-cover" muted loop playsinline preload="none" data-auto poster={`/video/modele/${m.slug}.jpg`} src={`/video/modele/${m.slug}.mp4`}></video>
+              : <Image src={img('modele/' + m.images[0])} alt={`Dom ${fullName(m)}`} widths={[500, 900]} sizes="(max-width: 640px) 84vw, 400px" class="aspect-[4/3] w-full object-cover" />}
+            <span class="absolute left-3 top-3 rounded-xl bg-navy/90 px-3 py-1.5 text-2xl font-extrabold text-white">{m.size} m²</span>
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <h3 class="text-xl">{m.name}</h3>
+            <p class="text-sm text-ink">{m.roomsLabel} · {typeLabel[m.type]} · wersji układu: {m.versions}</p>
+            <p class="mt-2 text-lg font-extrabold text-navy">od {zl(brutto(m.priceFrom))} <span class="text-sm font-semibold text-mute">brutto</span></p>
+            <button type="button" data-project={m.slug} class="btn-primary mt-4 w-full">Wybieram ten projekt →</button>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="mt-1 text-center text-xs text-mute sm:hidden">Przesuń, żeby zobaczyć kolejne domy →</p>
+  </section>
+
+  <!-- KROK 2 -->
+  <section data-s="2" class="wrap py-8" hidden>
+    <p class="eyebrow">Krok 2 z 4</p>
+    <h2 class="mt-1 text-3xl">Wybierz układ pomieszczeń</h2>
+    <p class="mt-1 text-mute"><span data-l-model class="font-bold text-navy"></span> · następny krok to kilka pytań, potem oferta PDF z ceną tego układu.</p>
+    <div data-3d-wrap hidden class="mt-5 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white">
+      <div class="flex flex-col gap-2 px-4 pt-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-sm font-extrabold text-navy">Podgląd 3D: Wersja 1 <span class="font-normal text-mute">· obróć palcem</span></p>
+        <div class="flex gap-1.5" data-3d-views>{[['parter', 'Parter'], ['poddasze', 'Poddasze'], ['oba', 'Oba']].map(([k, l], i) => <button type="button" data-view={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">{l}</button>)}</div></div>
+      <div data-3d class="h-[58vw] max-h-[460px] min-h-[280px] w-full"></div>
+      <p class="px-4 pb-3 text-xs text-mute">Model poglądowy na podstawie rzutów. Wymiary i wyposażenie potwierdza projekt.</p>
+    </div>
+    <div data-layouts class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0"></div>
+    <button type="button" data-go="1" class="mt-2 text-sm font-semibold text-mute underline">← Zmień projekt</button>
+  </section>
+
+  <!-- KROK 3 -->
+  <section data-s="3" class="wrap max-w-2xl py-8" hidden>
+    <p class="eyebrow">Krok 3 z 4</p>
+    <p class="mb-4 mt-2 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
+    <div data-q="plot">
+      <h2 class="text-2xl">Czy masz działkę pod dom?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="own">Tak, mam działkę</button><button class="opt" data-v="buying">Kupuję konkretną działkę</button><button class="opt" data-v="searching">Szukam działki</button><button class="opt" data-v="none">Nie mam i na razie nie szukam</button></div>
+    </div>
+    <div data-q="decision" hidden>
+      <h2 class="text-2xl">Kiedy chcesz podpisać umowę z wykonawcą?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="0-3">W ciągu 3 miesięcy</button><button class="opt" data-v="3-6">Za 3–6 miesięcy</button><button class="opt" data-v="6-12">Za 6–12 miesięcy</button><button class="opt" data-v="later">Później albo jeszcze nie wiem</button></div>
+    </div>
+    <div data-q="finance" hidden>
+      <h2 class="text-2xl">Jak sfinansujesz budowę?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="ready">Mam środki albo decyzję kredytową</button><button class="opt" data-v="credit">Wezmę kredyt, jestem przed wnioskiem</button><button class="opt" data-v="credit-help">Nie wiem, czy dostanę kredyt</button><button class="opt" data-v="unknown">Jeszcze nie wiem</button></div>
+    </div>
+    <form data-q="contact" hidden novalidate>
+      <h2 class="text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
+      <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Pobranie odblokujesz kodem SMS.</p>
+      <ContactFields consent={consent} id="cf" submitLabel="Dalej: kod SMS" />
+    </form>
+    <SmsModal what="Oferta PDF" />
+    <button type="button" data-q-back class="mt-5 text-sm font-semibold text-mute underline">← Wstecz</button>
+  </section>
+
+  <!-- KROK 4 -->
+  <section data-s="4" class="wrap max-w-3xl py-8" hidden>
+    <p class="eyebrow">Krok 4 z 4</p>
+    <h2 class="mt-1 text-3xl" data-o-title></h2>
+    <div data-o-body class="mt-5"></div>
+    <button type="button" data-pdf class="btn-primary mt-6 w-full !py-4 !text-lg">Pobierz ofertę PDF</button>
+    <p data-pdf-err class="mt-2 hidden text-sm font-semibold text-red-700"></p>
+    <a href="/podglad/oferta/" class="btn-ghost mt-3 w-full">Zobacz ofertę online i wybierz następny krok</a>
+    <p class="mt-4 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+  </section>
+  <div data-pdf-root aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:794px"></div>
+</div>
+
+<style is:global>
+  .cfg .step[aria-current="step"] .num { border-color: #e8502f; background: #e8502f; color: #fff; }
+  .cfg .step[aria-current="step"] .lab { color: #0b162a; }
+  .cfg .step.done .num { border-color: #059669; background: #059669; color: #fff; }
+  .cfg .step.done .lab { color: #0b162a; }
+  .cfg [data-line].done { background: #059669; }
+  @media (max-width: 639px) { .cfg .step:not([aria-current="step"]) .lab { display: none; } }
+</style>
+
+<script>
+  import { sendLead, track, trackLead } from '../scripts/lead';
+  import { initContact, saveOffer, markVisit } from '../scripts/offer';
+  const root = document.querySelector<HTMLElement>('.cfg');
+  if (root) {
+    type V = { name: string; desc: string; usable: string; rooms: string; has3d: boolean; plans: { label: string; url: string }[] };
+    type M = { slug: string; name: string; size: number; type: string; rooms: string; usable: string; footprint: string; tagline: string; prices: number[]; img: string; variants: V[] };
+    const models: M[] = JSON.parse(root.dataset.models!), cfg = JSON.parse(root.dataset.cfg!);
+    const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
+    const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', gross = (n: number) => n * (1 + cfg.vat);
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const st: { step: number; model?: M; vi?: number; a: Record<string, string>; name: string; max: number } = { step: 1, a: {}, name: '', max: 1 };
+    let viewer: { view: (v: any) => void; dispose: () => void } | null = null;
+
+    function go(n: number) {
+      st.step = n; st.max = Math.max(st.max, n);
+      root!.querySelectorAll<HTMLElement>('[data-s]').forEach((s) => (s.hidden = Number(s.dataset.s) !== n));
+      root!.querySelectorAll<HTMLButtonElement>('.step').forEach((b) => { const i = Number(b.dataset.go); b.classList.toggle('done', i < n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.disabled = i >= n || st.max === 4; });
+      root!.querySelectorAll<HTMLElement>('[data-line]').forEach((l) => l.classList.toggle('done', Number(l.dataset.line) < n));
+      if (n !== 2 && viewer) { viewer.dispose(); viewer = null; }
+      track('configurator_step', { step: n, model: st.model?.slug, layout: st.vi != null ? st.vi + 1 : undefined });
+      root!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // krótkie wideo na kafelkach odtwarza się tylko na ekranie
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.6 });
+    root.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
+
+    async function layouts() {
+      const m = st.model!; $('[data-l-model]').textContent = m.name;
+      $('[data-layouts]').innerHTML = m.variants.map((v, i) => `
+        <article class="flex w-[86%] shrink-0 snap-center flex-col rounded-3xl border border-navy/10 bg-white p-4 shadow-sm sm:w-auto">
+          <div class="flex items-center justify-between gap-2"><h3 class="text-xl">${esc(v.name)}</h3><span class="chip">${esc(v.usable)}</span></div>
+          <p class="mt-1 text-sm font-bold text-ember">${esc(v.rooms)}</p><p class="text-sm text-ink">${esc(v.desc)}</p>
+          <div class="mt-3 grid gap-2 ${v.plans.length > 1 ? 'grid-cols-2' : ''}">${v.plans.map((p) => `<figure class="rounded-xl bg-white"><img src="${p.url}" alt="${esc(v.name)}: ${esc(p.label)}" loading="lazy" class="max-h-72 w-full object-contain" /><figcaption class="text-center text-xs font-bold text-navy">${esc(p.label)}</figcaption></figure>`).join('')}</div>
+          <button type="button" data-layout="${i}" class="btn-primary mt-4 w-full">Wybieram: ${esc(v.name)} →</button>
+        </article>`).join('');
+      const has = m.variants.some((v) => v.has3d); $('[data-3d-wrap]').hidden = !has;
+      if (has && !viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]')); }
+    }
+    const qOrder = ['plot', 'decision', 'finance', 'contact']; let q = 0;
+    function showQ(i: number) { q = i; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== qOrder[i])); const m = st.model!, v = m.variants[st.vi!]; $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`; }
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const pr = t.closest<HTMLElement>('[data-project]');
+      if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; go(2); layouts(); return; }
+      const la = t.closest<HTMLElement>('[data-layout]');
+      if (la) { st.vi = Number(la.dataset.layout); go(3); showQ(0); return; }
+      const g = t.closest<HTMLElement>('[data-go]');
+      if (g && !(g as HTMLButtonElement).disabled) { const n = Number(g.dataset.go); go(n); if (n === 2) layouts(); if (n === 3) showQ(q); return; }
+      const vw = t.closest<HTMLElement>('[data-view]');
+      if (vw) { viewer?.view(vw.dataset.view); root!.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === vw))); return; }
+      const opt = t.closest<HTMLElement>('.opt');
+      if (opt) { st.a[qOrder[q]] = opt.dataset.v!; showQ(q + 1); root!.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (t.closest('[data-q-back]')) { q > 0 ? showQ(q - 1) : (go(2), layouts()); return; }
+      if (t.closest('[data-pdf]')) makePdf();
+    });
+
+    function score() {
+      const a = st.a, total = ({ own: 30, buying: 22, searching: 8, none: 0 }[a.plot] ?? 0) + ({ '0-3': 35, '3-6': 26, '6-12': 14, later: 0 }[a.decision] ?? 0) + ({ ready: 35, credit: 21, 'credit-help': 14, unknown: 5 }[a.finance] ?? 0);
+      const constraint = a.plot === 'searching' || a.plot === 'none' ? 'dzialka-brak' : a.plot === 'buying' ? 'dzialka-sprawdzenie' : a.finance !== 'ready' ? 'finanse' : a.decision === 'later' ? 'termin' : 'brak';
+      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C', constraint };
+    }
+    const lead = (name: string, email: string, phone: string | null, hp: string) => { const m = st.model!, v = m.variants[st.vi!], s = score();
+      return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone },
+        answers: { model: m.slug, layout: v.name, plot: st.a.plot, decision: st.a.decision, financing: st.a.finance, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0] } }; };
+    let who = { name: '', email: '', hp: '' };
+    const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
+      onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo); return res.eventId; },
+      onPhone: async (phone) => { await sendLead(lead(who.name, who.email, phone, who.hp)); },
+      onVerified: (token, name) => {
+        root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name;
+        const m = st.model!, s = score();
+        saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: [['Konfigurator', `${s.total} / 100`]], answers: { ...st.a, budget: st.a.finance }, leadEventId: ctl.leadId(), token, returning: markVisit() });
+        offer(); go(4);
+      },
+    });
+
+    const validTo = () => { const d = new Date(); d.setDate(d.getDate() + cfg.valid); return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    const handover = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }); };
+    function offer() {
+      const m = st.model!, v = m.variants[st.vi!];
+      $('[data-o-title]').textContent = `${st.name}, Twoja oferta jest gotowa`;
+      $('[data-o-body]').innerHTML = `
+        <div class="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm"><img src="${m.img}" alt="" class="aspect-[16/9] w-full object-cover" />
+          <div class="p-5"><p class="text-2xl font-extrabold text-navy">${esc(m.name)} · ${esc(v.name)}</p><p class="text-sm text-ink">${esc(v.usable)} powierzchni użytkowej · ${esc(v.rooms)}</p><p class="mt-1 text-sm text-mute">${esc(v.desc)}</p></div></div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">${cfg.packages.map((p: any, i: number) => `<div class="rounded-2xl border-2 border-navy/10 bg-white p-4"><p class="font-extrabold text-navy">${p.name}</p><p class="text-xs text-mute">${p.short}</p><p class="mt-2 text-2xl font-extrabold text-navy">${zl(gross(m.prices[i]))}</p><p class="text-xs text-mute">brutto · ${zl(m.prices[i])} netto</p></div>`).join('')}</div>
+        <p class="mt-3 text-sm font-bold text-ember">Ceny obowiązują ${cfg.valid} dni: do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</p>`;
+    }
+
+    // PDF: dwie strony A4 składane z HTML i zamieniane na obraz (html2canvas-pro), potem jsPDF
+    function pdfHtml() {
+      const m = st.model!, v = m.variants[st.vi!], nv = '#0b162a', mute = '#5d6878', line = '#e3e0da';
+      const page = (inner: string, n: number) => `<div class="pdf-page" style="width:794px;height:1123px;box-sizing:border-box;padding:44px 48px;background:#fff;color:#1b2536;font-family:'Manrope Variable',system-ui,sans-serif;font-size:13px;line-height:1.45;position:relative">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #fdc231;padding-bottom:12px"><img src="/logo/logo-dark.svg" style="height:26px" /><div style="font-size:11px;color:${mute}">${cfg.phone} · ${cfg.email}</div></div>${inner}
+        <div style="position:absolute;left:48px;right:48px;bottom:26px;font-size:9.5px;color:${mute};display:flex;justify-content:space-between"><span>${cfg.legal}</span><span>${n} / 2</span></div></div>`;
+      const p1 = `<div style="margin-top:20px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#e8502f;text-transform:uppercase">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</div>
+        <div style="font-size:30px;font-weight:800;color:${nv};line-height:1.15;margin-top:4px">${esc(m.name)}<br/><span style="font-size:20px">${esc(v.name)} · ${esc(v.usable)} · ${esc(v.rooms)}</span></div>
+        <img src="${m.img}" style="width:100%;height:300px;object-fit:cover;border-radius:16px;margin-top:14px" />
+        <div style="margin-top:10px;color:${mute}">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.</div>
+        <div style="font-size:17px;font-weight:800;color:${nv};margin-top:18px">Ceny pakietów</div>
+        <div style="display:flex;gap:10px;margin-top:8px">${cfg.packages.map((p: any, i: number) => `<div style="flex:1;border:2px solid ${i === 0 ? '#e8502f' : line};border-radius:14px;padding:12px"><div style="font-weight:800;color:${nv};font-size:14px">${p.name}</div><div style="font-size:10.5px;color:${mute};min-height:30px">${p.short}</div><div style="font-size:21px;font-weight:800;color:${nv};margin-top:6px">${zl(gross(m.prices[i]))}</div><div style="font-size:10.5px;color:${mute}">brutto z 8% VAT<br/>${zl(m.prices[i])} netto</div><div style="margin-top:8px;font-size:10.5px">${p.items.map((it: string) => `<div>✓ ${it}</div>`).join('')}</div></div>`).join('')}</div>
+        <div style="margin-top:14px;background:#fff4d6;border-radius:12px;padding:10px 14px;font-weight:700;color:${nv}">Ceny obowiązują do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</div>`;
+      const pay = [`<tr><td style="padding:5px 8px;font-weight:800">0</td><td style="padding:5px 8px">W dniu podpisania umowy</td><td style="padding:5px 8px;text-align:right;font-weight:700">${zl(cfg.deposit)} netto</td></tr>`].concat(cfg.payment.map(([n, w, pct]: [string, string, number], i: number) => `<tr style="border-top:1px solid ${line}"><td style="padding:5px 8px;font-weight:800">${n}</td><td style="padding:5px 8px">${w}</td><td style="padding:5px 8px;text-align:right;font-weight:700">${i === 0 ? '25% minus transza 0' : pct + '%'}</td></tr>`)).join('');
+      const p2 = `<div style="font-size:17px;font-weight:800;color:${nv};margin-top:20px">Rzuty: ${esc(m.name)}, ${esc(v.name)}</div>
+        <div style="display:flex;gap:12px;margin-top:8px;height:400px">${v.plans.map((p) => `<div style="flex:1;border:1px solid ${line};border-radius:12px;padding:8px;display:flex;flex-direction:column"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img src="${p.url}" style="max-width:100%;max-height:100%" /></div><div style="text-align:center;font-weight:800;font-size:11px;color:${nv}">${esc(p.label)}</div></div>`).join('')}</div>
+        <div style="display:flex;gap:16px;margin-top:16px"><div style="flex:1.25"><div style="font-size:15px;font-weight:800;color:${nv}">Płatność w transzach</div><table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;border:1px solid ${line}">${pay}</table></div>
+          <div style="flex:1"><div style="font-size:15px;font-weight:800;color:${nv}">Z czego jest zbudowany</div><div style="font-size:11px;margin-top:6px">${['Drewno konstrukcyjne klasy C24', 'Ściany: 20 cm wełny mineralnej', 'Dach: 25 cm wełny mineralnej', 'Okna trzyszybowe, ciepły montaż', 'Płyta żelbetowa 200 mm na XPS 100 mm', '25 lat gwarancji na konstrukcję'].map((x) => `<div>✓ ${x}</div>`).join('')}</div></div></div>
+        <div style="margin-top:14px;font-size:11px;color:${mute}"><b style="color:${nv}">Poza umową:</b> przyłącza mediów, wykończenie wnętrza (podłogi, łazienka, kuchnia), otoczenie domu. Kwoty zależą od działki i podamy je po jej sprawdzeniu.</div>
+        <div style="margin-top:14px;background:${nv};color:#fff;border-radius:14px;padding:14px 16px"><div style="font-weight:800;color:#fdc231;font-size:14px">Następny krok: sprawdzenie działki i 15 minut rozmowy</div><div style="margin-top:3px;font-size:11.5px">${cfg.guarantee} Zadzwoń: ${cfg.phone} albo wybierz krok na budaro.pl.</div></div>`;
+      return page(p1, 1) + page(p2, 2);
+    }
+    async function makePdf() {
+      const btn = $<HTMLButtonElement>('[data-pdf]'), errEl = $('[data-pdf-err]'); btn.disabled = true; btn.textContent = 'Przygotowuję PDF…'; errEl.classList.add('hidden');
+      try {
+        const box = $('[data-pdf-root]'); box.innerHTML = pdfHtml();
+        await Promise.all([...box.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+        await (document as any).fonts?.ready;
+        const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+        const pages = [...box.querySelectorAll<HTMLElement>('.pdf-page')];
+        for (let i = 0; i < pages.length; i++) { const c = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true }); if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 210, 297); }
+        pdf.save(`budaro-oferta-${st.model!.slug}.pdf`); box.innerHTML = '';
+        track('configurator_pdf', { model: st.model!.slug, layout: st.vi! + 1 });
+      } catch (e) { console.error(e); errEl.textContent = 'Nie udało się przygotować PDF-a. Spróbuj ponownie albo zobacz ofertę online.'; errEl.classList.remove('hidden'); }
+      btn.disabled = false; btn.textContent = 'Pobierz ofertę PDF';
+    }
+  }
+</script>

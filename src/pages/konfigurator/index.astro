@@ -1,0 +1,26 @@
+---
+// WARIANT TRZECI: landing kierunkowy z konfiguratorem krokowym (projekt → układ → pytania → oferta PDF).
+import Base from '../../layouts/Base.astro';
+import Configurator from '../../components/Configurator.astro';
+import VideoTestimonials from '../../components/VideoTestimonials.astro';
+import Guarantee from '../../components/Guarantee.astro';
+import Faq from '../../components/Faq.astro';
+import { site, zl, brutto } from '../../data/site';
+const how = [['1', 'Wybierz projekt', 'Sześć domów od 40 do 115 m².'], ['2', 'Wybierz układ', 'Od jednej do pięciu wersji pomieszczeń.'], ['3', 'Odpowiedz na 3 pytania', 'Działka, termin, finansowanie.'], ['4', 'Pobierz ofertę PDF', 'Ceny trzech pakietów dla Twojego układu.']];
+---
+<Base title="Skonfiguruj dom i pobierz ofertę PDF | Budaro" description="Wybierz projekt i układ pomieszczeń, odpowiedz na trzy pytania i pobierz ofertę PDF z cenami." bare noindex sticky={false}>
+  <section class="bg-gradient-to-b from-sun-100/70 to-white"><div class="wrap py-8 sm:py-14">
+    <p class="eyebrow">Całoroczne domy modułowe · {site.stats.houses} zbudowanych · ocena {site.stats.rating} w Google</p>
+    <h1 class="mt-2 max-w-3xl text-4xl leading-[1.08] sm:text-5xl">Wybierz dom i układ. Pobierz ofertę PDF z ceną.</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink">Budujemy domy od {zl(brutto(site.priceFrom))} brutto, ze stałą ceną w umowie. Za każdy dzień opóźnienia płacimy {site.guarantee.penalty}.</p>
+    <ol class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {how.map(([n, t, d]) => <li class="rounded-2xl border border-navy/10 bg-white p-3.5"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-sun text-sm font-extrabold text-navy">{n}</span><p class="mt-2 font-extrabold leading-tight text-navy">{t}</p><p class="mt-0.5 text-sm text-mute">{d}</p></li>)}
+    </ol>
+    <a href="#konfigurator" class="btn-primary mt-6 w-full !py-4 !text-lg sm:w-auto">Wybierz projekt →</a>
+    <p class="mt-2 text-sm text-mute">Około 2 minut. Odbiór kluczy przy umowie podpisanej teraz: {site.nextSlot}.</p>
+  </div></section>
+  <Configurator />
+  <section class="section bg-sand"><div class="wrap"><p class="eyebrow">Klienci</p><h2 class="h2">Oni już mieszkają w domu Budaro</h2><div class="mt-8"><VideoTestimonials limit={3} /></div></div></section>
+  <Guarantee />
+  <section class="section"><div class="wrap"><h2 class="h2 text-center">Najczęstsze pytania</h2><div class="mt-8"><Faq /></div></div></section>
+</Base>

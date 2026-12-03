@@ -3,4 +3,5 @@ Allow: /
 Disallow: /druk/
 Disallow: /podglad/
 Disallow: /gpt/
+Disallow: /konfigurator/
 Sitemap: https://budaro.pl/sitemap-index.xml

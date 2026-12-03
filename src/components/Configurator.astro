@@ -1,6 +1,6 @@
 ---
 // Konfigurator krokowy (wariant trzeci): 1 projekt → 2 układ → 3 pytania → 4 oferta PDF.
-// Mobile first. Podgląd 3D (three.js) dla Harmony 83, wersja 1. PDF powstaje w przeglądarce.
+// Mobile first. Podgląd 3D (three.js) dla Harmony 83. Pytania jak w quizie v3. PDF powstaje w przeglądarce.
 import { models, fullName, packages } from '../data/models';
 import { site, zl, brutto } from '../data/site';
 import { img } from '../data/img';
@@ -81,18 +81,45 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   <section data-s="3" class="wrap max-w-2xl py-8" hidden>
     <p class="eyebrow">Krok 3 z 4</p>
     <p class="mb-4 mt-2 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-sm font-bold text-navy"><svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><span>Po tym kroku pobierzesz PDF z wyceną: <span data-q-summary></span></span></p>
+    <p class="mb-3 text-xs font-bold text-mute" data-q-count></p>
     <div data-q="plot">
       <h2 class="text-2xl">Czy masz działkę pod dom?</h2>
       <div class="mt-5 grid gap-3"><button class="opt" data-v="own">Tak, mam działkę</button><button class="opt" data-v="buying">Kupuję konkretną działkę</button><button class="opt" data-v="searching">Szukam działki</button><button class="opt" data-v="none">Nie mam i na razie nie szukam</button></div>
+    </div>
+    <div data-q="stage" hidden>
+      <h2 class="text-2xl">Na jakim etapie jesteś?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="contractor">Szukam wykonawcy, chcę zacząć budowę</button><button class="opt" data-v="comparing">Porównuję oferty kilku firm</button><button class="opt" data-v="preparing">Przygotowuję się: finansowanie, formalności</button><button class="opt" data-v="browsing">Na razie się rozglądam</button></div>
+    </div>
+    <div data-q="plotstatus" hidden>
+      <h2 class="text-2xl">Co wiesz o swojej działce?</h2>
+      <p class="mt-1 text-mute">Nie musisz znać szczegółów. Możemy to sprawdzić.</p>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="plan">Ma plan miejscowy albo warunki zabudowy pod dom</button><button class="opt" data-v="unknown">Nie wiem, trzeba to sprawdzić</button><button class="opt" data-v="farm">To działka rolna albo bez prawa zabudowy</button></div>
+    </div>
+    <div data-q="purpose" hidden>
+      <h2 class="text-2xl">Do czego posłuży dom?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="main">Będę w nim mieszkać na stałe</button><button class="opt" data-v="leisure">Dom rekreacyjny dla rodziny</button><button class="opt" data-v="rental">Wynajem lub inwestycja</button></div>
     </div>
     <div data-q="decision" hidden>
       <h2 class="text-2xl">Kiedy chcesz podpisać umowę z wykonawcą?</h2>
       <div class="mt-5 grid gap-3"><button class="opt" data-v="0-3">W ciągu 3 miesięcy</button><button class="opt" data-v="3-6">Za 3–6 miesięcy</button><button class="opt" data-v="6-12">Za 6–12 miesięcy</button><button class="opt" data-v="later">Później albo jeszcze nie wiem</button></div>
     </div>
-    <div data-q="finance" hidden>
-      <h2 class="text-2xl">Jak sfinansujesz budowę?</h2>
-      <div class="mt-5 grid gap-3"><button class="opt" data-v="ready">Mam środki albo decyzję kredytową</button><button class="opt" data-v="credit">Wezmę kredyt, jestem przed wnioskiem</button><button class="opt" data-v="credit-help">Nie wiem, czy dostanę kredyt</button><button class="opt" data-v="unknown">Jeszcze nie wiem</button></div>
+    <div data-q="budget" hidden>
+      <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
+      <p class="mt-1 text-mute" data-budget-hint></p>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="ready">Mam środki albo decyzję kredytową</button><button class="opt" data-v="credit">Wezmę kredyt, jestem przed wnioskiem</button><button class="opt" data-v="credit-help">Nie wiem, czy dostanę kredyt</button><button class="opt" data-v="over">To więcej, niż zakładam</button></div>
     </div>
+    <form data-q="place" hidden novalidate>
+      <h2 class="text-2xl">Gdzie leży działka?</h2>
+      <p class="mt-1 text-mute">Po kodzie pocztowym ustalimy urząd i policzymy transport.</p>
+      <label class="mt-5 block text-sm font-bold text-navy" for="cf-postal">Kod pocztowy</label>
+      <input id="cf-postal" name="postal" inputmode="text" autocomplete="postal-code" placeholder="np. 62-020" maxlength="6" class="field mt-1.5" />
+      <div data-town-wrap hidden><label class="mt-4 block text-sm font-bold text-navy" for="cf-town">Miejscowość</label><select id="cf-town" name="town" class="field mt-1.5"></select></div>
+      <button type="button" data-plot-toggle hidden class="mt-4 text-sm font-semibold text-navy underline">Znam numer działki, chcę go podać</button>
+      <div data-plot-wrap hidden><label class="mt-4 block text-sm font-bold text-navy" for="cf-plotno">Numer działki i obręb albo link do ogłoszenia</label><input id="cf-plotno" name="plotno" placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" /></div>
+      <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
+      <button class="btn-primary mt-5 w-full">Dalej</button>
+      <button type="button" data-skip class="mt-3 w-full text-sm font-semibold text-mute underline">Pomiń</button>
+    </form>
     <form data-q="contact" hidden novalidate>
       <h2 class="text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
       <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Pobranie odblokujesz kodem SMS.</p>
@@ -138,6 +165,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     const st: { step: number; model?: M; vi?: number; a: Record<string, string>; name: string; max: number } = { step: 1, a: {}, name: '', max: 1 };
     let viewer: { view: (v: any) => void; layout: (i: number) => void; dispose: () => void } | null = null, v3 = 0;
 
+    const hashes = ['projekt', 'uklad', 'pytania', 'oferta']; let popping = false;
     function go(n: number) {
       st.step = n; st.max = Math.max(st.max, n);
       root!.querySelectorAll<HTMLElement>('[data-s]').forEach((s) => (s.hidden = Number(s.dataset.s) !== n));
@@ -145,8 +173,11 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       root!.querySelectorAll<HTMLElement>('[data-line]').forEach((l) => l.classList.toggle('done', Number(l.dataset.line) < n));
       if (n !== 2 && viewer) { viewer.dispose(); viewer = null; }
       track('configurator_step', { step: n, model: st.model?.slug, layout: st.vi != null ? st.vi + 1 : undefined });
-      root!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0 });
+      if (!popping && location.hash !== '#' + hashes[n - 1]) history.pushState({ n }, '', '#' + hashes[n - 1]);
     }
+    // przycisk wstecz w przeglądarce cofa o krok zamiast wychodzić z konfiguratora
+    window.addEventListener('popstate', () => { const n = Math.max(1, hashes.indexOf(location.hash.slice(1)) + 1); if (n > st.max || n === st.step || st.max === 4) return; popping = true; go(n); if (n === 2) layouts(); if (n === 3) showQ(q); popping = false; });
     // krótkie wideo na kafelkach odtwarza się tylko na ekranie
     const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.6 });
     root.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
@@ -170,36 +201,85 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     }
     function info3d() { const v = st.model!.variants[v3]; const n = parseInt(v.rooms, 10), beds = Number.isFinite(n) ? `${n} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}` : v.rooms, chip = (s: string) => `<span class="rounded-xl border border-navy/10 bg-white px-3 py-1.5 text-sm font-extrabold text-navy">${esc(s)}</span>`;
       $('[data-3d-desc]').innerHTML = chip(v.usable) + chip(beds); $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
-    const qOrder = ['plot', 'decision', 'finance', 'contact']; let q = 0;
-    function showQ(i: number) { q = i; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== qOrder[i])); const m = st.model!, v = m.variants[st.vi!]; $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`; }
+    // te same pytania co w quizie v3 (bez wyboru domu, bo dom jest już wybrany)
+    const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
+    const qPath = () => ['plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'budget', ...(hasPlot() ? ['place'] : []), 'contact'];
+    let q = 'plot';
+    function showQ(name: string) {
+      q = name; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== name));
+      const m = st.model!, v = m.variants[st.vi!], p = qPath(); $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`;
+      $('[data-q-count]').textContent = name === 'contact' ? 'Ostatni krok' : `Pytanie ${p.indexOf(name) + 1}`;
+      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
+      if (name === 'budget') $('[data-budget-hint]').textContent = `${m.name}: od ${zl(gross(m.prices[0]))} brutto w najtańszym pakiecie. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
+      track('quiz_step', { quiz_step: name, quiz_step_index: p.indexOf(name) + 1, quiz_source: 'konfigurator', quiz_version: 'v3' });
+    }
+    const nextQ = () => { const p = qPath(); showQ(p[p.indexOf(q) + 1]); top(); };
+    const top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    const qErr = (form: HTMLElement, msg: string, field?: HTMLElement) => { const e = $('[data-err]', form); e.textContent = msg; e.classList.toggle('hidden', !msg); field?.focus(); };
+    const place = $<HTMLFormElement>('[data-q="place"]'), postal = place.elements.namedItem('postal') as HTMLInputElement, townWrap = $('[data-town-wrap]'), town = $<HTMLSelectElement>('#cf-town');
+    let lookedUp = '';
+    async function lookup(code: string) {
+      if (code === lookedUp) return; lookedUp = code; $('[data-plot-toggle]').hidden = !$('[data-plot-wrap]').hidden;
+      try {
+        const ac = new AbortController(); setTimeout(() => ac.abort(), 4000);
+        const r = await fetch(`https://kodpocztowy.intami.pl/api/${code}`, { signal: ac.signal, headers: { Accept: 'application/json' } });
+        const rows: any[] = r.ok ? await r.json() : [];
+        const names = [...new Set(rows.map((x) => String(x.miejscowosc || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pl'));
+        if (postal.value !== code || !names.length) return;
+        town.innerHTML = ''; if (names.length > 1) town.add(new Option('Wybierz miejscowość', ''));
+        names.forEach((n) => town.add(new Option(n, n))); townWrap.hidden = false;
+        st.a.region = [rows[0]?.gmina, rows[0]?.powiat, rows[0]?.wojewodztwo].filter(Boolean).join(', ');
+      } catch { /* bez podpowiedzi też można przejść dalej */ }
+    }
+    postal.addEventListener('input', () => {
+      const raw = postal.value, d = raw.replace(/\D/g, '').slice(0, 5);
+      postal.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d.length === 2 && raw.endsWith('-') ? d + '-' : d;
+      if (d.length === 5) lookup(postal.value); else townWrap.hidden = true;
+    });
+    place.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!/^\d{2}-\d{3}$/.test(postal.value)) return qErr(place, 'Wpisz kod w formacie 00-000 albo kliknij „Pomiń”.', postal);
+      qErr(place, ''); st.a.postal = postal.value; st.a.town = townWrap.hidden ? '' : town.value; st.a.plotno = (place.elements.namedItem('plotno') as HTMLInputElement).value.trim(); nextQ();
+    });
 
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       const pr = t.closest<HTMLElement>('[data-project]');
       if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; go(2); layouts(); return; }
       const la = t.closest<HTMLElement>('[data-layout]');
-      if (la) { st.vi = Number(la.dataset.layout); go(3); showQ(0); return; }
+      if (la) { st.vi = Number(la.dataset.layout); go(3); showQ('plot'); return; }
       const g = t.closest<HTMLElement>('[data-go]');
       if (g && !(g as HTMLButtonElement).disabled) { const n = Number(g.dataset.go); go(n); if (n === 2) layouts(); if (n === 3) showQ(q); return; }
       const tv = t.closest<HTMLElement>('[data-3d-v]');
       if (tv) { v3 = Number(tv.dataset['3dV']); viewer?.layout(v3); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); info3d(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
-      if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ(0); return; }
+      if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ('plot'); return; }
       const vw = t.closest<HTMLElement>('[data-view]');
       if (vw) { viewer?.view(vw.dataset.view); root!.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === vw))); return; }
       const opt = t.closest<HTMLElement>('.opt');
-      if (opt) { st.a[qOrder[q]] = opt.dataset.v!; showQ(q + 1); root!.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-      if (t.closest('[data-q-back]')) { q > 0 ? showQ(q - 1) : (go(2), layouts()); return; }
+      if (opt) { st.a[q] = opt.dataset.v!; nextQ(); return; }
+      if (t.closest('[data-skip]')) { st.a.postal = ''; nextQ(); return; }
+      if (t.closest('[data-plot-toggle]')) { $('[data-plot-wrap]').hidden = false; $('[data-plot-toggle]').hidden = true; $<HTMLInputElement>('#cf-plotno').focus(); return; }
+      if (t.closest('[data-q-back]')) { const p = qPath(), i = p.indexOf(q); i > 0 ? showQ(p[i - 1]) : (go(2), layouts()); return; }
       if (t.closest('[data-pdf]')) makePdf();
     });
 
+    // punktacja jak w quizie v3: etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10
     function score() {
-      const a = st.a, total = ({ own: 30, buying: 22, searching: 8, none: 0 }[a.plot] ?? 0) + ({ '0-3': 35, '3-6': 26, '6-12': 14, later: 0 }[a.decision] ?? 0) + ({ ready: 35, credit: 21, 'credit-help': 14, unknown: 5 }[a.finance] ?? 0);
-      const constraint = a.plot === 'searching' || a.plot === 'none' ? 'dzialka-brak' : a.plot === 'buying' ? 'dzialka-sprawdzenie' : a.finance !== 'ready' ? 'finanse' : a.decision === 'later' ? 'termin' : 'brak';
-      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C', constraint };
+      const a = st.a, parts: [string, number, number][] = [
+        ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],
+        ['Działka', { own: 20, buying: 15, searching: 5, none: 0 }[a.plot] ?? 0, 20],
+        ['Termin umowy', { '0-3': 20, '3-6': 15, '6-12': 8, later: 0 }[a.decision] ?? 0, 20],
+        ['Finansowanie', { ready: 20, credit: 12, 'credit-help': 8, over: 0 }[a.budget] ?? 0, 20],
+        ['Status działki', a.plot === 'buying' ? 5 : ({ plan: 10, unknown: 5, farm: 0 }[a.plotstatus] ?? 0), 10],
+      ];
+      const total = parts.reduce((x, p) => x + p[1], 0);
+      const constraint = !hasPlot() ? 'dzialka-brak' : a.plotstatus === 'farm' || a.plotstatus === 'unknown' || a.plot === 'buying' ? 'dzialka-sprawdzenie'
+        : a.budget === 'credit' || a.budget === 'credit-help' || a.budget === 'over' ? 'finanse' : a.decision === 'later' ? 'termin' : a.stage === 'comparing' ? 'porownanie' : 'brak';
+      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C', constraint, parts: parts.map(([k, v, m]) => [k, `${v} / ${m}`] as [string, string]) };
     }
     const lead = (name: string, email: string, phone: string | null, hp: string) => { const m = st.model!, v = m.variants[st.vi!], s = score();
-      return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone },
-        answers: { model: m.slug, layout: v.name, plot: st.a.plot, decision: st.a.decision, financing: st.a.finance, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0] } }; };
+      return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone, postal_code: st.a.postal || null, city: st.a.town || null },
+        answers: { model: m.slug, models: m.slug, layout: v.name, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: st.a.purpose, decision: st.a.decision, financing: st.a.budget, plot_number: st.a.plotno || null, region: st.a.region || null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: m.prices[0], quiz_source: 'konfigurator' } }; };
     let who = { name: '', email: '', hp: '' };
     const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
       onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo); return res.eventId; },
@@ -207,7 +287,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       onVerified: (token, name) => {
         root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name;
         const m = st.model!, s = score();
-        saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: [['Konfigurator', `${s.total} / 100`]], answers: { ...st.a, budget: st.a.finance }, leadEventId: ctl.leadId(), token, returning: markVisit() });
+        saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
         offer(); go(4);
       },
     });

@@ -17,7 +17,7 @@ const data = await Promise.all(models.map(async (m) => ({
     plans: await Promise.all(v.plans.map(async (p) => ({ label: p.label, url: await url('rzuty/' + p.file, 900) }))) }))),
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
-const cfg = { vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
+const cfg = { days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
 const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
 ---
 <div class="cfg quiz" id="konfigurator" data-models={JSON.stringify(data)} data-cfg={JSON.stringify(cfg)} data-consent={consent}>
@@ -164,7 +164,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         const box = $('[data-3d-versions]'); box.querySelectorAll('button').forEach((b) => b.remove());
         m.variants.forEach((v, i) => box.insertAdjacentHTML('beforeend', `<button type="button" data-3d-v="${i}" aria-pressed="${i === v3}" class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-white">${esc(v.name)}</button>`));
         info3d();
-        if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]'), v3); }
+        if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
       }
     }
     function info3d() { const v = st.model!.variants[v3]; $('[data-3d-desc]').innerHTML = `<b class="text-navy">${esc(v.name)}</b> · ${esc(v.usable)} · ${esc(v.rooms)}. ${esc(v.desc)}`; $('[data-3d-pick]').textContent = `Wybieram: ${v.name} →`; }

@@ -254,7 +254,26 @@ function build(f: Floor, tex: { wood: THREE.Texture; tile: THREE.Texture }) {
   return g;
 }
 
-export function mountPlan3d(host: HTMLElement, start = 0) {
+/** Żółta tablica informacyjna na zachodniej ścianie, jak na budowie: napis i logo. */
+function signBoard(days: number) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const x = c.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const draw = (logo?: HTMLImageElement) => {
+    x.fillStyle = '#fdc231'; x.fillRect(0, 0, 1024, 640); x.strokeStyle = '#0b162a'; x.lineWidth = 18; x.strokeRect(26, 26, 972, 588);
+    x.fillStyle = '#0b162a'; x.textAlign = 'center'; x.font = '800 104px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(`Tu w ${days} dni buduje`, 512, 250);
+    if (logo) { const w = 620, h = (w * logo.height) / logo.width; x.drawImage(logo, 512 - w / 2, 330, w, h); } else { x.font = '800 150px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText('Budaro.pl', 512, 480); }
+    tex.needsUpdate = true;
+  };
+  draw(); const im = new Image(); im.onload = () => draw(im); im.src = '/logo/logo-dark.svg';
+  (document as any).fonts?.ready?.then(() => draw(im.complete && im.naturalWidth ? im : undefined));
+  const g = new THREE.Group(), w = 1.5, h = w * 0.625;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.04, h + 0.06, w + 0.06), new THREE.MeshStandardMaterial({ color: 0x0b162a, roughness: 0.6 })); back.castShadow = true; g.add(back);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 })); face.rotation.y = -Math.PI / 2; face.position.x = -0.022; g.add(face);
+  g.position.set(-W / 2 - 0.03, 0.62, 6.35 - D / 2); // ściana zachodnia, między wejściem a narożnikiem
+  return g;
+}
+
+export function mountPlan3d(host: HTMLElement, start = 0, days = 90) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement); Object.assign(renderer.domElement.style, { touchAction: 'pan-y', width: '100%', height: '100%', display: 'block', cursor: 'grab' });
@@ -267,6 +286,7 @@ export function mountPlan3d(host: HTMLElement, start = 0) {
   const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.ShadowMaterial({ opacity: 0.16 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.11; ground.receiveShadow = true; scene.add(ground);
   const tex = { wood: woodTex(), tile: tileTex() };
   let parter = build(LAYOUTS[start].parter, tex), poddasze = build(LAYOUTS[start].poddasze, tex); scene.add(parter, poddasze);
+  scene.add(signBoard(days));
   const free = (g: THREE.Object3D) => g.traverse((o) => { const me = o as THREE.Mesh; me.geometry?.dispose(); });
 
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = 0.7;

@@ -171,14 +171,13 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
           <li class="tick"><span><b class="text-navy">Nie zaskoczy Cię nic po drodze.</b> Przechodzimy około 60 punktów kontrolnych z wcześniejszych spraw, czyli listę rzeczy, które naprawdę wywracały budowy innych klientów.</span></li>
           <li class="tick"><span><b class="text-navy">Decydujesz na faktach.</b> Zanim wydasz pieniądze na projekt albo kupisz działkę, wiesz, czy i co da się na niej zbudować.</span></li>
         </ul>
-        <label class="mt-5 block text-sm font-bold text-navy" for="cf-pa-plot">Numer działki i obręb albo link do ogłoszenia <span class="font-normal text-mute">(możesz podać później)</span></label>
-        <input id="cf-pa-plot" data-plot-no placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" />
+        <input type="hidden" data-plot-no />
         <p data-plot-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
         <button type="button" data-plot-buy class="btn-primary mt-4 w-full !py-4 !text-lg">Zamawiam analizę za {site.plotCheck.price} zł</button>
         <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Metody płatności">{['BLIK', 'PKO BP', 'mBank', 'ING', 'Santander', 'Pekao', 'Alior', 'Millennium'].map((b) => <span class="rounded-md border border-navy/15 bg-white px-2 py-1 text-xs font-extrabold text-navy">{b}</span>)}</div>
         <p class="mt-2 text-center text-xs text-mute">Szybki przelew z Twojego banku albo BLIK. Kwota wraca do Ciebie w cenie domu.</p>
       </div>
-      <div data-plot-done hidden class="mt-5 rounded-2xl bg-emerald-50 p-5 text-navy"><p class="text-xl font-extrabold">Zamówienie przyjęte</p><p class="mt-1 text-ink">Link do płatności wyślemy SMS-em i e-mailem. Po wpłacie zaczynamy analizę, a {site.plotCheck.price} zł odliczymy od ceny domu.</p></div>
+      <div data-plot-done hidden class="mt-5 rounded-2xl bg-emerald-50 p-5 text-navy"><p class="text-xl font-extrabold">Zamówienie przyjęte</p><p class="mt-1 text-ink">Link do płatności wyślemy SMS-em i e-mailem. Po wpłacie doradca zapyta o numer działki i zaczynamy analizę, a {site.plotCheck.price} zł odliczymy od ceny domu.</p></div>
     </div>
   </dialog>
   <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy Ci 4-cyfrowy kod SMS." cta="Przypisz i pokaż ofertę" />

@@ -330,6 +330,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       if (payUrl) { location.href = `${payUrl}${payUrl.includes('?') ? '&' : '?'}lead=${encodeURIComponent(ctl.leadId())}&plot=${encodeURIComponent(plot)}`; return; }
       $('[data-plot-form]').hidden = true; $('[data-plot-done]').hidden = false; btn.disabled = false;
     }
+    // wejście z landingu z wybranym domem (?p=slug): od razu krok „Układ”
+    const pre = models.find((m) => m.slug === new URLSearchParams(location.search).get('p'));
+    if (pre) { st.model = pre; mode = pre.variants[0].has3d ? '3d' : '2d'; history.replaceState({ n: 1 }, '', location.pathname + '#projekt'); go(2); layouts(); }
     function score() {
       const a = st.a, parts: [string, number, number][] = [
         ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],

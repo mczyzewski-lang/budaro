@@ -306,11 +306,11 @@ export function mountPlan3d(host: HTMLElement, start = 0, days = 90) {
   let cur: View = 'parter', moving = true, lift = 0, liftTo = 0, aspect = 1;
   const tTarget = new THREE.Vector3(0, 0.5, 0), dir = new THREE.Vector3(-0.62, 0.86, 0.8).normalize();
   // im węższy kadr, tym dalej kamera, żeby makieta mieściła się w całości
-  const dist = (v: View) => (v === 'oba' ? 16.8 : 13.6) * Math.sqrt(Math.max(1, 1.95 / aspect));
+  const dist = (v: View) => (v === 'oba' ? 16.8 : 13.6) * Math.sqrt(Math.max(1, 1.95 / aspect)) * (host.clientWidth > 900 ? 1.32 : 1); // desktop: zapas na obrót po przekątnej
   function view(v: View, instant = false) {
     cur = v; parter.visible = v !== 'poddasze'; poddasze.visible = v !== 'parter'; liftTo = v === 'oba' ? 3.4 : 0; if (v === 'poddasze') lift = 0;
     parter.traverse((o) => { if (o.name === 'label') o.visible = v !== 'oba'; });
-    tTarget.set(0, v === 'oba' ? 2.0 : 0.5, 0); moving = true;
+    tTarget.set(0, v === 'oba' ? 2.0 : host.clientWidth > 900 ? -0.4 : 0.5, 0); moving = true;
     if (instant) { lift = liftTo; ctl.target.copy(tTarget); cam.position.copy(tTarget).addScaledVector(dir, dist(v)); }
   }
   const labelScale = () => { const k = host.clientWidth < 520 ? 1.45 : 1; scene.traverse((o) => { if (o.name === 'label') { const sub = (o as THREE.Sprite).scale.y / (o as THREE.Sprite).scale.x > 0.25; o.scale.set(1.95 * k, (sub ? 0.6 : 0.4) * k, 1); } }); };

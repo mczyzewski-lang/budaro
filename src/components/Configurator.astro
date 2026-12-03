@@ -67,10 +67,11 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     <h2 class="mt-1 text-3xl">Wybierz układ pomieszczeń</h2>
     <p class="mt-1 text-mute"><span data-l-model class="font-bold text-navy"></span> · następny krok to kilka pytań, potem oferta PDF z ceną tego układu.</p>
     <div data-3d-wrap hidden class="mt-5 overflow-hidden rounded-3xl border border-navy/10 bg-gradient-to-b from-sun-100/70 to-white">
-      <div class="flex flex-col gap-2 px-4 pt-4 sm:flex-row sm:items-center sm:justify-between"><div class="flex flex-wrap items-center gap-1.5" data-3d-versions><span class="mr-1 text-sm font-extrabold text-navy">Podgląd 3D</span></div>
+      <div class="px-3 pt-3"><div class="-mx-3 overflow-x-auto px-3 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-navy/5 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
+      <div class="flex items-center justify-between gap-2 px-4 pt-3"><span class="text-sm font-extrabold text-navy">Podgląd 3D</span>
         <div class="flex gap-1.5" data-3d-views>{[['parter', 'Parter'], ['poddasze', 'Poddasze'], ['oba', 'Oba']].map(([k, l], i) => <button type="button" data-view={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">{l}</button>)}</div></div>
       <div data-3d class="h-[58vw] max-h-[460px] min-h-[280px] w-full"></div>
-      <div class="px-4 pb-4"><p class="text-sm text-ink" data-3d-desc></p><button type="button" data-3d-pick class="btn-primary mt-3 w-full"></button><p class="mt-2 text-xs text-mute">Obróć palcem. Model poglądowy na podstawie rzutów, wymiary i wyposażenie potwierdza projekt.</p></div>
+      <div class="px-4 pb-4"><p class="text-sm text-ink" data-3d-desc></p><button type="button" data-3d-pick class="btn-primary mt-3 w-full"></button></div>
     </div>
     <div data-layouts class="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0"></div>
     <button type="button" data-go="1" class="mt-2 text-sm font-semibold text-mute underline">← Zmień projekt</button>
@@ -162,12 +163,12 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const has = m.variants.some((v) => v.has3d); $('[data-3d-wrap]').hidden = !has;
       if (has) {
         const box = $('[data-3d-versions]'); box.querySelectorAll('button').forEach((b) => b.remove());
-        m.variants.forEach((v, i) => box.insertAdjacentHTML('beforeend', `<button type="button" data-3d-v="${i}" aria-pressed="${i === v3}" class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-xs font-bold text-navy aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-white">${esc(v.name)}</button>`));
+        m.variants.forEach((v, i) => box.insertAdjacentHTML('beforeend', `<button type="button" role="tab" data-3d-v="${i}" aria-pressed="${i === v3}" class="group flex flex-col items-center rounded-xl px-1 py-2 leading-tight text-navy transition aria-pressed:bg-white aria-pressed:shadow-md aria-pressed:ring-2 aria-pressed:ring-ember"><span class="text-[11px] font-bold uppercase tracking-wide text-mute group-aria-pressed:text-ember">Wersja</span><span class="text-2xl font-extrabold">${i + 1}</span><span class="text-[11px] font-semibold text-mute">${esc(v.usable)}</span></button>`));
         info3d();
         if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step === 2) viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
       }
     }
-    function info3d() { const v = st.model!.variants[v3]; $('[data-3d-desc]').innerHTML = `<b class="text-navy">${esc(v.name)}</b> · ${esc(v.usable)} · ${esc(v.rooms)}. ${esc(v.desc)}`; $('[data-3d-pick]').textContent = `Wybieram: ${v.name} →`; }
+    function info3d() { const v = st.model!.variants[v3]; $('[data-3d-desc]').innerHTML = `<b class="text-navy">${esc(v.name)}</b> · ${esc(v.usable)} · ${esc(v.rooms)}. ${esc(v.desc)}`; $('[data-3d-pick]').textContent = `Wybierz tę wersję układu (nr ${v3 + 1})`; }
     const qOrder = ['plot', 'decision', 'finance', 'contact']; let q = 0;
     function showQ(i: number) { q = i; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => (el.hidden = el.dataset.q !== qOrder[i])); const m = st.model!, v = m.variants[st.vi!]; $('[data-q-summary]').textContent = `${m.name}, ${v.name.toLowerCase()}`; }
 

@@ -3,7 +3,9 @@ export type Model = {
   slug: string; name: string; size: number; type: 'pietrowy' | 'antresola' | 'parterowy';
   priceFrom: number; tagline: string; desc: string; forWhom: string;
   footprint: string; usable: string; total: string; rooms: string; height: string; roof: string;
-  permit: string; images: string[]; plans: { label: string; file: string }[]; video?: string;
+  permit: string; images: string[];
+  /** ceny netto pakietów [Podstawowy, Deweloperski, Deweloperski Plus]; brak = do uzupełnienia w cenniku */
+  packagePrices?: [number, number, number]; plans: { label: string; file: string }[]; video?: string;
 };
 
 export const models: Model[] = [
@@ -45,6 +47,7 @@ export const models: Model[] = [
     footprint: 'do 35 m²', usable: '47–49 m²', total: '63 m²', rooms: '3–5', height: '6,72 m', roof: '45°',
     permit: 'do 35 m² zabudowy',
     images: ['heaven-1', 'heaven-4', 'heaven-3', 'heaven-2', 'heaven-5'],
+    packagePrices: [229635, 232000, 247000], // jedyny model z kompletem cen na starej stronie
     plans: [{ label: 'Parter', file: 'modernheaven-rzut-parter' }, { label: 'Poddasze', file: 'modernheaven-rzut-poddasze' }],
   },
   {

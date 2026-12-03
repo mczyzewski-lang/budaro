@@ -17,13 +17,14 @@ const stages = ['Lead pozyskany', 'Lead zakwalifikowany przez pre-sales', 'Szans
 const plan90 = [['1–14 dni', 'Pomiar i kwalifikacja', ['Pola w CRM: działka, budżet, finansowanie, termin, przeszkoda', 'Analiza ostatnich 300–500 leadów', 'Skrypt pre-sales', 'Koszt kwalifikowanego leada osobno dla Mety i Google', 'Start wysyłki zdarzeń offline']], ['15–30 dni', 'Nowy mechanizm konwersji', ['Plan Budowy Domu 360°', 'Krótszy quiz kwalifikacyjny', 'Punktacja leadów', 'Dynamiczne podsumowanie dla klienta', 'Pięć nowych koncepcji reklam Meta']], ['31–60 dni', 'Optymalizacja kampanii', ['Landingi pod intencje Google', 'Test optymalizacji pod SQL', 'Segmentacja nurturingu', 'Automatyczna reaktywacja']], ['61–90 dni', 'Usuwanie przeszkód', ['Analiza utraconych szans', 'Korekta punktacji', 'Partnerstwa finansowe i pomoc w ocenie działek', 'Skalowanie najlepszych kampanii']]];
 const diff = [
   ['Obietnica wejściowa', '„Sprawdź, za ile i kiedy możesz zamieszkać”: plan inwestycji', '„Sprawdź działkę i cenę”: sprawdzenie działki plus cena'],
-  ['Pierwsze pytanie', 'Etap planowania (bez punktów, tylko segmentacja)', 'Etap z działką w odpowiedzi (40 pkt, rozdziela ścieżki)'],
-  ['Punktacja', 'Działka 25, termin 25, budżet 30, finansowanie 20', 'Etap 40, termin 25, finansowanie 25, działka 10'],
+  ['Pierwsze pytanie', 'Etap planowania (bez punktów, tylko segmentacja)', 'Działka, potem etap (osobno, oba punktowane)'],
+  ['Punktacja', 'Działka 25, termin 25, budżet 30, finansowanie 20', 'Etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10'],
   ['Budżet', 'Osobne pytanie o kwotę na całą inwestycję', 'Pytanie o finansowanie przy pokazanej cenie wybranego domu'],
-  ['Dobór domu', 'Quiz rekomenduje dom na podstawie sypialni', 'Klient sam wybiera dom z cenami'],
-  ['Osoby bez działki', 'Przechodzą cały quiz i podają telefon; mogą być dobrym leadem', 'Krótka ścieżka: tylko e-mail, bez telefonu'],
-  ['Kiedy kontakt', 'Po pokazaniu rekomendowanego domu i ceny', 'Przed ceną, ostatni krok'],
-  ['Wynik dla klienta', 'Plan w pięciu punktach z orientacyjną datą wprowadzenia', 'Cena, uwagi do działki, trzy kroki do rozmowy'],
+  ['Dobór domu', 'Quiz dobiera dom po sypialniach i typie (piętro, parter, antresola)', 'Klient sam wybiera dom z ceną „od”'],
+  ['Osoby bez działki', 'Przechodzą cały quiz i podają telefon', 'Tylko e-mail, jeśli nie mają działki i się rozglądają; mogą wybrać pełną ofertę'],
+  ['Kiedy kontakt', 'Po pokazaniu dobranego domu, przed cenami pakietów', 'Ostatni krok quizu'],
+  ['Kod SMS i oferta', 'Ten sam mechanizm w obu: kod SMS odblokowuje stronę z cenami pakietów i czterema krokami', 'Ten sam mechanizm'],
+  ['Wynik dla klienta', 'Plan 360°: projekt, koszt, działka, harmonogram, kroki', 'Oferta: ceny pakietów, sytuacja klienta, kroki'],
   ['Karta w CRM', 'Punkty w czterech kryteriach i główna przeszkoda', 'Ocena, czas reakcji i pierwsze pytanie do rozmowy'],
   ['Strona', 'Pięć pytań klienta i porównywarka domów', 'Oferta w jednym miejscu, gwarancja, „dla kogo to nie jest”'],
 ];
@@ -33,7 +34,7 @@ const diff = [
     <p class="eyebrow">Dokument roboczy · wariant GPT</p>
     <h1 class="mt-2 text-4xl sm:text-5xl">Sprzedawać sprawdzenie, czy klient jest w stanie zbudować dom</h1>
     <p class="lead max-w-3xl">Teza researchu GPT: marketing jest dziś ustawiony pod osoby zainteresowane domami, a powinien być ustawiony pod osoby zainteresowane realizacją inwestycji. Liczby i źródła na tej stronie pochodzą z tekstu GPT i nie były tu sprawdzane.</p>
-    <div class="mt-6 flex flex-wrap gap-3"><a href="/gpt/" class="btn-primary">Otwórz landing i quiz GPT →</a><a href="/podglad/" class="btn-ghost">Założenia drugiego wariantu</a></div>
+    <div class="mt-6 flex flex-wrap gap-3"><a href="/gpt/" class="btn-primary">Otwórz landing i quiz GPT →</a><a href="/gpt/oferta/" class="btn-ghost">Strona planu po kodzie SMS →</a><a href="/podglad/" class="btn-ghost">Założenia drugiego wariantu</a></div>
 
     <h2 class="mt-14 text-2xl">Dwa warianty obok siebie</h2>
     <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3"></th><th class="p-3 text-sun">Wariant GPT (/gpt/)</th><th class="p-3">Wariant pierwszy (/podglad/nowy-lejek/)</th></tr></thead>

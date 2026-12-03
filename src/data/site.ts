@@ -31,6 +31,8 @@ export const site = {
   nextSlot: 'styczeń 2027',
   // założenie do kalkulatora czynszu: typowa budowa tradycyjna vs nasz termin (w miesiącach)
   traditionalMonths: 18, ourMonths: 5,
+  // płatna analiza działki (pomysł do testu): cena brutto zaliczana na poczet budowy
+  plotCheck: { price: 300, days: 5 },
   priceFrom: 229635,
   vat: 0.08,
 };

@@ -1,0 +1,9 @@
+---
+// Thank you page: oferta po kodzie SMS.
+import Base from '../../layouts/Base.astro';
+import OfferView from '../../components/OfferView.astro';
+---
+<Base title="Twoja oferta | Budaro" description="Oferta z cenami pakietów." bare noindex sticky="#kroki" stickyLabel="Wybierz następny krok →">
+  <p class="bg-navy-700 px-4 py-1.5 text-center text-xs font-bold text-white">WARIANT GPT · strona oferty po kodzie SMS · <a href="/gpt/#quiz" class="underline">wróć do quizu</a></p>
+  <OfferView variant="gpt" quizUrl="/gpt/#quiz" />
+</Base>

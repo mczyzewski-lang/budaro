@@ -91,3 +91,31 @@ export function trackLead(eventId: string, formKey: string, segment: string, val
   const fbq = (window as any).fbq;
   if (typeof fbq === 'function') fbq('track', segment === 'nurture' ? 'Subscribe' : 'Lead', { content_name: formKey, value, currency: 'PLN' }, { eventID: eventId });
 }
+
+// ---------- Kod SMS i zdarzenia z oferty ----------
+// SMS-y wysyła i sprawdza CRM (strona sama tego nie robi). Bez PUBLIC_SMS_ENDPOINT działa tryb demo.
+const SMS = import.meta.env.PUBLIC_SMS_ENDPOINT as string | undefined;
+const EVT = import.meta.env.PUBLIC_EVENT_ENDPOINT as string | undefined;
+export const smsDemo = !SMS;
+
+async function postTo(url: string, body: unknown) {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (KEY) { headers.apikey = KEY; headers.Authorization = `Bearer ${KEY}`; }
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+  try { return await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+export async function requestSmsCode(phone: string, leadEventId: string): Promise<boolean> {
+  if (!SMS) return true;
+  try { return (await postTo(SMS, { action: 'request', phone, lead_event_id: leadEventId })).ok; } catch { return false; }
+}
+/** Zwraca token dostępu do oferty wydany przez CRM (w demo: 'demo'). */
+export async function verifySmsCode(phone: string, code: string, leadEventId: string): Promise<string | null> {
+  if (!SMS) return /^\d{4}$/.test(code) ? 'demo' : null;
+  try { const r = await postTo(SMS, { action: 'verify', phone, code, lead_event_id: leadEventId }); if (!r.ok) return null; return (await r.json()).token ?? null; } catch { return null; }
+}
+/** Zdarzenie z oferty (otwarcie, wybór pakietu, prośba o rozmowę, finansowanie, działka). Łączone z leadem po lead_event_id. */
+export async function sendOfferEvent(leadEventId: string, action: string, data: Record<string, unknown> = {}) {
+  track('offer_action', { offer_action: action, lead_event_id: leadEventId, ...Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v !== 'object')) });
+  if (!EVT) { console.info('[budaro] tryb demo, zdarzenie oferty:', action, data); return true; }
+  try { return (await postTo(EVT, { form_key: 'offer-action', lead_event_id: leadEventId, action, data, attribution: attribution(), is_test: !/(^|\.)budaro\.pl$/.test(location.hostname) })).ok; } catch { return false; }
+}

@@ -12,27 +12,28 @@ import Faq from '../../components/Faq.astro';
 import QualQuiz from '../../components/QualQuiz.astro';
 import { site, zl, brutto } from '../../data/site';
 const steps = [
-  ['Sprawdzamy Twoją działkę', 'Podajesz kod pocztowy albo numer działki. Sprawdzamy plan miejscowy, dojazd dla dźwigu i tryb formalny. Bezpłatnie.'],
-  ['15 minut rozmowy i wycena na piśmie', 'Doradca dzwoni raz, o porze, którą wybierzesz. Dostajesz cenę dla swojej działki i wybranego pakietu.'],
+  ['Kilka pytań i kod SMS', 'Mówisz, na jakim etapie jesteś i który dom Cię interesuje. Potwierdzasz numer kodem z SMS-a.'],
+  ['Oferta z pełnymi cenami', 'Od razu widzisz ceny trzech pakietów, koszty do doliczenia i orientacyjny termin. Bez czekania na telefon.'],
+  ['Sam wybierasz następny krok', 'Sprawdzenie działki, ocena zdolności kredytowej albo 15 minut rozmowy w terminie, który wybierzesz.'],
   ['Umowa ze stałą ceną i terminem', `${site.guarantee.days} dni od skompletowania formalności albo ${site.guarantee.penalty} za każdy dzień opóźnienia.`],
 ];
 ---
-<Base title="Podgląd: nowy lejek reklamowy | Budaro" description="Podgląd proponowanego landingu z quizem kwalifikującym." bare noindex sticky="#quiz">
+<Base title="Podgląd: nowy lejek reklamowy | Budaro" description="Podgląd proponowanego landingu z quizem kwalifikującym." bare noindex sticky="#quiz" stickyLabel="Odblokuj ofertę z cenami →">
   <p class="bg-ember px-4 py-1.5 text-center text-xs font-bold text-white">PODGLĄD ROBOCZY · propozycja nowego landingu i quizu · <a href="/podglad/" class="underline">opis założeń</a></p>
   <Hero eyebrow="Dla osób, które mają działkę albo właśnie ją kupują"
     title={`Masz działkę? Postawimy na niej dom w ${site.guarantee.days} dni. Albo płacimy ${site.guarantee.penalty} za każdy dzień opóźnienia.`}
-    lead={`Całoroczny dom z piętrem od ${zl(brutto(site.priceFrom))} brutto, ze stałą ceną w umowie. Zacznij od bezpłatnego sprawdzenia działki: powiemy, czy stanie na niej dom na zgłoszenie i ile będzie kosztować.`}
-    cta="Sprawdź działkę i cenę" ctaHref="#quiz" />
-  <p class="bg-sun-100 px-4 py-3 text-center text-sm font-semibold text-navy">Nie masz jeszcze działki? <a href="#quiz" class="text-ember underline">Zaznacz to w pierwszym pytaniu</a>, wyślemy checklistę zakupu działki i katalog z cenami. Bez telefonów.</p>
+    lead={`Całoroczny dom od ${zl(brutto(site.priceFrom))} brutto, ze stałą ceną w umowie. Odpowiedz na kilka pytań, a odblokujesz ofertę z cenami wszystkich pakietów. Z oferty możesz od razu zlecić sprawdzenie działki albo zdolności kredytowej.`}
+    cta="Odblokuj ofertę z cenami" ctaHref="#quiz" />
+  <p class="bg-sun-100 px-4 py-3 text-center text-sm font-semibold text-navy">Nie masz działki i dopiero się rozglądasz? <a href="#quiz" class="text-ember underline">Zaznacz to w quizie</a>, wyślemy checklistę zakupu działki i katalog. Bez telefonów.</p>
   <ProofBar />
 
   <section class="section"><div class="wrap">
     <p class="eyebrow">Jak zaczynamy</p>
-    <h2 class="h2">Trzy kroki, zanim cokolwiek podpiszesz</h2>
+    <h2 class="h2">Najpierw oferta, potem rozmowa</h2>
     <ol class="mt-8 grid gap-5 md:grid-cols-3">
       {steps.map(([t, d], i) => <li class="card"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-sun text-lg font-extrabold text-navy">{i + 1}</span><h3 class="mt-4 text-lg">{t}</h3><p class="mt-1 text-sm text-mute">{d}</p></li>)}
     </ol>
-    <a href="#quiz" class="btn-primary mt-8">Sprawdź działkę i cenę →</a>
+    <a href="#quiz" class="btn-primary mt-8">Odblokuj ofertę z cenami →</a>
   </div></section>
 
   <section class="section bg-sand"><div class="wrap">
@@ -43,8 +44,8 @@ const steps = [
 
   <section class="section" id="domy"><div class="wrap">
     <p class="eyebrow">Projekty i ceny</p>
-    <h2 class="h2">Każdy dom ma cenę. Bez „zapytaj o ofertę”.</h2>
-    <p class="lead max-w-2xl">Ceny za pakiet Podstawowy: formalności, płyta fundamentowa, transport, montaż, dach, okna i elewacja.</p>
+    <h2 class="h2">Sześć domów. Cena „od” przy każdym.</h2>
+    <p class="lead max-w-2xl">Tu widzisz cenę najtańszego pakietu. Ceny wszystkich trzech pakietów są w ofercie, którą odblokujesz kodem SMS.</p>
     <div class="mt-8"><ModelsGrid /></div>
   </div></section>
 
@@ -53,8 +54,8 @@ const steps = [
   <NotFor />
 
   <section class="section bg-navy"><div class="wrap">
-    <h2 class="text-center text-3xl !text-white sm:text-4xl">Sprawdź działkę i cenę swojego domu</h2>
-    <p class="mx-auto mt-3 max-w-xl text-center text-white/75">Około minuty. Cenę zobaczysz od razu, a działkę sprawdzimy przed rozmową.</p>
+    <h2 class="text-center text-3xl !text-white sm:text-4xl">Odblokuj ofertę z pełnymi cenami</h2>
+    <p class="mx-auto mt-3 max-w-xl text-center text-white/75">Około dwóch minut. Po wpisaniu kodu z SMS-a zobaczysz ceny wszystkich pakietów dla wybranego domu.</p>
     <div class="mt-8"><QualQuiz source="podglad-v3" /></div>
   </div></section>
 

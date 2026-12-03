@@ -2,10 +2,22 @@
 // Wewnętrzny opis założeń nowego lejka: schemat, punktacja, podział pytań, pomysły na reklamy.
 import Base from '../../layouts/Base.astro';
 const score = [
-  ['Etap', 'Mam działkę, szukam wykonawcy / porównuję oferty', '40'], ['', 'Kupuję działkę', '25'], ['', 'Szukam działki', '5'], ['', 'Rozglądam się', '0'],
-  ['Start budowy', 'Do 3 miesięcy', '25'], ['', '3–6 miesięcy', '20'], ['', '6–12 miesięcy', '10'], ['', 'Później / nie wiem', '0'],
-  ['Finansowanie', 'Środki lub decyzja kredytowa', '25'], ['', 'Kredyt, przed wnioskiem', '15'], ['', 'Chce pomocy z kredytem', '12'], ['', 'Powyżej budżetu', '0'],
-  ['Działka', 'Plan miejscowy lub warunki zabudowy', '10'], ['', 'Do sprawdzenia / w trakcie zakupu', '5'], ['', 'Rolna, bez prawa zabudowy', '0'],
+  ['Etap', 'Szukam wykonawcy / porównuję oferty', '30'], ['', 'Przygotowuję się', '18'], ['', 'Rozglądam się', '0'],
+  ['Działka', 'Mam', '20'], ['', 'Kupuję konkretną', '15'], ['', 'Szukam', '5'], ['', 'Nie mam', '0'],
+  ['Termin umowy', 'Do 3 miesięcy', '20'], ['', '3–6 miesięcy', '15'], ['', '6–12 miesięcy', '8'], ['', 'Później / nie wiem', '0'],
+  ['Finansowanie', 'Środki lub decyzja kredytowa', '20'], ['', 'Kredyt, przed wnioskiem', '12'], ['', 'Nie wie, czy dostanie kredyt', '8'], ['', 'Powyżej budżetu', '0'],
+  ['Status działki', 'Plan miejscowy lub warunki zabudowy', '10'], ['', 'Do sprawdzenia / w trakcie zakupu', '5'], ['', 'Rolna, bez prawa zabudowy', '0'],
+  ['Zachowanie na ofercie', 'Zamówił płatną analizę działki', '+25'], ['', 'Zarezerwował rozmowę', '+20'], ['', 'Poprosił o ocenę zdolności kredytowej', '+15'], ['', 'Wrócił po wcześniejszym quizie / wstępne sprawdzenie działki', '+10'], ['', 'Otworzył ofertę, zaznaczył pakiet, pobrał PDF', '+5 każde'],
+];
+const data = [
+  ['24% leadów ma działkę i „tylko przegląda”', 'Działka i etap to dwa osobne pytania. Krótka ścieżka e-mail tylko dla osób bez działki, które się rozglądają.'],
+  ['W odpowiedziach Facebook i Google wyglądają tak samo', 'Punktacja uwzględnia zachowanie po zgłoszeniu: otwarcie oferty, wybór kroku, powrót.'],
+  ['Około 9–10% numerów wygląda na błędne', 'Numer potwierdzany kodem SMS. Lead trafia do CRM przed kodem, więc niezweryfikowani nie giną.'],
+  ['Tylko 36% leadów przychodzi w godzinach pracy', 'Oferta jest dostępna od razu, a rozmowę klient rezerwuje sam, także na 18:30.'],
+  ['771 osób wypełniło quiz co najmniej dwa razy', 'Powrót daje dodatkowe punkty.'],
+  ['Połowa odpowiadała „nie wiem” na pytanie o porę startu', 'Zamiast tego pytanie o termin podpisania umowy.'],
+  ['Stary quiz nie pytał o pieniądze', 'Pytanie o finansowanie przy widocznej cenie domu.'],
+  ['Ponad połowa nazw miejscowości była błędna', 'Zbieramy sam kod pocztowy i opcjonalnie numer działki.'],
 ];
 const grades = [
   ['A', '70–100', 'bg-emerald-600', 'Telefon w ciągu 5 minut w godzinach pracy. Do 6 prób w 3 dni, SMS po drugiej nieodebranej.', 'Pre-sales umawia rozmowę z handlowcem, najlepiej tego samego dnia.', 'Konwersja „kwalifikowany lead”, wartość 100'],
@@ -45,11 +57,15 @@ const negatives = ['praca, zatrudnię, zarobki', 'używany, z drugiej ręki, olx
     <p class="eyebrow">Dokument roboczy</p>
     <h1 class="mt-2 text-4xl sm:text-5xl">Nowy lejek: od reklamy do rozmowy z właściwą osobą</h1>
     <p class="lead max-w-3xl">Zasada: formularz ustala etap klienta, a nie konfiguruje dom. Osoby z działką trafiają do telefonu w kilka minut. Osoby bez działki dostają materiały i nie zajmują czasu sprzedaży.</p>
-    <a href="/podglad/nowy-lejek/" class="btn-primary mt-6">Otwórz podgląd landingu i quizu →</a>
+    <div class="mt-6 flex flex-wrap gap-3"><a href="/podglad/nowy-lejek/" class="btn-primary">Otwórz landing i quiz →</a><a href="/podglad/oferta/" class="btn-ghost">Otwórz stronę oferty →</a></div>
+
+    <h2 class="mt-14 text-2xl">Co zmieniły dane z 15 tys. leadów</h2>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-navy/10"><table class="w-full min-w-[640px] text-left text-sm"><thead><tr class="bg-navy text-white"><th class="p-3">Co widać w danych</th><th class="p-3">Co z tego wynika w quizie</th></tr></thead>
+      <tbody>{data.map(([a, b]) => <tr class="border-t border-navy/10 align-top"><th class="p-3 font-bold text-navy">{a}</th><td class="p-3">{b}</td></tr>)}</tbody></table></div>
 
     <h2 class="mt-14 text-2xl">1. Schemat</h2>
     <ol class="mt-5 grid gap-3 text-sm md:grid-cols-4">
-      {[['Reklama', 'Hook mówi, dla kogo to jest: działka, cena, termin.'], ['Landing', 'Cena na pierwszym ekranie. Główny przycisk: „Sprawdź działkę i cenę”.'], ['Quiz: etap', 'Pierwsze pytanie rozdziela ścieżki. 8 kroków dla kupujących, 2 dla reszty.'], ['Ocena A/B/C', 'Punktacja trafia do CRM razem z leadem i do platform reklamowych jako wartość.']].map(([t, d], i) => <li class="card !p-4"><span class="text-xs font-bold text-ember">KROK {i + 1}</span><p class="mt-1 font-extrabold text-navy">{t}</p><p class="mt-1 text-mute">{d}</p></li>)}
+      {[['Reklama i landing', 'Cena „od” widoczna. Główny przycisk: „Odblokuj ofertę z cenami”.'], ['Quiz i kod SMS', 'Działka, etap, termin, dom, finansowanie. Numer potwierdzony kodem.'], ['Strona oferty', 'Ceny trzech pakietów i cztery kroki: działka, kredyt, rozmowa, PDF.'], ['Ocena A/B/C', 'Punkty z quizu plus zachowanie na ofercie. Telefon tylko do najcieplejszych.']].map(([t, d], i) => <li class="card !p-4"><span class="text-xs font-bold text-ember">KROK {i + 1}</span><p class="mt-1 font-extrabold text-navy">{t}</p><p class="mt-1 text-mute">{d}</p></li>)}
     </ol>
 
     <h2 class="mt-14 text-2xl">2. Punktacja</h2>

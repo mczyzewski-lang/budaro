@@ -7,11 +7,13 @@ import { models, fullName } from '../data/models';
 import { site } from '../data/site';
 import { img } from '../data/img';
 import { getImage } from 'astro:assets';
+import SmsStep from './SmsStep.astro';
 const data = await Promise.all(models.map(async (m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom, usable: m.usable, rooms: m.rooms, tagline: m.tagline,
   img: (await getImage({ src: img('modele/' + m.images[0]), width: 720 })).src })));
-const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV Modules Sp. z o.o. (Budaro) w sprawie planu budowy domu.';
+const consent = 'Zgadzam się na kontakt telefoniczny, SMS i e-mailowy ze strony AV Modules Sp. z o.o. (Budaro) w sprawie planu budowy domu.';
 ---
 <section id="quiz" class="quiz gq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8" data-models={JSON.stringify(data)} data-vat={site.vat} data-consent={consent}>
+  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><span class="text-base">🔓</span> Na końcu odblokujesz Plan Budowy Domu z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
   <div class="mb-6 flex items-center gap-3" data-progress-wrap>
     <button type="button" data-back class="hidden rounded-lg border border-navy/15 px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy/40">← Wstecz</button>
     <div class="h-2 flex-1 overflow-hidden rounded-full bg-navy/10"><div data-bar class="h-full w-0 rounded-full bg-ember transition-all"></div></div>
@@ -60,6 +62,15 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
       <button class="opt" data-v="big">Potrzebuję domu większego niż 120 m²</button>
     </div>
   </div>
+  <div data-step="type" hidden>
+    <h2 class="text-2xl">Jaki dom wolisz?</h2>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="pietrowy">Z piętrem</button>
+      <button class="opt" data-v="parterowy">Parterowy, bez schodów</button>
+      <button class="opt" data-v="antresola">Z antresolą</button>
+      <button class="opt" data-v="any">Obojętnie, doradźcie</button>
+    </div>
+  </div>
   <div data-step="budget" hidden>
     <h2 class="text-2xl">Jaki budżet zakładasz na całą inwestycję?</h2>
     <p class="mt-1 text-mute">Dom, fundament, instalacje i wykończenie. Bez ceny działki.</p>
@@ -98,45 +109,29 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
     <h2 class="mt-1 text-2xl" data-t-title></h2>
     <div class="mt-4 overflow-hidden rounded-2xl border border-navy/10">
       <img data-t-img alt="" class="aspect-[16/9] w-full object-cover" />
-      <div class="p-4"><p class="font-extrabold text-navy" data-t-name></p><p class="text-sm text-mute" data-t-desc></p><p class="mt-2 text-xl font-extrabold text-navy" data-t-price></p><p class="text-xs text-mute">Pakiet Podstawowy z fundamentem, transportem i montażem.</p></div>
+      <div class="p-4"><p class="font-extrabold text-navy" data-t-name></p><p class="text-sm text-mute" data-t-desc></p><p class="mt-2 text-sm font-bold text-ember" data-t-price></p></div>
     </div>
-    <p class="mt-5 font-extrabold text-navy">Podaj dane, a przygotujemy pełny Plan Budowy Domu 360°</p>
-    <ul class="mt-2 grid gap-1 text-sm text-ink"><li class="tick">Koszty do doliczenia poza ceną domu</li><li class="tick">Wstępna ocena działki</li><li class="tick">Harmonogram z orientacyjną datą wprowadzenia</li><li class="tick">Kolejne kroki i finansowanie</li></ul>
+    <p class="mt-5 font-extrabold text-navy">Podaj numer, a odblokujesz pełny Plan Budowy Domu 360°</p>
+    <ul class="mt-2 grid gap-1 text-sm text-ink"><li class="tick">Ceny trzech pakietów dla tego domu</li><li class="tick">Koszty do doliczenia poza ceną domu</li><li class="tick">Wstępna ocena działki</li><li class="tick">Harmonogram z orientacyjną datą wprowadzenia</li><li class="tick">Kolejne kroki i finansowanie</li></ul>
     <label class="mt-4 block text-sm font-bold text-navy" for="gq-name">Imię</label>
     <input id="gq-name" name="name" autocomplete="given-name" class="field mt-1.5" />
-    <label class="mt-3 block text-sm font-bold text-navy" for="gq-phone">Telefon</label>
+    <label class="mt-3 block text-sm font-bold text-navy" for="gq-phone">Telefon komórkowy <span class="font-normal text-mute">(przyjdzie na niego kod SMS)</span></label>
     <input id="gq-phone" name="phone" type="tel" autocomplete="tel" class="field mt-1.5" />
     <label class="mt-3 block text-sm font-bold text-navy" for="gq-email">E-mail</label>
     <input id="gq-email" name="email" type="email" autocomplete="email" class="field mt-1.5" />
     <input name="company_site" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
     <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consent} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
     <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
-    <button class="btn-primary mt-5 w-full" data-submit>Przygotuj mój plan budowy</button>
+    <button class="btn-primary mt-5 w-full" data-submit>Wyślij mi kod SMS</button>
     <p class="mt-2 text-center text-xs text-mute">Bezpłatnie i bez zobowiązań</p>
   </form>
 
-  <div data-step="result" hidden>
-    <p class="eyebrow">Plan Budowy Domu 360°</p>
-    <h2 class="mt-1 text-2xl sm:text-3xl" data-r-title></h2>
-    <ol class="mt-5 grid gap-3" data-r-plan></ol>
-    <p class="mt-5 font-extrabold text-navy">Co chcesz zrobić teraz?</p>
-    <div class="mt-3 grid gap-3 sm:grid-cols-2">
-      <a data-r-2a href="/domy/" class="card !p-4 hover:border-ember"><span class="text-xs font-bold text-ember">ETAP 2A</span><span class="block font-extrabold text-navy">Szczegółowa konfiguracja domu</span><span class="block text-sm text-mute">Układ, pakiet, elewacja, rzuty</span></a>
-      <a href="/materialy/" class="card !p-4 hover:border-ember"><span class="text-xs font-bold text-ember">ETAP 2B</span><span class="block font-extrabold text-navy">Przygotowanie do inwestycji</span><span class="block text-sm text-mute">Działka, budżet, formalności, kredyt</span></a>
-    </div>
-  </div>
-
-  <aside data-crm hidden class="mt-6 rounded-2xl border-2 border-dashed border-navy/30 bg-navy/[0.03] p-5 text-sm">
-    <p class="text-xs font-bold uppercase tracking-wider text-ember">Podgląd wewnętrzny: karta leada w CRM (model GPT)</p>
-    <div class="mt-3 flex items-center gap-4"><span data-crm-grade class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl font-extrabold text-white"></span><div><p class="font-extrabold text-navy" data-crm-head></p><p class="text-mute" data-crm-sla></p></div></div>
-    <dl class="mt-4 grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-crm-list></dl>
-    <p class="mt-4"><span class="font-bold text-navy">Główna przeszkoda (constraint): </span><span data-crm-constraint class="font-bold text-ember"></span></p>
-    <p><span class="font-bold text-navy">Następny krok: </span><span data-crm-next></span></p>
-  </aside>
+  <SmsStep />
 </section>
 
 <script>
   import { sendLead, normalizePhone, validEmail, track, trackLead } from '../scripts/lead';
+  import { initSms, saveOffer, markVisit } from '../scripts/offer';
   const root = document.querySelector<HTMLElement>('.gq');
   if (root) {
     type M = { slug: string; name: string; priceFrom: number; usable: string; rooms: string; tagline: string; img: string };
@@ -146,9 +141,16 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
     const fmt = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
     const hasPlot = () => a.plot === 'own' || a.plot === 'buying';
-    const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'budget', 'finance', 'start', 'teaser'];
+    const path = () => ['stage', 'plot', ...(hasPlot() ? ['place'] : []), 'bedrooms', 'type', 'budget', 'finance', 'start', 'teaser', 'sms'];
     let cur = 'stage', started = false;
-    const recommend = (): M => models.find((x) => x.slug === ({ '1': 'modern-oasis-40', '2': 'modern-heaven-63', '3': 'modern-harmony-83', '4': 'modern-harmony-115', big: 'modern-harmony-115' }[a.bedrooms] ?? 'modern-heaven-63'))!;
+    // dobór: liczba sypialni x typ domu
+    const recommend = (): M => {
+      const b = a.bedrooms, t = a.type;
+      const slug = b === '4' || b === 'big' ? 'modern-harmony-115' : b === '3' ? 'modern-harmony-83'
+        : t === 'parterowy' ? 'modern-harmony-59' : t === 'antresola' ? (b === '2' ? 'modern-family-53' : 'modern-oasis-40')
+        : b === '1' && t === 'any' ? 'modern-oasis-40' : 'modern-heaven-63';
+      return models.find((x) => x.slug === slug)!;
+    };
     const gross = (m: M) => Math.round(m.priceFrom * (1 + vat));
 
     function score() {
@@ -172,18 +174,19 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
 
     function show(name: string) {
       cur = name; steps.forEach((s) => (s.hidden = s.dataset.step !== name));
-      const p = path(), i = p.indexOf(name), done = name === 'result', n = p.length - 1;
+      const p = path(), i = p.indexOf(name), done = false, n = p.length - 2;
       $('[data-progress-wrap]').classList.toggle('hidden', done);
       $('[data-back]').classList.toggle('hidden', i <= 0);
       $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / n) * 100)) + '%';
-      $('[data-count]').textContent = done || name === 'teaser' ? '' : `Krok ${i + 1} z ${n}`;
+      $('[data-count]').textContent = name === 'teaser' || name === 'sms' ? '' : `Krok ${i + 1} z ${n}`;
+      $('[data-promise]').classList.toggle('hidden', name === 'teaser' || name === 'sms');
       steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
       if (name === 'teaser') {
         const m = recommend();
         $('[data-t-title]').textContent = a.bedrooms === 'big' ? 'Nasz największy dom ma 105 m² powierzchni użytkowej' : 'Do Twoich potrzeb pasuje ten dom';
         $<HTMLImageElement>('[data-t-img]').src = m.img; $('[data-t-name]').textContent = m.name;
         $('[data-t-desc]').textContent = `${m.tagline}. ${m.usable} powierzchni użytkowej, ${m.rooms} pomieszczeń.`;
-        $('[data-t-price]').textContent = `od ${fmt(gross(m))} brutto`;
+        $('[data-t-price]').textContent = `od ${fmt(gross(m))} brutto · pełne ceny pakietów w planie`;
       }
       track('quiz_step', { quiz_step: name, quiz_step_index: i + 1, quiz_version: 'gpt' });
       if (started) root!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -197,6 +200,17 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
     const place = $<HTMLFormElement>('[data-step="place"]');
     place.addEventListener('submit', (e) => { e.preventDefault(); const f = place.elements as any; a.postal = f.postal.value.trim(); a.mpzp = f.mpzp.value || ''; next(); });
 
+    let pending: any = null;
+    const sms = initSms(root, {
+      onBack: () => show('teaser'),
+      onVerified: (token) => {
+        const m = recommend(), p = pending;
+        saveOffer({ variant: 'gpt', name: p.name, model: m.slug, grade: p.grade, score: p.total, constraint: p.constraint[0],
+          parts: [['Działka', `${p.parts.plot} / 25`], ['Termin', `${p.parts.start} / 25`], ['Budżet', `${p.parts.budget} / 30`], ['Finansowanie', `${p.parts.fin} / 20`]],
+          answers: a, leadEventId: p.eventId, token, returning: markVisit() });
+        location.href = '/gpt/oferta/';
+      },
+    });
     const form = $<HTMLFormElement>('[data-step="teaser"]');
     const err = (m: string, field?: HTMLElement) => { const p = $('[data-err]', form); p.textContent = m; p.classList.toggle('hidden', !m); field?.focus(); };
     form.addEventListener('submit', async (e) => {
@@ -210,41 +224,14 @@ const consent = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV M
       const m = recommend(), { total, grade, constraint, parts } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
       const btn = $<HTMLButtonElement>('[data-submit]', form); btn.disabled = true;
       const res = await sendLead({ formKey: 'quiz-gpt', segment, hp: f.company_site.value, consentText: root!.dataset.consent!, contact: { first_name: name, phone, email, postal_code: a.postal || null },
-        answers: { stage: a.stage, plot: a.plot, mpzp: a.mpzp || null, bedrooms: a.bedrooms, budget_up_to_k: a.budget, financing: a.finance, buildStart: a.start, recommended_model: m.slug, lead_score: total, lead_grade: grade, constraint: constraint[0] } });
+        answers: { stage: a.stage, plot: a.plot, mpzp: a.mpzp || null, bedrooms: a.bedrooms, budget_up_to_k: a.budget, financing: a.finance, buildStart: a.start, recommended_model: m.slug, lead_score: total, lead_grade: grade, constraint: constraint[0], phone_verified: false } });
       btn.disabled = false;
       if (!res.ok) return err('Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
       trackLead(res.eventId, 'quiz-gpt', segment, { A: 100, B: 30, C: 5, D: 0 }[grade]!, res.demo);
       track('quiz_complete', { quiz_version: 'gpt', lead_grade: grade, lead_score: total });
 
-      // orientacyjna data: start budowy + ok. 45 dni formalności + 90 dni realizacji
-      const offset = { '0-3': 1, '3-6': 4, '6-12': 9, '12+': 14, unknown: 6 }[a.start] ?? 6, d = new Date(); d.setMonth(d.getMonth() + offset + 5);
-      const when = d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
-      const plotTxt = a.plot === 'own' || a.plot === 'buying'
-        ? (a.mpzp === 'yes' ? 'Działka z planem miejscowym lub warunkami zabudowy: dobry punkt wyjścia. Sprawdzimy linię zabudowy, kąt dachu i dojazd dla dźwigu.' : 'Sprawdzimy plan miejscowy albo możliwość uzyskania warunków zabudowy oraz dojazd dla dźwigu. Wynik podamy podczas rozmowy.')
-        : 'Nie masz jeszcze działki. Wyślemy checklistę zakupu i sprawdzimy bezpłatnie każdą działkę, którą rozważasz.';
-      const finTxt = { cash: 'Finansowanie gotowe. Możemy od razu ustalić harmonogram płatności.', approved: 'Dopasujemy etapy płatności do transz Twojego banku.', credit: 'Przygotujemy kosztorys i harmonogram na drukach banku i połączymy z doradcą kredytowym.', sell: 'Ułożymy harmonogram tak, żeby pierwsza większa płatność wypadła po sprzedaży mieszkania.', unknown: 'Zaczniemy od rozmowy z doradcą kredytowym, żeby ustalić realny budżet.' }[a.finance]!;
-      const plan: [string, string, string][] = [
-        ['1. Dopasowany projekt', m.name, `${m.tagline}. ${m.usable} powierzchni użytkowej, ${m.rooms} pomieszczeń.`],
-        ['2. Koszt inwestycji', `od ${fmt(gross(m))} brutto`, 'To cena domu w pakiecie Podstawowym z fundamentem, transportem i montażem. Do doliczenia: instalacje i wykończenie wnętrza (pakiety Deweloperski i Deweloperski Plus), przyłącza mediów, otoczenie domu. Kwoty dla Twojej działki podamy w wycenie.'],
-        ['3. Działka', a.postal || (hasPlot() ? 'Lokalizacja do potwierdzenia' : 'Do znalezienia'), plotTxt],
-        ['4. Harmonogram', `Wprowadzenie: około ${when}`, 'Założenie: około 45 dni formalności i 90 dni realizacji od ich skompletowania. Data orientacyjna, zależna od urzędu i przyłączy.'],
-        ['5. Kolejne kroki i finansowanie', constraint[0] === 'Brak przeszkód' ? 'Rozmowa z doradcą' : constraint[1].replace(/\.$/, ''), finTxt],
-      ];
-      $('[data-r-title]').textContent = `${name}, oto Twój wstępny plan`;
-      $('[data-r-plan]').innerHTML = plan.map(() => '<li class="rounded-2xl border border-navy/10 p-4"><p class="text-xs font-bold uppercase tracking-wider text-ember"></p><p class="mt-0.5 text-lg font-extrabold text-navy"></p><p class="mt-1 text-sm text-mute"></p></li>').join('');
-      $('[data-r-plan]').querySelectorAll('li').forEach((li, i) => li.querySelectorAll('p').forEach((p, j) => (p.textContent = plan[i][j])));
-      $<HTMLAnchorElement>('[data-r-2a]').href = `/domy/${m.slug}/`;
-      show('result');
-
-      const box = $('[data-crm]'); box.hidden = false;
-      const g = $('[data-crm-grade]'); g.textContent = grade; g.style.background = { A: '#059669', B: '#e9a90c', C: '#5d6878', D: '#9aa3ae' }[grade]!;
-      $('[data-crm-head]').textContent = `${name} · ${total}/100 pkt · Lead ${grade}`;
-      $('[data-crm-sla]').textContent = { A: 'HOT, priorytet sprzedażowy. Kontakt do 5 minut, potwierdzenie danych, przekazanie handlowcowi.', B: 'Kontakt tego samego dnia. Praca nad główną przeszkodą.', C: 'Sekwencja edukacyjna i zaplanowana reaktywacja.', D: 'Poza priorytetem. Materiały, bez angażowania sprzedaży.' }[grade]!;
-      const st: Record<string, string> = { inspiration: 'Szuka inspiracji', costs: 'Sprawdza koszty', comparing: 'Porównuje oferty', ready: 'Szuka wykonawcy' };
-      const rows: [string, string][] = [['Działka', `${parts.plot} / 25`], ['Termin', `${parts.start} / 25`], ['Budżet', `${parts.budget} / 30`], ['Finansowanie', `${parts.fin} / 20`], ['Etap (bez punktów)', st[a.stage]], ['Rekomendowany dom', m.name]];
-      $('[data-crm-list]').innerHTML = rows.map(() => '<div class="flex justify-between gap-3 border-b border-navy/10 py-1"><dt class="text-mute"></dt><dd class="text-right font-bold text-navy"></dd></div>').join('');
-      $('[data-crm-list]').querySelectorAll('div').forEach((div, i) => { div.children[0].textContent = rows[i][0]; div.children[1].textContent = rows[i][1]; });
-      $('[data-crm-constraint]').textContent = constraint[0]; $('[data-crm-next]').textContent = constraint[1];
+      pending = { phone, name, eventId: res.eventId, total, grade, constraint, parts };
+      show('sms'); sms.start(phone, res.eventId);
     });
     show('stage');
   }

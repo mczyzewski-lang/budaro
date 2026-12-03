@@ -1,125 +1,128 @@
 ---
-// Quiz kwalifikujący v3: zaczyna od etapu klienta, rozdziela ścieżki (kupujący / jeszcze nie teraz),
-// liczy punktację i ocenę A/B/C, którą dostaje pre-sales. Podgląd na /podglad/nowy-lejek/.
+// Quiz kwalifikujący v3. Zmiany po analizie 15 tys. leadów:
+//  - działka i etap to dwa osobne pytania (24% leadów ma działkę i "tylko przegląda"),
+//  - krótka ścieżka e-mail tylko dla osób bez działki, które się rozglądają (ok. 20% leadów),
+//  - pytanie o finansowanie przy widocznej cenie (stary quiz pytał tylko o pomoc z kredytem),
+//  - pytanie o termin umowy zamiast pory roku startu (połowa odpowiadała "nie wiem"),
+//  - sam kod pocztowy, bez pola "miejscowość" (w starych danych ponad połowa nazw była błędna),
+//  - numer potwierdzany kodem SMS (ok. 9–10% numerów wyglądało na błędne), potem strona oferty.
 import { models, fullName } from '../data/models';
-import { site, zl, brutto } from '../data/site';
+import { site, zl } from '../data/site';
 import { Image } from 'astro:assets';
 import { img } from '../data/img';
-const { source = 'podglad-v3' } = Astro.props;
+import SmsStep from './SmsStep.astro';
+const { source = 'podglad-v3', offerUrl = '/podglad/oferta/' } = Astro.props;
 const data = models.map((m) => ({ slug: m.slug, name: fullName(m), priceFrom: m.priceFrom }));
-const consentCall = 'Zgadzam się na kontakt telefoniczny i e-mailowy ze strony AV Modules Sp. z o.o. (Budaro) w sprawie wyceny domu.';
+const consentCall = 'Zgadzam się na kontakt telefoniczny, SMS i e-mail ze strony AV Modules Sp. z o.o. (Budaro) w sprawie oferty na dom.';
 const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy ze strony AV Modules Sp. z o.o. (Budaro).';
+const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
 ---
 <section id="quiz" class="quiz qq mx-auto w-full max-w-2xl rounded-3xl border border-navy/10 bg-white p-5 shadow-xl sm:p-8"
-  data-models={JSON.stringify(data)} data-vat={site.vat} data-source={source} data-slot={site.nextSlot} data-consent-call={consentCall} data-consent-mail={consentMail}>
+  data-models={JSON.stringify(data)} data-vat={site.vat} data-source={source} data-offer={offerUrl} data-consent-call={consentCall} data-consent-mail={consentMail}>
+  <p class="mb-4 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-bold text-navy" data-promise><span class="text-base">🔓</span> Na końcu odblokujesz ofertę z cenami wszystkich pakietów. Wystarczy kod z SMS-a.</p>
   <div class="mb-6 flex items-center gap-3" data-progress-wrap>
     <button type="button" data-back class="hidden rounded-lg border border-navy/15 px-3 py-1.5 text-sm font-semibold text-navy hover:border-navy/40">← Wstecz</button>
     <div class="h-2 flex-1 overflow-hidden rounded-full bg-navy/10"><div data-bar class="h-full w-0 rounded-full bg-ember transition-all"></div></div>
     <span data-count class="text-xs font-bold text-mute"></span>
   </div>
 
-  <div data-step="stage">
-    <h2 class="text-2xl">Na jakim etapie jesteś?</h2>
-    <p class="mt-1 text-mute">Od tego zależy, co będzie dla Ciebie przydatne. Odpowiedź zajmuje około minuty.</p>
+  <div data-step="plot">
+    <h2 class="text-2xl">Czy masz działkę pod dom?</h2>
     <div class="mt-5 grid gap-3">
-      <button class="opt" data-v="contractor">Mam działkę i szukam wykonawcy</button>
-      <button class="opt" data-v="comparing">Mam działkę i porównuję oferty kilku firm</button>
-      <button class="opt" data-v="buying-plot">Jestem w trakcie zakupu działki</button>
-      <button class="opt" data-v="searching-plot">Szukam działki</button>
+      <button class="opt" data-v="own">Tak, mam działkę</button>
+      <button class="opt" data-v="buying">Kupuję konkretną działkę</button>
+      <button class="opt" data-v="searching">Szukam działki</button>
+      <button class="opt" data-v="none">Nie mam i na razie nie szukam</button>
+    </div>
+  </div>
+  <div data-step="stage" hidden>
+    <h2 class="text-2xl">Na jakim etapie jesteś?</h2>
+    <div class="mt-5 grid gap-3">
+      <button class="opt" data-v="contractor">Szukam wykonawcy, chcę zacząć budowę</button>
+      <button class="opt" data-v="comparing">Porównuję oferty kilku firm</button>
+      <button class="opt" data-v="preparing">Przygotowuję się: finansowanie, formalności</button>
       <button class="opt" data-v="browsing">Na razie się rozglądam</button>
     </div>
   </div>
-
-  <div data-step="plot" hidden>
+  <div data-step="plotstatus" hidden>
     <h2 class="text-2xl">Co wiesz o swojej działce?</h2>
-    <p class="mt-1 text-mute">Nie musisz znać szczegółów. Sprawdzimy to za Ciebie.</p>
+    <p class="mt-1 text-mute">Nie musisz znać szczegółów. Możemy to sprawdzić.</p>
     <div class="mt-5 grid gap-3">
       <button class="opt" data-v="plan">Ma plan miejscowy albo warunki zabudowy pod dom</button>
       <button class="opt" data-v="unknown">Nie wiem, trzeba to sprawdzić</button>
       <button class="opt" data-v="farm">To działka rolna albo bez prawa zabudowy</button>
     </div>
   </div>
-
   <div data-step="purpose" hidden>
     <h2 class="text-2xl">Do czego posłuży dom?</h2>
-    <p class="mt-1 text-mute">Od celu zależy tryb formalności w urzędzie.</p>
     <div class="mt-5 grid gap-3">
       <button class="opt" data-v="main">Będę w nim mieszkać na stałe</button>
       <button class="opt" data-v="leisure">Dom rekreacyjny dla rodziny</button>
       <button class="opt" data-v="rental">Wynajem lub inwestycja</button>
     </div>
   </div>
-
-  <div data-step="start" hidden>
-    <h2 class="text-2xl">Kiedy chcesz zacząć budowę?</h2>
+  <div data-step="decision" hidden>
+    <h2 class="text-2xl">Kiedy chcesz podpisać umowę z wykonawcą?</h2>
     <div class="mt-5 grid gap-3">
-      <button class="opt" data-v="0-3">Jak najszybciej, w ciągu 3 miesięcy</button>
+      <button class="opt" data-v="0-3">W ciągu 3 miesięcy</button>
       <button class="opt" data-v="3-6">Za 3–6 miesięcy</button>
       <button class="opt" data-v="6-12">Za 6–12 miesięcy</button>
       <button class="opt" data-v="later">Później albo jeszcze nie wiem</button>
     </div>
   </div>
-
   <div data-step="model" hidden>
     <h2 class="text-2xl">Który dom bierzesz pod uwagę?</h2>
-    <p class="mt-1 text-mute">Ceny netto z fundamentem, transportem i montażem.</p>
+    <p class="mt-1 text-mute">Pełne ceny trzech pakietów zobaczysz w ofercie.</p>
     <div class="mt-5 grid gap-3 sm:grid-cols-2">
       {models.map((m) => (
         <button class="opt !p-0 overflow-hidden text-left" data-v={m.slug}>
           <Image src={img('modele/' + m.images[0])} alt="" widths={[320, 640]} sizes="320px" class="h-24 w-full object-cover" />
-          <span class="block p-3.5"><span class="block font-extrabold">{fullName(m)}</span><span class="block text-sm font-normal text-mute">{m.usable} użytkowej</span><span class="mt-0.5 block text-sm font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
+          <span class="block p-3.5"><span class="block font-extrabold">{fullName(m)}</span><span class="block text-sm font-normal text-mute">{m.usable} użytkowej · {typeLabel[m.type]}</span><span class="mt-0.5 block text-sm font-bold text-ember">od {zl(m.priceFrom)} netto</span></span>
         </button>
       ))}
       <button class="opt sm:col-span-2" data-v="unknown">Nie wiem, doradźcie mi</button>
     </div>
   </div>
-
   <div data-step="budget" hidden>
     <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
     <p class="mt-1 text-mute" data-budget-hint></p>
     <div class="mt-5 grid gap-3">
       <button class="opt" data-v="ready">Mam środki albo decyzję kredytową</button>
       <button class="opt" data-v="credit">Wezmę kredyt, jestem przed wnioskiem</button>
-      <button class="opt" data-v="credit-help">Potrzebuję pomocy w uzyskaniu kredytu</button>
+      <button class="opt" data-v="credit-help">Nie wiem, czy dostanę kredyt</button>
       <button class="opt" data-v="over">To więcej, niż zakładam</button>
     </div>
   </div>
-
   <form data-step="place" hidden novalidate>
-    <h2 class="text-2xl" data-place-title>Gdzie leży działka?</h2>
-    <p class="mt-1 text-mute" data-place-lead>Po kodzie pocztowym ustalimy właściwy urząd i policzymy transport.</p>
+    <h2 class="text-2xl">Gdzie leży działka?</h2>
+    <p class="mt-1 text-mute">Po kodzie ustalimy urząd i transport. Numer działki pozwala sprawdzić plan miejscowy.</p>
     <label class="mt-5 block text-sm font-bold text-navy" for="qq-postal">Kod pocztowy</label>
     <input id="qq-postal" name="postal" inputmode="numeric" autocomplete="postal-code" placeholder="np. 62-020" maxlength="6" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-plotno">Numer działki lub link do ogłoszenia <span class="font-normal text-mute">(opcjonalnie, przyspiesza sprawdzenie)</span></label>
+    <label class="mt-4 block text-sm font-bold text-navy" for="qq-plotno">Numer działki lub link do ogłoszenia <span class="font-normal text-mute">(opcjonalnie)</span></label>
     <input id="qq-plotno" name="plotno" placeholder="np. 123/4, obręb Gowarzewo" class="field mt-1.5" />
     <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
     <button class="btn-primary mt-5 w-full">Dalej</button>
     <button type="button" data-skip class="mt-3 w-full text-sm font-semibold text-mute underline">Pomiń</button>
   </form>
-
   <form data-step="contact" hidden novalidate>
-    <h2 class="text-2xl">Gdzie wysłać wycenę i wynik sprawdzenia działki?</h2>
-    <p class="mt-1 text-mute">Cenę zobaczysz od razu. Doradca zadzwoni raz, o wybranej porze, na około 15 minut.</p>
+    <h2 class="text-2xl">Gdzie wysłać kod do oferty?</h2>
+    <p class="mt-1 text-mute">Na ten numer przyjdzie SMS z kodem. Po jego wpisaniu od razu zobaczysz ofertę z cenami.</p>
     <label class="mt-5 block text-sm font-bold text-navy" for="qq-name">Imię</label>
     <input id="qq-name" name="name" autocomplete="given-name" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-phone">Telefon</label>
+    <label class="mt-4 block text-sm font-bold text-navy" for="qq-phone">Telefon komórkowy</label>
     <input id="qq-phone" name="phone" type="tel" autocomplete="tel" placeholder="np. 600 100 200" class="field mt-1.5" />
-    <label class="mt-4 block text-sm font-bold text-navy" for="qq-email">E-mail <span class="font-normal text-mute">(opcjonalnie)</span></label>
+    <label class="mt-4 block text-sm font-bold text-navy" for="qq-email">E-mail <span class="font-normal text-mute">(opcjonalnie, wyślemy kopię oferty)</span></label>
     <input id="qq-email" name="email" type="email" autocomplete="email" class="field mt-1.5" />
-    <fieldset class="mt-4"><legend class="text-sm font-bold text-navy">Kiedy zadzwonić?</legend>
-      <div class="mt-1.5 grid grid-cols-2 gap-2 text-sm font-semibold text-navy">
-        {[['asap', 'Jak najszybciej'], ['9-12', 'Rano, 9–12'], ['12-16', 'Po południu, 12–16'], ['16-19', 'Wieczorem, 16–19']].map(([v, l], i) => <label class="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-navy/15 px-3 py-2.5 has-[:checked]:border-ember has-[:checked]:bg-sun-100"><input type="radio" name="callback" value={v} checked={i === 0} class="accent-[#e8502f]" />{l}</label>)}
-      </div>
-    </fieldset>
     <input name="company_site" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
     <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consentCall} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
     <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
-    <button class="btn-primary mt-5 w-full" data-submit>Pokaż wycenę</button>
+    <button class="btn-primary mt-5 w-full" data-submit>Wyślij mi kod SMS</button>
   </form>
+  <SmsStep />
 
   <form data-step="nurture" hidden novalidate>
     <h2 class="text-2xl">Zacznijmy od działki</h2>
-    <p class="mt-1 text-mute">Wyślemy Ci checklistę działki i katalog domów z cenami. Bez telefonów. Odezwiesz się, kiedy będziesz gotowy.</p>
+    <p class="mt-1 text-mute">Wyślemy Ci checklistę zakupu działki i katalog domów. Bez telefonów. Odezwiesz się, kiedy będziesz gotowy.</p>
     <label class="mt-5 block text-sm font-bold text-navy" for="qq-nname">Imię</label>
     <input id="qq-nname" name="name" autocomplete="given-name" class="field mt-1.5" />
     <label class="mt-4 block text-sm font-bold text-navy" for="qq-nemail">E-mail</label>
@@ -130,25 +133,8 @@ const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy
     <label class="mt-4 flex items-start gap-3 text-sm text-ink"><input type="checkbox" name="consent" class="mt-1 h-5 w-5 shrink-0 accent-[#e8502f]" /><span>{consentMail} <a href="/polityka-prywatnosci/" class="underline" target="_blank">Polityka prywatności</a>.</span></label>
     <p data-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
     <button class="btn-primary mt-5 w-full" data-submit>Wyślij mi materiały</button>
+    <button type="button" data-force class="mt-3 w-full text-sm font-semibold text-navy underline">Wolę od razu zobaczyć ofertę z cenami pakietów</button>
   </form>
-
-  <div data-step="result" hidden>
-    <p class="eyebrow">Twoja wycena</p>
-    <h2 class="mt-1 text-2xl sm:text-3xl" data-r-title></h2>
-    <div class="mt-5 rounded-2xl bg-sand p-5">
-      <p class="text-sm font-semibold text-mute" data-r-label>Cena od, pakiet Podstawowy</p>
-      <p class="mt-1 text-3xl font-extrabold text-navy sm:text-4xl" data-r-net></p>
-      <p class="mt-1 text-sm text-mute" data-r-gross></p>
-      <p class="mt-3 text-sm text-ink">W cenie: formalności, płyta fundamentowa, transport, montaż, dach, okna, drzwi i elewacja. Instalacje i wykończenie wyceniamy w pakietach Deweloperski i Deweloperski Plus.</p>
-    </div>
-    <ul class="mt-4 grid gap-2 text-sm text-ink" data-r-notes></ul>
-    <div class="mt-5 rounded-2xl border border-navy/10 p-5">
-      <p class="font-extrabold text-navy">Co dalej</p>
-      <ol class="mt-2 grid gap-1.5 text-sm text-mute" data-r-steps></ol>
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row"><a href={`tel:${site.phoneHref}`} class="btn-primary w-full sm:w-auto">Zadzwoń teraz: 736 441 555</a><a href="/domy/" class="btn-ghost w-full sm:w-auto">Zobacz projekty</a></div>
-    </div>
-  </div>
-
   <div data-step="result-nurture" hidden>
     <p class="eyebrow">Gotowe</p>
     <h2 class="mt-1 text-2xl sm:text-3xl" data-n-title></h2>
@@ -157,74 +143,73 @@ const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy
       <a href="/pdf/budaro-checklista-dzialki.pdf" download class="btn-dark">Checklista: 12 rzeczy przed zakupem działki</a>
       <a href="/pdf/budaro-katalog-z-cenami.pdf" download class="btn-ghost">Katalog domów z cenami</a>
     </div>
-    <p class="mt-5 rounded-2xl bg-sun-100 p-4 text-sm text-navy"><strong>Znajdziesz działkę?</strong> Wyślij nam numer działki albo link do ogłoszenia. Sprawdzimy bezpłatnie, czy stanie na niej dom na zgłoszenie, zanim ją kupisz.</p>
+    <p class="mt-5 rounded-2xl bg-sun-100 p-4 text-sm text-navy"><strong>Znajdziesz działkę?</strong> Wróć tutaj i zaznacz „Kupuję konkretną działkę”. Sprawdzimy ją, zanim podpiszesz umowę.</p>
   </div>
-
-  <aside data-crm hidden class="mt-6 rounded-2xl border-2 border-dashed border-navy/30 bg-navy/[0.03] p-5 text-sm">
-    <p class="text-xs font-bold uppercase tracking-wider text-ember">Podgląd wewnętrzny: to zobaczy pre-sales w CRM</p>
-    <div class="mt-3 flex items-center gap-4"><span data-crm-grade class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl font-extrabold text-white"></span><div><p class="font-extrabold text-navy" data-crm-head></p><p class="text-mute" data-crm-sla></p></div></div>
-    <dl class="mt-4 grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-crm-list></dl>
-    <p class="mt-4 font-bold text-navy">Pierwsze pytanie w rozmowie</p><p class="text-ink" data-crm-q></p>
-  </aside>
 </section>
 
 <script>
   import { sendLead, normalizePhone, validEmail, track, trackLead } from '../scripts/lead';
+  import { initSms, saveOffer, markVisit } from '../scripts/offer';
   const root = document.querySelector<HTMLElement>('.qq');
   if (root) {
     type A = Record<string, string>;
     const models: { slug: string; name: string; priceFrom: number }[] = JSON.parse(root.dataset.models!);
     const vat = Number(root.dataset.vat), source = root.dataset.source!;
-    const KEY = 'budaro_quiz_v3';
+    const KEY = 'budaro_quiz_v3b';
     let a: A = {};
     try { a = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch {}
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
     const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
     const fmt = (n: number) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
-    const isNurture = () => a.stage === 'searching-plot' || a.stage === 'browsing';
-    // ścieżka zależy od etapu: osoby bez działki nie przechodzą pytań o budowę i nie podają telefonu
-    const path = () => (isNurture() ? ['stage', 'nurture'] : a.stage === 'buying-plot'
-      ? ['stage', 'purpose', 'start', 'model', 'budget', 'place', 'contact']
-      : ['stage', 'plot', 'purpose', 'start', 'model', 'budget', 'place', 'contact']);
-    let cur = 'stage', started = false;
+    const hasPlot = () => a.plot === 'own' || a.plot === 'buying';
+    // krótka ścieżka tylko dla: brak działki + "rozglądam się" (chyba że klient sam chce ofertę)
+    const isNurture = () => !hasPlot() && a.stage === 'browsing' && !a.force;
+    const path = () => isNurture() ? ['plot', 'stage', 'nurture']
+      : ['plot', 'stage', ...(a.plot === 'own' ? ['plotstatus'] : []), 'purpose', 'decision', 'model', 'budget', ...(hasPlot() ? ['place'] : []), 'contact', 'sms'];
+    let cur = 'plot', started = false, pending: { phone: string; name: string; eventId: string } | null = null;
 
-    // punktacja: etap 40, termin 25, finansowanie 25, status działki 10
+    // punktacja: etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10
     function score() {
-      const s = { contractor: 40, comparing: 40, 'buying-plot': 25, 'searching-plot': 5, browsing: 0 }[a.stage] ?? 0;
-      const t = { '0-3': 25, '3-6': 20, '6-12': 10, later: 0 }[a.start] ?? 0;
-      const f = { ready: 25, credit: 15, 'credit-help': 12, over: 0 }[a.budget] ?? 0;
-      const p = a.stage === 'buying-plot' ? 5 : ({ plan: 10, unknown: 5, farm: 0 }[a.plot] ?? 0);
-      const total = s + t + f + p;
-      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C' };
+      const parts: [string, number, number][] = [
+        ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],
+        ['Działka', { own: 20, buying: 15, searching: 5, none: 0 }[a.plot] ?? 0, 20],
+        ['Termin umowy', { '0-3': 20, '3-6': 15, '6-12': 8, later: 0 }[a.decision] ?? 0, 20],
+        ['Finansowanie', { ready: 20, credit: 12, 'credit-help': 8, over: 0 }[a.budget] ?? 0, 20],
+        ['Status działki', a.plot === 'buying' ? 5 : ({ plan: 10, unknown: 5, farm: 0 }[a.plotstatus] ?? 0), 10],
+      ];
+      const total = parts.reduce((s, p) => s + p[1], 0);
+      const constraint = !hasPlot() ? 'dzialka-brak' : a.plotstatus === 'farm' || a.plotstatus === 'unknown' || a.plot === 'buying' ? 'dzialka-sprawdzenie'
+        : a.budget === 'credit' || a.budget === 'credit-help' || a.budget === 'over' ? 'finanse' : a.decision === 'later' ? 'termin' : a.stage === 'comparing' ? 'porownanie' : 'brak';
+      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C', constraint, parts: parts.map(([k, v, m]) => [k, `${v} / ${m}`] as [string, string]) };
     }
 
     function show(name: string, focus = true) {
       cur = name;
       steps.forEach((s) => (s.hidden = s.dataset.step !== name));
-      const p = path(), i = p.indexOf(name), done = name.startsWith('result');
+      const p = path(), i = p.indexOf(name), done = name.startsWith('result'), n = p.length;
       $('[data-progress-wrap]').classList.toggle('hidden', done);
+      $('[data-promise]').classList.toggle('hidden', done || name === 'nurture' || name === 'sms');
       $('[data-back]').classList.toggle('hidden', i <= 0);
-      $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / p.length) * 100)) + '%';
-      $('[data-count]').textContent = done || i < 1 ? '' : `${i + 1} z ${p.length}`;
-      const el = steps.find((s) => s.dataset.step === name)!;
-      el.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
+      $<HTMLElement>('[data-bar]').style.width = (done ? 100 : Math.round((i / n) * 100)) + '%';
+      $('[data-count]').textContent = done || i < 1 ? '' : `${i + 1} z ${n}`;
+      steps.find((s) => s.dataset.step === name)!.querySelectorAll<HTMLElement>('.opt').forEach((b) => b.setAttribute('aria-pressed', String(a[name] === b.dataset.v)));
       if (name === 'budget') {
         const m = models.find((x) => x.slug === a.model), min = Math.min(...models.map((x) => x.priceFrom));
-        const g = fmt(Math.round((m?.priceFrom ?? min) * (1 + vat)));
-        $('[data-budget-hint]').textContent = `${m ? m.name : 'Nasze domy'}: od ${g} brutto w pakiecie Podstawowym. Z instalacjami i wykończeniem wnętrza całość wyjdzie więcej.`;
+        $('[data-budget-hint]').textContent = `${m ? m.name : 'Nasze domy'}: od ${fmt(Math.round((m?.priceFrom ?? min) * (1 + vat)))} brutto w pakiecie Podstawowym. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
       }
-      if (name === 'place' && a.stage === 'buying-plot') { $('[data-place-title]').textContent = 'Gdzie leży działka, którą kupujesz?'; $('[data-place-lead]').textContent = 'Sprawdzimy ją bezpłatnie, zanim podpiszesz umowę.'; }
       track('quiz_step', { quiz_step: name, quiz_step_index: i + 1, quiz_source: source, quiz_version: 'v3' });
       if (focus) root!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     const next = () => { const p = path(); show(p[p.indexOf(cur) + 1]); };
+    const back = () => { const p = path(); show(p[Math.max(0, p.indexOf(cur) - 1)]); };
 
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement, opt = t.closest<HTMLElement>('.opt');
-      if (opt) { if (!started) { started = true; track('quiz_start', { quiz_source: source, quiz_version: 'v3' }); } a[cur] = opt.dataset.v!; save(); next(); return; }
-      if (t.closest('[data-back]')) { const p = path(); show(p[Math.max(0, p.indexOf(cur) - 1)]); return; }
-      if (t.closest('[data-skip]')) { a.postal = ''; save(); next(); }
+      if (opt) { if (!started) { started = true; track('quiz_start', { quiz_source: source, quiz_version: 'v3' }); } a[cur] = opt.dataset.v!; if (cur === 'plot' || cur === 'stage') delete a.force; save(); next(); return; }
+      if (t.closest('[data-back]')) return back();
+      if (t.closest('[data-skip]')) { a.postal = ''; save(); next(); return; }
+      if (t.closest('[data-force]')) { a.force = '1'; save(); show('purpose'); }
     });
     const err = (form: HTMLElement, msg: string, field?: HTMLElement) => { const p = $('[data-err]', form); p.textContent = msg; p.classList.toggle('hidden', !msg); field?.focus(); };
 
@@ -236,66 +221,38 @@ const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy
       err(place, ''); a.postal = postal.value; a.plotno = (place.elements.namedItem('plotno') as HTMLInputElement).value.trim(); save(); next();
     });
 
-    const labels: Record<string, Record<string, string>> = {
-      stage: { contractor: 'Ma działkę, szuka wykonawcy', comparing: 'Ma działkę, porównuje oferty', 'buying-plot': 'Kupuje działkę', 'searching-plot': 'Szuka działki', browsing: 'Rozgląda się' },
-      plot: { plan: 'MPZP lub WZ', unknown: 'Do sprawdzenia', farm: 'Rolna / bez prawa zabudowy' },
-      purpose: { main: 'Dom na stałe', leisure: 'Rekreacyjny', rental: 'Wynajem / inwestycja' },
-      start: { '0-3': 'Do 3 miesięcy', '3-6': '3–6 miesięcy', '6-12': '6–12 miesięcy', later: 'Później / nie wie' },
-      budget: { ready: 'Środki lub decyzja kredytowa', credit: 'Kredyt, przed wnioskiem', 'credit-help': 'Chce pomocy z kredytem', over: 'Powyżej budżetu' },
-    };
-    function crmCard(name: string, grade: string, total: number) {
-      if (/(^|\.)budaro\.pl$/.test(location.hostname) && !location.pathname.startsWith('/podglad/')) return;
-      const box = $('[data-crm]'); box.hidden = false;
-      const g = $('[data-crm-grade]'); g.textContent = grade; g.style.background = { A: '#059669', B: '#e9a90c', C: '#5d6878' }[grade]!;
-      $('[data-crm-head]').textContent = `${name} · ${total} pkt · ocena ${grade}`;
-      $('[data-crm-sla]').textContent = { A: 'Telefon w ciągu 5 minut w godzinach pracy. Do 6 prób w 3 dni, potem SMS.', B: 'Telefon tego samego dnia o wybranej porze. 4 próby w 14 dni.', C: 'Bez telefonu. Sekwencja e-mail, ponowna ocena po kliknięciu lub odpowiedzi.' }[grade]!;
-      const m = models.find((x) => x.slug === a.model);
-      const rows: [string, string][] = [['Etap', labels.stage[a.stage]], ['Działka', labels.plot[a.plot] ?? '—'], ['Cel', labels.purpose[a.purpose] ?? '—'], ['Start budowy', labels.start[a.start] ?? '—'], ['Model', m?.name ?? (a.model ? 'Do doboru' : '—')], ['Finansowanie', labels.budget[a.budget] ?? '—'], ['Kod / działka', [a.postal, a.plotno].filter(Boolean).join(' · ') || '—']];
-      $('[data-crm-list]').innerHTML = rows.map(([k, v]) => `<div class="flex justify-between gap-3 border-b border-navy/10 py-1"><dt class="text-mute">${k}</dt><dd class="text-right font-bold text-navy"></dd></div>`).join('');
-      $('[data-crm-list]').querySelectorAll('dd').forEach((dd, i) => (dd.textContent = rows[i][1]));
-      $('[data-crm-q]').textContent = a.stage === 'comparing' ? '„Z kim nas Pan/Pani porównuje i co jest dla Państwa najważniejsze: cena, termin czy zakres?”'
-        : a.budget === 'over' ? '„Jaki budżet na cały dom, razem z wykończeniem, Państwo zakładają? Sprawdzimy, który model się w nim mieści.”'
-        : a.plot === 'farm' ? '„Proszę podać numer działki. Sprawdzimy, czy da się uzyskać warunki zabudowy, zanim pójdziemy dalej.”'
-        : a.purpose === 'rental' ? '„Ile domów Państwo planują i na jakiej działce? Przy wynajmie obowiązuje inny tryb formalny.”'
-        : isNurture() ? '(bez rozmowy) Po odpowiedzi na e-mail: „W jakiej okolicy szukają Państwo działki i w jakim budżecie?”'
-        : '„Sprawdziłem Państwa działkę. Zanim przejdę do ceny: kiedy chcieliby Państwo się wprowadzić?”';
-    }
+    const sms = initSms(root, {
+      onBack: () => show('contact'),
+      onVerified: (token) => {
+        const { total, grade, constraint, parts } = score();
+        saveOffer({ variant: 'v3', name: pending!.name, model: a.model === 'unknown' ? null : a.model, grade, score: total, constraint, parts, answers: a, leadEventId: pending!.eventId, token, returning: markVisit() });
+        try { sessionStorage.removeItem(KEY); } catch {}
+        location.href = root!.dataset.offer!;
+      },
+    });
 
     const contact = $<HTMLFormElement>('[data-step="contact"]');
     contact.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = contact.elements as any, name = f.name.value.trim(), phone = normalizePhone(f.phone.value), email = f.email.value.trim();
       if (!name) return err(contact, 'Podaj imię.', f.name);
-      if (!phone) return err(contact, 'Podaj poprawny numer telefonu, np. 600 100 200.', f.phone);
+      if (!phone) return err(contact, 'Podaj poprawny numer komórkowy, np. 600 100 200.', f.phone);
       if (email && !validEmail(email)) return err(contact, 'Sprawdź adres e-mail albo zostaw pole puste.', f.email);
       if (!f.consent.checked) return err(contact, 'Zaznacz zgodę na kontakt.', f.consent);
       err(contact, '');
-      const { total, grade } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
+      const { total, grade, constraint } = score(), segment = grade === 'A' ? 'hot' : grade === 'B' ? 'warm' : 'nurture';
       const btn = $<HTMLButtonElement>('[data-submit]', contact); btn.disabled = true; btn.textContent = 'Wysyłam…';
       const m = models.find((x) => x.slug === a.model);
+      // lead idzie do CRM już teraz, przed kodem: kto nie wpisze kodu, zostaje w bazie jako niezweryfikowany
       const res = await sendLead({ formKey: 'quiz-v3', segment, hp: f.company_site.value, consentText: root!.dataset.consentCall!,
         contact: { first_name: name, phone, email: email || null, postal_code: a.postal || null },
-        answers: { stage: a.stage, plot_status: a.plot ?? null, purpose: a.purpose, buildStart: a.start, model: a.model, financing: a.budget, plot_number: a.plotno || null, callback_time: f.callback.value, lead_score: total, lead_grade: grade, price_from_net: m?.priceFrom ?? null, quiz_source: source } });
-      btn.disabled = false; btn.textContent = 'Pokaż wycenę';
+        answers: { plot: a.plot, stage: a.stage, plot_status: a.plotstatus ?? null, purpose: a.purpose, decision: a.decision, model: a.model, financing: a.budget, plot_number: a.plotno || null, lead_score: total, lead_grade: grade, constraint, phone_verified: false, price_from_net: m?.priceFrom ?? null, quiz_source: source } });
+      btn.disabled = false; btn.textContent = 'Wyślij mi kod SMS';
       if (!res.ok) return err(contact, 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
       trackLead(res.eventId, 'quiz-v3', segment, { A: 100, B: 30, C: 5 }[grade]!, res.demo);
       track('quiz_complete', { quiz_source: source, quiz_version: 'v3', lead_grade: grade, lead_score: total });
-      const min = Math.min(...models.map((x) => x.priceFrom)), max = Math.max(...models.map((x) => x.priceFrom)), g = (n: number) => fmt(Math.round(n * (1 + vat)));
-      $('[data-r-title]').textContent = m ? `${name}, Twój dom: ${m.name}` : `${name}, dobierzemy dom do Twojej działki`;
-      $('[data-r-net]').textContent = m ? `od ${fmt(m.priceFrom)} netto` : `${fmt(min)} – ${fmt(max)} netto`;
-      $('[data-r-gross]').textContent = m ? `${g(m.priceFrom)} brutto (8% VAT)` : `${g(min)} – ${g(max)} brutto (8% VAT)`;
-      const notes: string[] = [];
-      if (a.plot === 'farm') notes.push('Działka rolna: najpierw sprawdzimy, czy da się uzyskać warunki zabudowy. Zrobimy to bezpłatnie.');
-      if (a.plot === 'unknown' || a.stage === 'buying-plot') notes.push('Sprawdzimy plan miejscowy i dojazd dla Twojej działki i damy znać, czy stanie na niej dom na zgłoszenie.');
-      if (a.purpose === 'rental') notes.push('Dom pod wynajem nie korzysta z uproszczonej ścieżki dla domów na własne potrzeby. Dobierzemy właściwy tryb formalny.');
-      if (a.budget === 'over') notes.push('Jeśli ten model przekracza budżet, pokażemy mniejszy dom albo niższy pakiet. Powiedz doradcy, jaką kwotę zakładasz.');
-      if (a.budget === 'credit-help' || a.budget === 'credit') notes.push('Przygotujemy kosztorys i harmonogram na drukach banku.');
-      $('[data-r-notes]').innerHTML = notes.map(() => '<li class="tick"></li>').join(''); $('[data-r-notes]').querySelectorAll('li').forEach((li, i) => (li.textContent = notes[i]));
-      const when: Record<string, string> = { asap: 'najszybciej, jak to możliwe', '9-12': 'w najbliższy dzień roboczy między 9 a 12', '12-16': 'w najbliższy dzień roboczy między 12 a 16', '16-19': 'w najbliższy dzień roboczy między 16 a 19' };
-      const st = [`Doradca zadzwoni ${when[f.callback.value]}. Rozmowa trwa około 15 minut.`, 'Przed rozmową sprawdzimy Twoją działkę.', `Po rozmowie dostajesz wycenę na piśmie i możesz zarezerwować termin. Ostatnie wolne terminy: ${root!.dataset.slot}.`];
-      $('[data-r-steps]').innerHTML = st.map((_, i) => `<li><strong class="text-navy">${i + 1}.</strong> <span></span></li>`).join(''); $('[data-r-steps]').querySelectorAll('span').forEach((s, i) => (s.textContent = st[i]));
-      show('result'); crmCard(name, grade, total);
-      try { sessionStorage.removeItem(KEY); } catch {}
+      pending = { phone, name, eventId: res.eventId };
+      show('sms'); sms.start(phone, res.eventId);
     });
 
     const nurture = $<HTMLFormElement>('[data-step="nurture"]');
@@ -306,19 +263,16 @@ const consentMail = 'Zgadzam się na otrzymanie materiałów i kontakt e-mailowy
       if (!validEmail(email)) return err(nurture, 'Podaj poprawny adres e-mail.', f.email);
       if (!f.consent.checked) return err(nurture, 'Zaznacz zgodę, żebyśmy mogli wysłać materiały.', f.consent);
       err(nurture, '');
-      const { total, grade } = score();
       const res = await sendLead({ formKey: 'quiz-v3', segment: 'nurture', hp: f.company_site.value, consentText: root!.dataset.consentMail!, contact: { first_name: name, email },
-        answers: { stage: a.stage, search_region: f.region.value.trim() || null, lead_score: total, lead_grade: grade, quiz_source: source } });
+        answers: { plot: a.plot, stage: a.stage, search_region: f.region.value.trim() || null, lead_score: score().total, lead_grade: 'C', constraint: 'dzialka-brak', quiz_source: source } });
       if (!res.ok) return err(nurture, 'Nie udało się wysłać formularza. Spróbuj ponownie za chwilę.');
-      trackLead(res.eventId, 'quiz-v3', 'nurture', 5, res.demo);
-      track('quiz_complete', { quiz_source: source, quiz_version: 'v3', lead_grade: grade, lead_score: total });
+      trackLead(res.eventId, 'quiz-v3', 'nurture', 5, res.demo); markVisit();
       $('[data-n-title]').textContent = `${name}, materiały są w drodze na Twoją skrzynkę`;
-      show('result-nurture'); crmCard(name, grade, total);
-      try { sessionStorage.removeItem(KEY); } catch {}
+      show('result-nurture'); try { sessionStorage.removeItem(KEY); } catch {}
     });
 
-    const p0 = path(); const firstOpen = p0.find((s) => (s === 'place' ? a.postal === undefined : s === 'contact' || s === 'nurture' ? true : !a[s])) || 'stage';
+    const p0 = path(); const firstOpen = p0.find((s) => (s === 'place' ? a.postal === undefined : ['contact', 'nurture', 'sms'].includes(s) ? true : !a[s])) || 'plot';
     if (a.postal) postal.value = a.postal;
-    show(firstOpen, false);
+    show(firstOpen === 'sms' ? 'contact' : firstOpen, false);
   }
 </script>

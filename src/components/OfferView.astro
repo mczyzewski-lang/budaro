@@ -1,0 +1,233 @@
+---
+// Strona oferty po kodzie SMS (thank you page). Wspólna dla obu wariantów; `variant` zmienia nagłówki.
+// Stan przychodzi z quizu przez sessionStorage (imię, odpowiedzi, ocena, identyfikator leada). Bez stanu: dane przykładowe.
+import { models, fullName, packages, facades } from '../data/models';
+import { site, zl, brutto } from '../data/site';
+import { Image } from 'astro:assets';
+import { img } from '../data/img';
+import VideoTestimonials from './VideoTestimonials.astro';
+interface Props { variant: 'v3' | 'gpt'; quizUrl: string }
+const { variant, quizUrl } = Astro.props;
+const gpt = variant === 'gpt';
+const incomes = ['do 6 tys. zł', '6–10 tys. zł', '10–15 tys. zł', 'powyżej 15 tys. zł'];
+const own = ['do 50 tys. zł', '50–100 tys. zł', '100–200 tys. zł', 'powyżej 200 tys. zł', 'działka jako wkład'];
+const plotPaid = ['Analiza planu miejscowego albo wniosek o warunki zabudowy pod wybrany dom', 'Sprawdzenie dojazdu dla transportu i dźwigu', 'Wstępne usytuowanie domu na działce (szkic)', 'Lista przyłączy i formalności do załatwienia', `Raport PDF i 15 minut omówienia, do ${site.plotCheck.days} dni roboczych`];
+---
+<div class="offer" data-variant={variant} data-quiz={quizUrl} data-default="modern-heaven-63">
+  <p data-demo hidden class="bg-sun px-4 py-2 text-center text-xs font-bold text-navy">Podgląd z przykładowymi danymi. <a href={quizUrl} class="underline">Przejdź quiz</a>, żeby zobaczyć ofertę dla własnych odpowiedzi.</p>
+
+  <section class="bg-gradient-to-b from-sun-100/60 to-white"><div class="wrap py-8 sm:py-12">
+    <p class="chip">🔓 Oferta odblokowana · numer potwierdzony kodem SMS</p>
+    <h1 class="mt-3 text-3xl sm:text-5xl"><span data-name>Jan</span>, {gpt ? 'Twój Plan Budowy Domu 360°' : 'Twoja oferta z cenami'}</h1>
+    <p class="mt-3 max-w-2xl text-lg text-ink">{gpt ? 'Dopasowany dom, ceny pakietów, działka, harmonogram i kolejne kroki. ' : 'Ceny wszystkich pakietów, koszty do doliczenia i cztery kroki, które możesz zrobić sam. '}Doradca zadzwoni tylko wtedy, gdy o to poprosisz albo gdy będziemy mieć wynik sprawdzenia działki.</p>
+  </div></section>
+
+  {models.map((m) => (
+    <section class="wrap pb-4" data-m={m.slug} hidden>
+      <div class="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <Image src={img('modele/' + m.images[0])} alt={`Dom ${fullName(m)}`} widths={[640, 1000]} sizes="(max-width: 1024px) 100vw, 520px" class="aspect-[4/3] w-full rounded-3xl object-cover" loading="eager" />
+          <div class="mt-3 grid grid-cols-2 gap-3">{m.plans.map((p) => <figure class="rounded-xl border border-navy/10 bg-white p-2"><Image src={img('rzuty/' + p.file)} alt={`Rzut: ${p.label}`} widths={[400, 800]} sizes="250px" class="w-full" /><figcaption class="text-center text-xs font-bold text-navy">{p.label}</figcaption></figure>)}</div>
+        </div>
+        <div>
+          <p class="eyebrow">{gpt ? '1. Dopasowany projekt' : 'Wybrany dom'}</p>
+          <h2 class="mt-1 text-3xl">{fullName(m)}</h2>
+          <p class="mt-1 font-semibold text-ember">{m.tagline}</p>
+          <p class="mt-3 text-ink">{m.desc}</p>
+          <dl class="mt-4 grid grid-cols-3 gap-3 text-sm">{[['Użytkowa', m.usable], ['Pomieszczenia', m.rooms], ['Zabudowa', m.footprint]].map(([k, v]) => <div class="rounded-xl bg-sand p-3"><dt class="text-mute">{k}</dt><dd class="font-extrabold text-navy">{v}</dd></div>)}</dl>
+          <a href={`/domy/${m.slug}/`} class="mt-4 inline-block text-sm font-bold text-ember hover:underline">Wszystkie zdjęcia i parametry →</a>
+        </div>
+      </div>
+      <p class="eyebrow mt-10">{gpt ? '2. Koszt inwestycji' : 'Ceny pakietów'}</p>
+      <h2 class="mt-1 text-2xl">Trzy pakiety, pełne ceny</h2>
+      <div class="mt-5 grid gap-4 md:grid-cols-3">
+        {packages.map((p, i) => { const price = m.packagePrices?.[i] ?? (i === 0 ? m.priceFrom : null); return (
+          <button type="button" data-pkg={p.key} class="pkg rounded-2xl border-2 border-navy/10 bg-white p-5 text-left transition hover:border-ember aria-pressed:border-ember aria-pressed:bg-sun-100/50" aria-pressed="false">
+            <span class="block text-lg font-extrabold text-navy">{p.name}</span><span class="block text-sm text-mute">{p.short}</span>
+            {price ? <><span class="mt-3 block text-2xl font-extrabold text-navy">{zl(brutto(price))}</span><span class="block text-xs text-mute">brutto z 8% VAT · {zl(price)} netto</span></>
+              : <span class="mt-3 inline-block rounded-lg border border-dashed border-ember px-2 py-1 text-xs font-bold text-ember">cena do wpisania w cenniku</span>}
+            <ul class="mt-3 grid gap-1 text-xs text-ink">{p.items.slice(0, 6).map((it) => <li class="tick">{it}</li>)}</ul>
+            <span class="mt-3 block text-sm font-bold text-ember">Zaznacz ten pakiet</span>
+          </button>
+        ); })}
+      </div>
+    </section>
+  ))}
+
+  <section class="wrap py-8"><div class="grid gap-5 lg:grid-cols-3">
+    <div class="card"><h3 class="text-lg">Do doliczenia poza umową</h3><ul class="mt-3 grid gap-2 text-sm"><li class="tick">Przyłącza: prąd, woda, kanalizacja</li><li class="tick">Wykończenie: podłogi, łazienka, kuchnia</li><li class="tick">Otoczenie: taras, podjazd, ogrodzenie</li></ul><p class="mt-3 text-xs text-mute">Kwoty zależą od działki. Podamy je po jej sprawdzeniu.</p></div>
+    <div class="card"><h3 class="text-lg">{gpt ? '4. Harmonogram' : 'Termin'}</h3><p class="mt-3 text-2xl font-extrabold text-navy" data-when></p><p class="mt-1 text-sm text-mute">Orientacyjna data wprowadzenia: około 45 dni formalności i {site.guarantee.days} dni realizacji od ich skompletowania.</p><p class="mt-3 text-sm font-bold text-ember">Ostatnie wolne terminy: {site.nextSlot}</p></div>
+    <div class="card bg-navy !text-white"><h3 class="text-lg !text-sun">Gwarancja „Klucze na czas”</h3><p class="mt-3 text-sm text-white/85">{site.guarantee.long} Cena z umowy jest stała. Na konstrukcję dajemy {site.stats.warrantyYears} lat gwarancji.</p></div>
+  </div>
+  <div class="mt-5 rounded-2xl border border-navy/10 bg-sand p-5"><p class="eyebrow">{gpt ? '3 i 5. Działka i kolejne kroki' : 'Twoja sytuacja'}</p><ul class="mt-2 grid gap-2 text-sm text-ink" data-notes></ul></div>
+  </section>
+
+  <section class="bg-navy py-12" id="kroki"><div class="wrap">
+    <p class="eyebrow !text-sun">Co dalej</p>
+    <h2 class="mt-1 text-3xl !text-white">Wybierz jeden krok. Każdy zbliża do konkretnej wyceny.</h2>
+    <div class="mt-8 grid gap-5 lg:grid-cols-2" data-ctas>
+
+      <article class="cta rounded-3xl bg-white p-6" data-cta="plot">
+        <p class="chip" data-rec hidden>Polecane dla Ciebie</p>
+        <h3 class="mt-2 text-xl">Sprawdź, czy ten dom stanie na Twojej działce</h3>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <form data-form="plot-free" class="rounded-2xl border border-navy/10 p-4" novalidate>
+            <p class="font-extrabold text-navy">Wstępne sprawdzenie</p><p class="text-2xl font-extrabold text-navy">0 zł</p>
+            <p class="mt-1 text-xs text-mute">Sprawdzamy plan miejscowy w rejestrach i dajemy znać telefonicznie, czy działka rokuje.</p>
+            <input name="plotno" placeholder="Numer działki i obręb albo link do ogłoszenia" class="field mt-3 !py-2.5 text-sm" />
+            <p data-err class="mt-2 hidden text-xs font-semibold text-red-700"></p>
+            <button class="btn-ghost mt-3 w-full !py-2.5 text-sm">Sprawdźcie wstępnie</button>
+          </form>
+          <div class="rounded-2xl border-2 border-ember bg-sun-100/50 p-4">
+            <p class="font-extrabold text-navy">Analiza działki</p><p class="text-2xl font-extrabold text-navy">{site.plotCheck.price} zł <span class="text-xs font-semibold text-ember">zaliczane na poczet budowy</span></p>
+            <ul class="mt-2 grid gap-1 text-xs text-ink">{plotPaid.map((i) => <li class="tick">{i}</li>)}</ul>
+            <button type="button" data-act="plot-paid" class="btn-primary mt-3 w-full !py-2.5 text-sm">Zamawiam analizę za {site.plotCheck.price} zł</button>
+          </div>
+        </div>
+        <p data-ok hidden class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"></p>
+      </article>
+
+      <article class="cta rounded-3xl bg-white p-6" data-cta="finance">
+        <p class="chip" data-rec hidden>Polecane dla Ciebie</p>
+        <h3 class="mt-2 text-xl">Sprawdź, czy dostaniesz kredyt na ten dom</h3>
+        <p class="mt-1 text-sm text-mute">Bezpłatnie. Współpracujący z nami doradca kredytowy policzy zdolność i powie, jakie dokumenty przygotować.</p>
+        <form data-form="finance" class="mt-4 grid gap-3 sm:grid-cols-2" novalidate>
+          <label class="text-xs font-bold text-navy">Źródło dochodu<select name="job" class="field mt-1 !py-2.5 text-sm"><option value="">Wybierz</option><option>Umowa o pracę</option><option>Działalność gospodarcza</option><option>Emerytura lub renta</option><option>Inne</option></select></label>
+          <label class="text-xs font-bold text-navy">Dochód netto gospodarstwa<select name="income" class="field mt-1 !py-2.5 text-sm"><option value="">Wybierz</option>{incomes.map((i) => <option>{i}</option>)}</select></label>
+          <label class="text-xs font-bold text-navy sm:col-span-2">Wkład własny<select name="own" class="field mt-1 !py-2.5 text-sm"><option value="">Wybierz</option>{own.map((i) => <option>{i}</option>)}</select></label>
+          <label class="flex items-start gap-2 text-xs text-ink sm:col-span-2"><input type="checkbox" name="consent" class="mt-0.5 h-4 w-4 shrink-0 accent-[#e8502f]" /><span>Zgadzam się na przekazanie moich danych kontaktowych i powyższych odpowiedzi doradcy kredytowemu współpracującemu z Budaro w celu oceny zdolności kredytowej.</span></label>
+          <p data-err class="hidden text-xs font-semibold text-red-700 sm:col-span-2"></p>
+          <button class="btn-primary !py-2.5 text-sm sm:col-span-2">Sprawdźcie moją zdolność kredytową</button>
+        </form>
+        <p data-ok hidden class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"></p>
+      </article>
+
+      <article class="cta rounded-3xl bg-white p-6" data-cta="meeting">
+        <p class="chip" data-rec hidden>Polecane dla Ciebie</p>
+        <h3 class="mt-2 text-xl">Umów 15 minut rozmowy z doradcą</h3>
+        <p class="mt-1 text-sm text-mute">Wybierz termin. Potwierdzimy go SMS-em.</p>
+        <form data-form="meeting" class="mt-4" novalidate>
+          <div class="flex flex-wrap gap-2" data-days></div>
+          <div class="mt-3 flex flex-wrap gap-2" data-times></div>
+          <p data-err class="mt-2 hidden text-xs font-semibold text-red-700"></p>
+          <button class="btn-primary mt-4 w-full !py-2.5 text-sm">Rezerwuję rozmowę</button>
+        </form>
+        <p data-ok hidden class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"></p>
+      </article>
+
+      <article class="cta rounded-3xl bg-white p-6" data-cta="pdf">
+        <h3 class="mt-2 text-xl">Zabierz ofertę ze sobą</h3>
+        <p class="mt-1 text-sm text-mute">Katalog z rzutami i cenami do pokazania rodzinie oraz lista pytań, które warto zadać każdemu wykonawcy.</p>
+        <div class="mt-4 grid gap-3">
+          <a href="/pdf/budaro-katalog-z-cenami.pdf" download data-act="pdf-katalog" class="btn-dark !py-2.5 text-sm">Pobierz katalog z cenami (PDF)</a>
+          <a href="/pdf/budaro-pytania-do-wykonawcy.pdf" download data-act="pdf-pytania" class="btn-ghost !py-2.5 text-sm">15 pytań do wykonawcy (PDF)</a>
+          <a href="/pdf/budaro-budzet-inwestycji.pdf" download data-act="pdf-budzet" class="btn-ghost !py-2.5 text-sm">Arkusz budżetu inwestycji (PDF)</a>
+        </div>
+      </article>
+    </div>
+    <p class="mt-6 text-center text-sm text-white/70">Wolisz zadzwonić sam? <a href={`tel:${site.phoneHref}`} class="font-bold text-sun underline">{site.phone}</a></p>
+  </div></section>
+
+  <section class="section"><div class="wrap"><p class="eyebrow">Zanim zdecydujesz</p><h2 class="h2">Zobacz ludzi, którzy przeszli tę drogę</h2><div class="mt-8"><VideoTestimonials limit={3} /></div></div></section>
+
+  <section class="wrap pb-16"><aside class="rounded-2xl border-2 border-dashed border-navy/30 bg-navy/[0.03] p-5 text-sm">
+    <p class="text-xs font-bold uppercase tracking-wider text-ember">Podgląd wewnętrzny: to widzi pre-sales w CRM</p>
+    <div class="mt-3 flex items-center gap-4"><span data-crm-grade class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl font-extrabold text-white"></span><div><p class="font-extrabold text-navy" data-crm-head></p><p class="text-mute" data-crm-sla></p></div></div>
+    <div class="mt-4 grid gap-6 md:grid-cols-2">
+      <div><p class="font-bold text-navy">Punkty z quizu</p><dl class="mt-1" data-crm-parts></dl><p class="mt-3"><span class="font-bold text-navy">Główna przeszkoda: </span><span class="font-bold text-ember" data-crm-constraint></span></p></div>
+      <div><p class="font-bold text-navy">Zachowanie na ofercie <span class="font-normal text-mute">(aktualizuje się na żywo)</span></p><ul class="mt-1 grid gap-1" data-crm-log></ul></div>
+    </div>
+  </aside></section>
+</div>
+
+<script>
+  import { loadOffer, type OfferState } from '../scripts/offer';
+  import { sendOfferEvent, track } from '../scripts/lead';
+  const root = document.querySelector<HTMLElement>('.offer');
+  if (root) {
+    const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
+    const variant = root.dataset.variant as 'v3' | 'gpt';
+    let st = loadOffer();
+    if (!st || st.variant !== variant) {
+      st = { variant, name: 'Jan', model: root.dataset.default!, grade: 'A', score: variant === 'gpt' ? 95 : 85, constraint: 'brak', demo: true, returning: false, leadEventId: 'demo', token: 'demo',
+        parts: variant === 'gpt' ? [['Działka', '25 / 25'], ['Termin', '20 / 25'], ['Budżet', '30 / 30'], ['Finansowanie', '20 / 20']] : [['Etap', '30 / 30'], ['Działka', '20 / 20'], ['Termin umowy', '15 / 20'], ['Finansowanie', '20 / 20'], ['Status działki', '0 / 10']],
+        answers: { plot: 'own', plotstatus: 'unknown', decision: '3-6', start: '3-6', budget: 'ready', finance: 'cash' } } as OfferState;
+      $('[data-demo]').hidden = false;
+    }
+    const s = st!, a = s.answers;
+    $('[data-name]').textContent = s.name;
+    const slug = s.model || root.dataset.default!;
+    root.querySelectorAll<HTMLElement>('[data-m]').forEach((el) => (el.hidden = el.dataset.m !== slug));
+    const modelBox = $(`[data-m="${slug}"]`);
+
+    // orientacyjna data wprowadzenia
+    const off = { '0-3': 1, '3-6': 4, '6-12': 9, '12+': 14, later: 12, unknown: 6 }[a.start ?? a.decision] ?? 6, d = new Date(); d.setMonth(d.getMonth() + off + 5);
+    $('[data-when]').textContent = 'około ' + d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+
+    // przeszkoda -> uwagi i kolejność kroków
+    const c = s.constraint.toLowerCase();
+    const focus = /dział|dzial|poza ofertą/.test(c) ? 'plot' : /finans|budżet/.test(c) ? 'finance' : 'meeting';
+    const hasPlot = a.plot === 'own' || a.plot === 'buying';
+    const notes: string[] = [];
+    if (!s.model) notes.push('Nie wybrałeś jeszcze domu, dlatego pokazujemy najczęściej wybierany. Doradca pomoże dobrać właściwy.');
+    notes.push(hasPlot ? (a.plotstatus === 'plan' || a.mpzp === 'yes' ? 'Działka z planem miejscowym albo warunkami zabudowy: dobry punkt wyjścia. Do sprawdzenia zostają linia zabudowy, kąt dachu i dojazd dla dźwigu.' : a.plotstatus === 'farm' ? 'Działka rolna: najpierw trzeba ustalić, czy da się uzyskać warunki zabudowy. To zakres analizy działki.' : 'Nie wiemy jeszcze, czy na działce można postawić dom na zgłoszenie. Sprawdzenie to pierwszy krok.') : 'Nie masz jeszcze działki. Gdy znajdziesz konkretną, sprawdzimy ją przed zakupem.');
+    const fin = a.budget ?? a.finance;
+    notes.push(fin === 'ready' || fin === 'cash' || fin === 'approved' ? 'Finansowanie masz zapewnione. Etapy płatności ustalimy w umowie.' : fin === 'over' ? 'Ten dom przekracza założony budżet. Zobacz niższy pakiet albo zapytaj doradcę o mniejszy model.' : fin === 'sell' ? 'Finansowanie zależy od sprzedaży mieszkania. Harmonogram płatności ułożymy pod ten termin.' : 'Finansowanie nie jest jeszcze potwierdzone. Bezpłatna ocena zdolności kredytowej da odpowiedź w kilka dni.');
+    if (a.purpose === 'rental') notes.push('Dom pod wynajem nie korzysta z uproszczonej ścieżki dla domów na własne potrzeby. Dobierzemy właściwy tryb formalny.');
+    $('[data-notes]').innerHTML = notes.map(() => '<li class="tick"></li>').join(''); $('[data-notes]').querySelectorAll('li').forEach((li, i) => (li.textContent = notes[i]));
+    const order = focus === 'plot' ? ['plot', 'finance', 'meeting', 'pdf'] : focus === 'finance' ? ['finance', 'plot', 'meeting', 'pdf'] : ['meeting', 'plot', 'finance', 'pdf'];
+    root.querySelectorAll<HTMLElement>('[data-cta]').forEach((el) => { el.style.order = String(order.indexOf(el.dataset.cta!)); if (el.dataset.cta === focus) { el.classList.add('ring-4', 'ring-sun'); $('[data-rec]', el).hidden = false; } });
+    const plotInput = $<HTMLInputElement>('[data-form="plot-free"] [name=plotno]'); if (a.plotno) plotInput.value = a.plotno;
+
+    // karta CRM z punktami za zachowanie
+    const pts: Record<string, [string, number]> = { view: ['Otworzył ofertę', 5], returning: ['Wrócił po wcześniejszym quizie', 10], package: ['Zaznaczył pakiet', 5], pdf: ['Pobrał PDF', 5], 'plot-free': ['Poprosił o wstępne sprawdzenie działki', 10], finance: ['Poprosił o ocenę zdolności kredytowej', 15], meeting: ['Zarezerwował rozmowę', 20], 'plot-paid': [`Zamówił płatną analizę działki`, 25] };
+    const done = new Map<string, string>(); let grade = s.grade;
+    function crm() {
+      const bonus = [...done.keys()].reduce((n, k) => n + pts[k][1], 0), total = s.score + bonus;
+      const hot = done.has('meeting') || done.has('plot-paid') || done.has('finance');
+      grade = s.grade === 'D' ? 'D' : hot || total >= 70 ? 'A' : total >= 40 ? 'B' : 'C';
+      const g = $('[data-crm-grade]'); g.textContent = grade; g.style.background = { A: '#059669', B: '#e9a90c', C: '#5d6878', D: '#9aa3ae' }[grade]!;
+      $('[data-crm-head]').textContent = `${s.name} · quiz ${s.score} pkt + zachowanie ${bonus} pkt · ocena ${grade}`;
+      $('[data-crm-sla]').textContent = done.has('plot-paid') ? 'Zamówił płatną analizę: wysłać link do płatności i przydzielić analizę.' : done.has('meeting') ? 'Sam umówił rozmowę: potwierdzić termin SMS-em.' : done.has('finance') ? 'Przekazać doradcy kredytowemu i zadzwonić po jego ocenie.' : grade === 'A' ? 'Telefon: „Widzę, że oglądał Pan ofertę. Czy coś z tym robimy?”' : grade === 'B' ? 'Bez telefonu przez 24 godziny. Jeśli nie wybierze kroku, SMS z przypomnieniem oferty.' : 'Sekwencja e-mail. Telefon dopiero po wybraniu kroku na ofercie.';
+      $('[data-crm-parts]').innerHTML = s.parts.map(() => '<div class="flex justify-between border-b border-navy/10 py-1"><dt class="text-mute"></dt><dd class="font-bold text-navy"></dd></div>').join('');
+      $('[data-crm-parts]').querySelectorAll('div').forEach((el, i) => { el.children[0].textContent = s.parts[i][0]; el.children[1].textContent = s.parts[i][1]; });
+      $('[data-crm-constraint]').textContent = { 'dzialka-brak': 'Brak działki', 'dzialka-sprawdzenie': 'Działka do sprawdzenia', finanse: 'Finansowanie niepotwierdzone', termin: 'Odległy termin', porownanie: 'Porównuje wykonawców', brak: 'Brak przeszkód' }[s.constraint] ?? s.constraint;
+      $('[data-crm-log]').innerHTML = [...done].map(() => '<li class="flex justify-between gap-3 border-b border-navy/10 py-1"><span></span><b class="whitespace-nowrap text-emerald-700"></b></li>').join('');
+      $('[data-crm-log]').querySelectorAll('li').forEach((li, i) => { const [k, extra] = [...done][i]; li.children[0].textContent = pts[k][0] + (extra ? `: ${extra}` : ''); li.children[1].textContent = `+${pts[k][1]}`; });
+    }
+    function act(key: string, action: string, data: Record<string, unknown> = {}, label = '') { done.set(key, label); crm(); return sendOfferEvent(s.leadEventId, action, { ...data, model: slug, variant }); }
+    act('view', 'offer_view'); if (s.returning) act('returning', 'offer_returning');
+
+    modelBox.querySelectorAll<HTMLElement>('.pkg').forEach((b) => b.addEventListener('click', () => {
+      modelBox.querySelectorAll('.pkg').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      act('package', 'offer_package', { package: b.dataset.pkg }, b.querySelector('span')!.textContent || '');
+    }));
+    root.querySelectorAll<HTMLElement>('[data-act^="pdf"]').forEach((l) => l.addEventListener('click', () => act('pdf', 'offer_pdf', { file: l.dataset.act })));
+    const ok = (cta: string, msg: string) => { const el = $(`[data-cta="${cta}"] [data-ok]`); el.textContent = msg; el.hidden = false; };
+    const err = (form: HTMLElement, m: string) => { const p = $('[data-err]', form); p.textContent = m; p.classList.toggle('hidden', !m); };
+
+    $('[data-act="plot-paid"]').addEventListener('click', () => { act('plot-paid', 'offer_plot_paid', { price: 300, plot: plotInput.value.trim() || null }); ok('plot', 'Zamówienie przyjęte. Wyślemy SMS-em link do płatności i prośbę o numer działki. Kwota zostanie odliczona od ceny domu.'); });
+    $<HTMLFormElement>('[data-form="plot-free"]').addEventListener('submit', (e) => { e.preventDefault(); const f = e.target as HTMLFormElement;
+      if (!plotInput.value.trim()) return err(f, 'Podaj numer działki albo link do ogłoszenia.'); err(f, '');
+      act('plot-free', 'offer_plot_free', { plot: plotInput.value.trim(), postal: a.postal || null }); ok('plot', 'Dziękujemy. Sprawdzimy plan miejscowy i oddzwonimy z wynikiem.'); });
+    $<HTMLFormElement>('[data-form="finance"]').addEventListener('submit', (e) => { e.preventDefault(); const f = e.target as HTMLFormElement, el = f.elements as any;
+      if (!el.job.value || !el.income.value || !el.own.value) return err(f, 'Uzupełnij trzy pola, żeby doradca mógł się przygotować.');
+      if (!el.consent.checked) return err(f, 'Zaznacz zgodę na przekazanie danych doradcy kredytowemu.'); err(f, '');
+      act('finance', 'offer_finance', { job: el.job.value, income: el.income.value, own: el.own.value }); f.hidden = true;
+      ok('finance', 'Przekazaliśmy zgłoszenie. Doradca kredytowy zadzwoni i powie, jakie dokumenty przygotować.'); });
+
+    // terminy rozmowy: 5 najbliższych dni roboczych, w tym pora wieczorna (tylko 36% leadów przychodzi w godzinach pracy)
+    const days = $('[data-days]'), times = $('[data-times]'); let day = '', time = '';
+    const dd = new Date(); let n = 0;
+    while (n < 5) { dd.setDate(dd.getDate() + 1); if (dd.getDay() % 6 === 0) continue; n++; const lab = dd.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+      days.insertAdjacentHTML('beforeend', `<button type="button" class="slot rounded-xl border-2 border-navy/15 px-3 py-2 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100" data-day="${lab}" aria-pressed="false">${lab}</button>`); }
+    ['9:00', '12:00', '15:00', '18:30'].forEach((t) => times.insertAdjacentHTML('beforeend', `<button type="button" class="slot rounded-xl border-2 border-navy/15 px-3 py-2 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100" data-time="${t}" aria-pressed="false">${t}</button>`));
+    $('[data-form="meeting"]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.slot'); if (!b) return;
+      const isDay = !!b.dataset.day; (isDay ? days : times).querySelectorAll('.slot').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (isDay) day = b.dataset.day!; else time = b.dataset.time!; });
+    $<HTMLFormElement>('[data-form="meeting"]').addEventListener('submit', (e) => { e.preventDefault(); const f = e.target as HTMLFormElement;
+      if (!day || !time) return err(f, 'Wybierz dzień i godzinę.'); err(f, '');
+      act('meeting', 'offer_meeting', { day, time }, `${day}, ${time}`); f.hidden = true; ok('meeting', `Zapisane: ${day}, godz. ${time}. Potwierdzimy termin SMS-em.`); });
+    track('offer_open', { variant, lead_grade: s.grade });
+    crm();
+  }
+</script>

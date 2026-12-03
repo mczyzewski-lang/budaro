@@ -3,7 +3,7 @@
 // sheet: na telefonie wysuwa się od dołu nad zamazaną ofertą (konfigurator).
 const { what = 'Oferta', sheet = false, title = `${what} jest dostępna po kodzie SMS`, lead = 'Wpisz numer telefonu. Wyślemy 4-cyfrowy kod, który odblokuje ceny wszystkich pakietów.', cta = 'Odblokuj ofertę' } = Astro.props;
 ---
-<dialog data-sms-modal class:list={['overflow-y-auto p-0 shadow-2xl', sheet ? 'mx-auto mb-0 mt-auto w-full max-w-full rounded-t-3xl backdrop:bg-navy/25 sm:m-auto sm:w-[min(92vw,30rem)] sm:rounded-3xl' : 'm-auto w-[min(92vw,30rem)] rounded-3xl backdrop:bg-navy/70']}>
+<dialog data-sms-modal class:list={['overflow-y-auto p-0 shadow-2xl', sheet && 'sms-sheet', sheet ? 'mx-auto mb-0 mt-auto w-full max-w-full rounded-t-3xl backdrop:bg-navy/25 sm:m-auto sm:w-[min(92vw,30rem)] sm:rounded-3xl' : 'm-auto w-[min(92vw,30rem)] rounded-3xl backdrop:bg-navy/70']}>
   <div class:list={[sheet ? 'p-5 pb-6 sm:p-8' : 'p-6 sm:p-8']}>
     {sheet
       ? <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-navy/15 sm:hidden"></div>
@@ -26,6 +26,9 @@ const { what = 'Oferta', sheet = false, title = `${what} jest dostępna po kodzi
 </dialog>
 
 <style is:global>
+  @keyframes sms-up { from { transform: translateY(100%); } to { transform: none; } }
+  dialog.sms-sheet[open] { animation: sms-up .38s cubic-bezier(.2,.8,.2,1) both; }
+  @media (prefers-reduced-motion: reduce) { dialog.sms-sheet[open] { animation: none; } }
   dialog[data-sms-modal].kb [data-sms-lead] { display: none; }
   dialog[data-sms-modal].kb h2 { font-size: 1.15rem; }
 </style>

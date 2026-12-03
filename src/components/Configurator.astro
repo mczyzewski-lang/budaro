@@ -148,7 +148,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   <section data-s="4" class="wrap max-w-3xl py-4 sm:py-8" hidden>
     <div class="relative">
       <div data-o-body data-locked class="transition data-[locked]:pointer-events-none data-[locked]:select-none data-[locked]:blur-[7px]"></div>
-      <button type="button" data-o-unlock class="btn-primary absolute left-1/2 top-40 w-[min(92%,24rem)] -translate-x-1/2 shadow-2xl">Przypisz ofertę do numeru telefonu</button>
+      <div data-o-loading class="absolute left-1/2 top-40 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-sm font-bold text-navy shadow-lg"><span class="h-4 w-4 animate-spin rounded-full border-2 border-navy/20 border-t-ember"></span>Przygotowuję Twoją ofertę…</div>
+      <button type="button" data-o-unlock hidden class="absolute left-1/2 top-40 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-navy/10 bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow-md"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Oferta odsłoni się po wpisaniu kodu SMS</button>
     </div>
     <p class="mt-4 pb-36 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
     <div data-o-actions hidden class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl">
@@ -180,7 +181,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       <div data-plot-done hidden class="mt-5 rounded-2xl bg-emerald-50 p-5 text-navy"><p class="text-xl font-extrabold">Zamówienie przyjęte</p><p class="mt-1 text-ink">Link do płatności wyślemy SMS-em i e-mailem. Po wpłacie zaczynamy analizę, a {site.plotCheck.price} zł odliczymy od ceny domu.</p></div>
     </div>
   </dialog>
-  <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy 4-cyfrowy kod SMS. Po jego wpisaniu oferta z cenami jest Twoja: zobaczysz ją tutaj i pobierzesz jako PDF." cta="Przypisz i pokaż ofertę" />
+  <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy Ci 4-cyfrowy kod SMS." cta="Przypisz i pokaż ofertę" />
   <div data-pdf-root aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:794px"></div>
 </div>
 
@@ -352,13 +353,14 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     let who = { name: '', email: '', hp: '' };
     const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
       onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo);
-        st.name = d.name; offer(); go(4); return res.eventId; }, // oferta od razu, ale zamazana do czasu kodu SMS
+        st.name = d.name; offer(); go(4); $('[data-o-loading]').hidden = false; $('[data-o-unlock]').hidden = true; setTimeout(() => { $('[data-o-loading]').hidden = true; if ($('[data-o-body]').hasAttribute('data-locked')) $('[data-o-unlock]').hidden = false; }, 1700); return res.eventId; }, // oferta od razu, ale zamazana do czasu kodu SMS
       onPhone: async (phone) => { await sendLead(lead(who.name, who.email, phone, who.hp)); },
+      modalDelay: 1700,
       onVerified: (token, name) => {
         root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name;
         const m = st.model!, s = score();
         saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
-        $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
+        $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-loading]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
       },
     });
 

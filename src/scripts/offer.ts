@@ -24,6 +24,8 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
   onContact: (d: { name: string; email: string; hp: string }) => Promise<string | null>;
   onPhone: (phone: string) => void | Promise<void>;
   onVerified: (token: string, name: string) => void;
+  /** opóźnienie otwarcia okna SMS w ms (np. żeby najpierw pokazać wczytującą się ofertę) */
+  modalDelay?: number;
 }) {
   const f = form.elements as any, modal = root.querySelector<HTMLDialogElement>('[data-sms-modal]')!;
   const wrap = form.querySelector<HTMLElement>('[data-consent-wrap]')!, errEl = form.querySelector<HTMLElement>('[data-err]')!;
@@ -43,7 +45,7 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
     const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!, label = btn.textContent; btn.disabled = true; btn.textContent = 'Chwila…';
     const id = await opts.onContact({ name, email, hp: f.company_site.value }); btn.disabled = false; btn.textContent = label;
     if (!id) return err('Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: +48 736 441 555.');
-    leadId = id; track('contact_step_done'); modal.showModal(); setTimeout(() => phoneIn.focus(), 60);
+    leadId = id; track('contact_step_done'); setTimeout(() => { if (!modal.open) modal.showModal(); setTimeout(() => phoneIn.focus(), 350); }, opts.modalDelay ?? 0);
   });
   // okno SMS
   const phoneIn = modal.querySelector<HTMLInputElement>('[data-sms-phone-input]')!, send = modal.querySelector<HTMLButtonElement>('[data-sms-send]')!;

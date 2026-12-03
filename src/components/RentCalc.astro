@@ -1,6 +1,6 @@
 ---
 import { site } from '../data/site';
-const { href = '/wycena/' } = Astro.props;
+const { href = '/wycena/', cta = 'Sprawdź cenę swojego domu' } = Astro.props;
 const diff = site.traditionalMonths - site.ourMonths;
 ---
 <section class="section">
@@ -20,7 +20,7 @@ const diff = site.traditionalMonths - site.ourMonths;
         <p class="text-sm font-semibold text-navy">czynszu, którego nie zapłacisz</p>
       </div>
       <p class="mt-3 text-xs text-mute">Założenie: {site.traditionalMonths} miesięcy budowy tradycyjnej wobec {site.ourMonths} miesięcy u nas. Twoja sytuacja może być inna.</p>
-      <a href={href} class="btn-primary mt-5 w-full">Sprawdź cenę swojego domu →</a>
+      <a href={href} class="btn-primary mt-5 w-full">{cta} →</a>
     </div>
   </div>
 </section>

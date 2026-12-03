@@ -17,7 +17,6 @@ const own = ['do 50 tys. zł', '50–100 tys. zł', '100–200 tys. zł', 'powy�
 const plotPaid = ['Analiza planu miejscowego albo wniosek o warunki zabudowy pod wybrany dom', 'Sprawdzenie dojazdu dla transportu i dźwigu', 'Wstępne usytuowanie domu na działce (szkic)', 'Lista przyłączy i formalności do załatwienia', `Raport PDF i 15 minut omówienia, do ${site.plotCheck.days} dni roboczych`];
 ---
 <div class="offer" data-variant={variant} data-quiz={quizUrl} data-default="modern-heaven-63" data-earliest={site.earliestHandover} data-valid={site.offerValidDays} data-deposit={site.deposit}>
-  <p data-demo hidden class="bg-sun px-4 py-2 text-center text-xs font-bold text-navy">Podgląd z przykładowymi danymi. <a href={quizUrl} class="underline">Przejdź quiz</a>, żeby zobaczyć ofertę dla własnych odpowiedzi.</p>
 
   <section class="bg-gradient-to-b from-sun-100/60 to-white"><div class="wrap py-8 sm:py-12">
     <p class="chip">🔓 Oferta odblokowana · numer potwierdzony kodem SMS</p>
@@ -177,7 +176,6 @@ const plotPaid = ['Analiza planu miejscowego albo wniosek o warunki zabudowy pod
       st = { variant, name: 'Jan', model: root.dataset.default!, grade: 'A', score: variant === 'gpt' ? 95 : 85, constraint: 'brak', demo: true, returning: false, leadEventId: 'demo', token: 'demo',
         parts: variant === 'gpt' ? [['Działka', '25 / 25'], ['Termin', '20 / 25'], ['Budżet', '30 / 30'], ['Finansowanie', '20 / 20']] : [['Etap', '30 / 30'], ['Działka', '20 / 20'], ['Termin umowy', '15 / 20'], ['Finansowanie', '20 / 20'], ['Status działki', '0 / 10']],
         answers: { plot: 'own', plotstatus: 'unknown', decision: '3-6', start: '3-6', budget: 'ready', finance: 'cash' } } as OfferState;
-      $('[data-demo]').hidden = false;
     }
     const s = st!, a = s.answers;
     $('[data-name]').textContent = s.name;

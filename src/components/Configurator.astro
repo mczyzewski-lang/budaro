@@ -137,6 +137,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       <button type="button" data-skip class="mt-3 w-full text-sm font-semibold text-mute underline">Pomiń</button>
     </form>
     <form data-q="contact" hidden novalidate>
+      <p class="q-done mb-4 flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-base font-extrabold text-navy ring-1 ring-emerald-600/20"><span class="q-done-ic flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Gotowe, zebraliśmy Twoje odpowiedzi</p>
       <h2 class="text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
       <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Ofertę zobaczysz zaraz po kliknięciu.</p>
       <ContactFields consent={consent} id="cf" submitLabel="Pokaż moją ofertę" />
@@ -194,7 +195,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   @keyframes q-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
   .cfg .q-in { animation: q-in .28s ease-out both; } .cfg .q-back { animation: q-back .28s ease-out both; }
   .cfg [data-s="3"] { overflow-x: clip; }
-  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back { animation: none; } }
+  @keyframes q-pop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: none; } }
+  .cfg .q-in .q-done-ic { animation: q-pop .45s .2s ease-out both; }
+  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back, .cfg .q-in .q-done-ic { animation: none; } }
   @media (max-width: 639px) { .cfg .step:not([aria-current="step"]) .lab { display: none; } }
 </style>
 

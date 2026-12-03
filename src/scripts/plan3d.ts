@@ -234,7 +234,9 @@ function build(f: Floor, tex: { wood: THREE.Texture; tile: THREE.Texture }) {
   const piece = (side: 'N' | 'S' | 'W' | 'E', a: number, b: number, y0: number, h: number, cap = true) => {
     if (b - a < 0.01 || h <= 0) return;
     const r = (i: number, o: number): R4 => side === 'N' ? [a, i, b, o] : side === 'S' ? [a, D - o, b, D - i] : side === 'W' ? [i, a, o, b] : [W - o, a, W - i, b];
-    k.box(...r(C, T), h, m.wall, y0); k.box(...r(0, C), h, m.clad, y0); if (cap) k.box(...r(0, T), 0.025, m.cap, y0 + h, false);
+    const len = side === 'N' || side === 'S' ? W : D, a0 = a, b0 = b;
+    // tynk cofnięty w narożnikach, żeby nie pokrywał się z deską sąsiedniej ściany (migotanie krawędzi)
+    a = Math.max(a0, C + 0.002); b = Math.min(b0, len - C - 0.002); k.box(...r(C, T), h, m.wall, y0); a = a0; b = b0; k.box(...r(0, C), h, m.clad, y0); if (cap) k.box(...r(0, T), 0.025, m.cap, y0 + h, false);
   };
   (['N', 'S', 'W', 'E'] as const).forEach((side) => {
     const len = side === 'N' || side === 'S' ? W : D, ops = [...(f.openings[side] ?? [])].sort((p, q) => p.a - q.a); let at = 0;
@@ -260,7 +262,7 @@ function signBoard(days: number) {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const draw = (logo?: HTMLImageElement) => {
     x.fillStyle = '#fdc231'; x.fillRect(0, 0, 1024, 640); x.strokeStyle = '#0b162a'; x.lineWidth = 18; x.strokeRect(26, 26, 972, 588);
-    x.fillStyle = '#0b162a'; x.textAlign = 'center'; x.font = '800 104px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(`Tu w ${days} dni buduje`, 512, 250);
+    x.fillStyle = '#0b162a'; x.textAlign = 'center'; x.font = '800 80px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(`Tu w ${days} dni buduje`, 512, 240);
     if (logo) { const w = 620, h = (w * logo.height) / logo.width; x.drawImage(logo, 512 - w / 2, 330, w, h); } else { x.font = '800 150px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText('Budaro.pl', 512, 480); }
     tex.needsUpdate = true;
   };
@@ -277,7 +279,7 @@ export function mountPlan3d(host: HTMLElement, start = 0, days = 90) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement); Object.assign(renderer.domElement.style, { touchAction: 'pan-y', width: '100%', height: '100%', display: 'block', cursor: 'grab' });
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 80);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
   scene.add(new THREE.HemisphereLight(0xfff6e6, 0xd9cdb8, 0.55));
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.4); sun.position.set(-7, 13, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 5;

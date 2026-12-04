@@ -71,7 +71,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     <div class="-mx-2 mt-2 sm:mx-0 sm:mt-4">
       <div class="px-2 pt-2 sm:px-3 sm:pt-3"><div class="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-white/60 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
       <div class="flex items-center justify-between gap-2 px-3 pt-2.5 sm:px-4">
-        <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['3d', '3D'], ['2d', 'Rzut 2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="rounded-full px-3.5 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
+        <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['plan', 'Z góry'], ['3d', '3D'], ['2d', '2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
         <div class="flex gap-1.5" data-floors></div>
       </div>
       <div data-3d class="h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px]"></div>
@@ -220,7 +220,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', gross = (n: number) => n * (1 + cfg.vat);
     const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
     const st: { step: number; model?: M; vi?: number; a: Record<string, string>; name: string; max: number } = { step: 1, a: {}, name: '', max: 1 };
-    let viewer: { view: (v: any) => void; layout: (i: number) => void; dispose: () => void } | null = null, v3 = 0;
+    let viewer: { view: (v: any) => void; layout: (i: number) => void; top: (on: boolean) => void; dispose: () => void } | null = null, v3 = 0;
 
     const hashes = ['projekt', 'uklad', 'pytania', 'oferta']; let popping = false;
     function go(n: number) {
@@ -239,7 +239,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.6 });
     root.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
 
-    let mode: '3d' | '2d' = '3d', floor = 0;
+    let mode: 'plan' | '3d' | '2d' = 'plan', floor = 0;
     const roomsTab = (v: V) => { const n = parseInt(v.rooms, 10); return Number.isFinite(n) ? [String(n), n === 1 ? 'pokój' : n < 5 ? 'pokoje' : 'pokoi'] : ['–', /antresol/.test(v.rooms) ? 'antresola' : v.rooms]; };
     function layouts() {
       const m = st.model!, box = $('[data-3d-versions]');
@@ -250,16 +250,16 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     }
     // jeden widok: model 3D albo rzut 2D wybranej wersji i kondygnacji
     async function render2() {
-      const v = st.model!.variants[v3], labels = mode === '3d' ? ['Parter', 'Poddasze'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
+      const v = st.model!.variants[v3], labels = mode !== '2d' ? ['Parter', 'Poddasze'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
       if (floor >= Math.max(1, labels.length)) floor = 0;
       root!.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.mode === mode)));
       $('[data-floors]').innerHTML = labels.map((l, i) => `<button type="button" data-floor="${i}" aria-pressed="${i === floor}" class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${esc(l)}</button>`).join('');
-      $('[data-3d]').hidden = mode !== '3d'; $('[data-2d]').hidden = mode !== '2d';
+      $('[data-3d]').hidden = mode === '2d'; $('[data-2d]').hidden = mode !== '2d';
       $('[data-3d-pick]').textContent = st.model!.variants.length > 1 ? `Wybierz tę wersję układu (nr ${v3 + 1})` : 'Wybierz ten układ';
       if (mode === '2d') { if (viewer) { viewer.dispose(); viewer = null; } const p = v.plans[Math.min(floor, v.plans.length - 1)], im = $<HTMLImageElement>('[data-2d-img]'); im.src = p.url; im.alt = `${v.name}: ${p.label}`; return; }
-      if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step !== 2 || mode !== '3d' || viewer) return; viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
+      if (!viewer) { const { mountPlan3d } = await import('../scripts/plan3d'); if (st.step !== 2 || mode === '2d' || viewer) return; viewer = mountPlan3d($('[data-3d]'), v3, cfg.days); }
       else viewer.layout(v3);
-      viewer.view(floor ? 'poddasze' : 'parter');
+      viewer.top(mode === 'plan'); viewer.view(floor ? 'poddasze' : 'parter');
     }
     // te same pytania co w quizie v3 (bez wyboru domu, bo dom jest już wybrany)
     const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
@@ -323,7 +323,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       const pr = t.closest<HTMLElement>('[data-project]');
-      if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; floor = 0; mode = st.model.variants[0].has3d ? '3d' : '2d'; go(2); layouts(); return; }
+      if (pr) { st.model = models.find((m) => m.slug === pr.dataset.project)!; st.vi = undefined; v3 = 0; floor = 0; mode = st.model.variants[0].has3d ? 'plan' : '2d'; go(2); layouts(); return; }
       const la = t.closest<HTMLElement>('[data-layout]');
       if (la) { st.vi = Number(la.dataset.layout); go(3); showQ('facade'); return; }
       const g = t.closest<HTMLElement>('[data-go]');
@@ -331,7 +331,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const tv = t.closest<HTMLElement>('[data-3d-v]');
       if (tv) { v3 = Number(tv.dataset['3dV']); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); render2(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
       const md = t.closest<HTMLElement>('[data-mode]');
-      if (md) { mode = md.dataset.mode as '3d' | '2d'; render2(); track('configurator_view_mode', { mode }); return; }
+      if (md) { mode = md.dataset.mode as 'plan' | '3d' | '2d'; render2(); track('configurator_view_mode', { mode }); return; }
       const fl = t.closest<HTMLElement>('[data-floor]');
       if (fl) { floor = Number(fl.dataset.floor); render2(); return; }
       if (t.closest('[data-o-unlock]')) { root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.showModal(); return; }
@@ -358,7 +358,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     }
     // wejście z landingu z wybranym domem (?p=slug): od razu krok „Układ”
     const pre = models.find((m) => m.slug === new URLSearchParams(location.search).get('p'));
-    if (pre) { st.model = pre; mode = pre.variants[0].has3d ? '3d' : '2d'; history.replaceState({ n: 1 }, '', location.pathname + '#projekt'); go(2); layouts(); }
+    if (pre) { st.model = pre; mode = pre.variants[0].has3d ? 'plan' : '2d'; history.replaceState({ n: 1 }, '', location.pathname + '#projekt'); go(2); layouts(); }
     function score() {
       const a = st.a, parts: [string, number, number][] = [
         ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],

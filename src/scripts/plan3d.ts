@@ -210,11 +210,11 @@ export const LAYOUTS: Layout[] = [V1, rightStairs(2), rightStairs(3), V4];
 
 function label(text: string, sub?: string) {
   const c = document.createElement('canvas'), s = 3; c.width = 300 * s; c.height = (sub ? 92 : 62) * s; const x = c.getContext('2d')!; x.scale(s, s);
-  x.font = '800 26px Manrope, "Manrope Variable", system-ui, sans-serif'; const w1 = x.measureText(text).width; x.font = '600 20px Manrope, "Manrope Variable", system-ui, sans-serif'; const w2 = sub ? x.measureText(sub).width : 0;
+  x.font = '800 24px Manrope, "Manrope Variable", system-ui, sans-serif'; const w1 = x.measureText(text).width; x.font = '800 28px Manrope, "Manrope Variable", system-ui, sans-serif'; const w2 = sub ? x.measureText(sub).width : 0;
   const w = Math.max(w1, w2) + 36, h = sub ? 78 : 50, px = (300 - w) / 2, py = 6;
   x.shadowColor = 'rgba(11,22,42,.25)'; x.shadowBlur = 10; x.shadowOffsetY = 3; x.fillStyle = 'rgba(255,255,255,.96)'; x.beginPath(); x.roundRect(px, py, w, h, 16); x.fill(); x.shadowColor = 'transparent';
-  x.textAlign = 'center'; x.fillStyle = '#0b162a'; x.font = '800 26px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(text, 150, py + 33);
-  if (sub) { x.fillStyle = '#e8502f'; x.font = '700 20px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(sub, 150, py + 62); }
+  x.textAlign = 'center'; x.fillStyle = '#0b162a'; x.font = '800 24px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(text, 150, py + (sub ? 30 : 33));
+  if (sub) { x.fillStyle = '#cf3f20'; x.font = '800 28px Manrope, "Manrope Variable", system-ui, sans-serif'; x.fillText(sub, 150, py + 63); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(1.95, sub ? 0.6 : 0.4, 1); sp.renderOrder = 10; sp.name = 'label'; return sp;
 }
@@ -303,23 +303,30 @@ export function mountPlan3d(host: HTMLElement, start = 0, days = 90) {
 
   // płynne przejścia: docelowe położenie piętra, celu kamery i odległości
   type View = 'parter' | 'poddasze' | 'oba';
-  let cur: View = 'parter', moving = true, lift = 0, liftTo = 0, aspect = 1;
-  const tTarget = new THREE.Vector3(0, 0.5, 0), dir = new THREE.Vector3(-0.62, 0.86, 0.8).normalize();
+  let cur: View = 'parter', moving = true, lift = 0, liftTo = 0, aspect = 1, flat = false;
+  const tTarget = new THREE.Vector3(0, 0.5, 0), dir3 = new THREE.Vector3(-0.62, 0.86, 0.8).normalize(), dirTop = new THREE.Vector3(-0.03, 1, 0).normalize(), tan = Math.tan((16 * Math.PI) / 180);
+  let dir = dir3;
   // im węższy kadr, tym dalej kamera, żeby makieta mieściła się w całości
-  const dist = (v: View) => (v === 'oba' ? 16.8 : 13.6) * Math.sqrt(Math.max(1, 1.95 / aspect)) * (host.clientWidth > 900 ? 1.32 : 1); // desktop: zapas na obrót po przekątnej
+  // widok z góry: dłuższy bok domu poziomo, kadr liczony tak, żeby cały rzut mieścił się z marginesem
+  const dist = (v: View) => flat ? Math.max((W / 2 + 0.9) / tan, (D / 2 + 0.5) / (tan * aspect)) + H : (v === 'oba' ? 16.8 : 13.6) * Math.sqrt(Math.max(1, 1.95 / aspect)) * (host.clientWidth > 900 ? 1.32 : 1); // desktop: zapas na obrót po przekątnej
   function view(v: View, instant = false) {
     cur = v; parter.visible = v !== 'poddasze'; poddasze.visible = v !== 'parter'; liftTo = v === 'oba' ? 3.4 : 0; if (v === 'poddasze') lift = 0;
     parter.traverse((o) => { if (o.name === 'label') o.visible = v !== 'oba'; });
-    tTarget.set(0, v === 'oba' ? 2.0 : host.clientWidth > 900 ? -0.4 : 0.5, 0); moving = true;
+    tTarget.set(0, flat ? 0 : v === 'oba' ? 2.0 : host.clientWidth > 900 ? -0.4 : 0.5, 0); moving = true;
     if (instant) { lift = liftTo; ctl.target.copy(tTarget); cam.position.copy(tTarget).addScaledVector(dir, dist(v)); }
   }
-  const labelScale = () => { const k = host.clientWidth < 520 ? 1.45 : 1; scene.traverse((o) => { if (o.name === 'label') { const sub = (o as THREE.Sprite).scale.y / (o as THREE.Sprite).scale.x > 0.25; o.scale.set(1.95 * k, (sub ? 0.6 : 0.4) * k, 1); } }); };
+  const labelScale = () => { const k = (host.clientWidth < 520 ? 1.45 : 1) * (flat ? (host.clientWidth < 520 ? 1.12 : 1.5) : 1); scene.traverse((o) => { if (o.name === 'label') { const sub = (o as THREE.Sprite).scale.y / (o as THREE.Sprite).scale.x > 0.25; o.scale.set(1.95 * k, (sub ? 0.6 : 0.4) * k, 1); } }); };
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); aspect = w / h; labelScale(); cam.aspect = aspect; cam.updateProjectionMatrix(); if (moving) cam.position.copy(ctl.target).addScaledVector(cam.position.clone().sub(ctl.target).normalize(), dist(cur)); };
   /** podmienia układ: stara makieta znika, nowa wysuwa się w tym samym kadrze */
   function layout(i: number) {
     scene.remove(parter, poddasze); free(parter); free(poddasze);
     parter = build(LAYOUTS[i].parter, tex); poddasze = build(LAYOUTS[i].poddasze, tex); scene.add(parter, poddasze);
     labelScale(); view(cur); poddasze.position.y = cur === 'poddasze' ? 0 : lift; intro = 0;
+  }
+  /** widok z góry bez obracania (czytelny jak rzut) albo swobodna makieta 3D */
+  function top(on: boolean) {
+    if (on === flat) return; flat = on; dir = on ? dirTop : dir3; ctl.enabled = !on; ctl.autoRotate = !on; ctl.minPolarAngle = on ? 0 : 0.2;
+    renderer.domElement.style.cursor = on ? 'default' : 'grab'; labelScale(); view(cur, true);
   }
   const ro = new ResizeObserver(size); ro.observe(host); size(); view('parter', true);
   // wejście: makieta wysuwa się z dołu
@@ -333,5 +340,5 @@ export function mountPlan3d(host: HTMLElement, start = 0, days = 90) {
     ctl.update(); renderer.render(scene, cam); raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
-  return { view, layout, dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); ctl.dispose(); pm.dispose(); renderer.dispose(); renderer.domElement.remove(); } };
+  return { view, layout, top, dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); ctl.dispose(); pm.dispose(); renderer.dispose(); renderer.domElement.remove(); } };
 }

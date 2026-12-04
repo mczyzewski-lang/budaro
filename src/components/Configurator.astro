@@ -72,7 +72,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       <div class="px-2 pt-2 sm:px-3 sm:pt-3"><div class="-mx-2 overflow-x-auto px-2 [scrollbar-width:none]"><div class="grid grid-flow-col auto-cols-[calc((100%-1.125rem)/4)] gap-1.5 rounded-2xl bg-white/60 p-1" role="tablist" aria-label="Wersja układu" data-3d-versions></div></div></div>
       <div class="flex items-center justify-between gap-2 px-3 pt-2.5 sm:px-4">
         <div class="flex rounded-full bg-navy/5 p-0.5" data-modes>{[['plan', 'Z góry'], ['3d', '3D'], ['2d', '2D']].map(([k, l]) => <button type="button" data-mode={k} aria-pressed="false" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">{l}</button>)}</div>
-        <div class="flex gap-1.5" data-floors></div>
+        <div class="flex rounded-full bg-navy/5 p-0.5 empty:hidden" data-floors></div>
       </div>
       <div data-3d class="h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px]"></div>
       <div data-2d hidden class="flex h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px] items-center justify-center p-3"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /></div>
@@ -253,7 +253,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const v = st.model!.variants[v3], labels = mode !== '2d' ? ['Parter', 'Poddasze'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
       if (floor >= Math.max(1, labels.length)) floor = 0;
       root!.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.mode === mode)));
-      $('[data-floors]').innerHTML = labels.map((l, i) => `<button type="button" data-floor="${i}" aria-pressed="${i === floor}" class="rounded-full border-2 border-navy/15 bg-white px-3 py-1 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${esc(l)}</button>`).join('');
+      $('[data-floors]').innerHTML = labels.map((l, i) => `<button type="button" data-floor="${i}" aria-pressed="${i === floor}" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">${esc(l)}</button>`).join('');
       $('[data-3d]').hidden = mode === '2d'; $('[data-2d]').hidden = mode !== '2d';
       $('[data-3d-pick]').textContent = st.model!.variants.length > 1 ? `Wybierz tę wersję układu (nr ${v3 + 1})` : 'Wybierz ten układ';
       if (mode === '2d') { if (viewer) { viewer.dispose(); viewer = null; } const p = v.plans[Math.min(floor, v.plans.length - 1)], im = $<HTMLImageElement>('[data-2d-img]'); im.src = p.url; im.alt = `${v.name}: ${p.label}`; return; }

@@ -76,7 +76,12 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <div class="flex rounded-full bg-navy/5 p-0.5 empty:hidden" data-floors></div>
       </div>
       <div data-3d class="h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px]"></div>
-      <div data-2d hidden class="flex h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px] items-center justify-center p-3"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /></div>
+      <div data-2d hidden class="flex h-[43svh] max-h-[520px] min-h-[250px] w-full lg:h-[calc(100svh-450px)] lg:max-h-[780px] lg:min-h-[420px] items-center justify-center p-3"><button type="button" data-zoom-open class="relative flex h-full w-full cursor-zoom-in items-center justify-center" aria-label="Powiększ rzut"><img data-2d-img alt="" class="max-h-full max-w-full rounded-xl bg-white object-contain" /><span class="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-navy/90 px-3 py-1.5 text-xs font-bold text-white"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Powiększ</span></button></div>
+      <dialog data-zoom class="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0">
+        <div data-zoom-scroll class="h-full w-full overflow-auto overscroll-contain"><img data-zoom-img alt="" class="block max-w-none cursor-zoom-in" /></div>
+        <button type="button" data-zoom-close class="fixed right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-2xl font-bold text-white shadow-lg" aria-label="Zamknij">×</button>
+        <p class="pointer-events-none fixed inset-x-0 bottom-3 mx-auto w-max max-w-[92vw] rounded-full bg-navy/90 px-4 py-2 text-xs font-bold text-white">Kliknij rzut, aby przybliżyć · przesuwaj, aby oglądać</p>
+      </dialog>
     </div>
     </div>
     <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl"><button type="button" data-3d-pick class="btn-primary w-full !py-3.5"></button><p class="mt-1.5 text-center text-xs text-mute">Układ możesz jeszcze zmienić przed podpisaniem umowy. <button type="button" data-go="1" class="font-semibold underline">Zmień projekt</button></p></div></div>
@@ -331,6 +336,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       if (g && !(g as HTMLButtonElement).disabled) { const n = Number(g.dataset.go); go(n); if (n === 2) layouts(); if (n === 3) showQ(q); return; }
       const tv = t.closest<HTMLElement>('[data-3d-v]');
       if (tv) { v3 = Number(tv.dataset['3dV']); root!.querySelectorAll('[data-3d-v]').forEach((b) => b.setAttribute('aria-pressed', String(b === tv))); render2(); track('configurator_3d_version', { layout: v3 + 1 }); return; }
+      if (t.closest('[data-zoom-open]')) { const im = $<HTMLImageElement>('[data-2d-img]'); zBig = false; zimg.alt = im.alt; zoom.showModal(); zimg.src === im.src ? zFit() : (zimg.src = im.src); track('configurator_plan_zoom'); return; }
+      if (t.closest('[data-zoom-close]')) { zoom.close(); return; }
+      if (t.closest('[data-zoom-img]')) { zBig = !zBig; zFit(); return; }
       const md = t.closest<HTMLElement>('[data-mode]');
       if (md) { mode = md.dataset.mode as 'plan' | '3d' | '2d'; render2(); track('configurator_view_mode', { mode }); return; }
       const fl = t.closest<HTMLElement>('[data-floor]');
@@ -349,6 +357,15 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     });
 
     // punktacja jak w quizie v3: etap 30, działka 20, termin umowy 20, finansowanie 20, status działki 10
+    // powiększenie rzutu 2D: pełny ekran, rzut wypełnia dłuższy bok, dotknięcie dodaje zbliżenie
+    const zoom = $<HTMLDialogElement>('[data-zoom]'), zimg = $<HTMLImageElement>('[data-zoom-img]'), zscroll = $('[data-zoom-scroll]'); let zBig = false;
+    const zFit = () => {
+      const iw = zimg.naturalWidth, ih = zimg.naturalHeight, vw = zscroll.clientWidth, vh = zscroll.clientHeight; if (!iw || !vw) return;
+      const fit = Math.min(vw / iw, vh / ih), cover = Math.max(vw / iw, vh / ih), k = (cover <= fit * 1.5 ? cover : fit) * (zBig ? 1.8 : 1), w = iw * k, h = ih * k;
+      zimg.style.width = w + 'px'; zimg.style.height = h + 'px'; zimg.style.margin = `${Math.max(0, (vh - h) / 2)}px ${Math.max(0, (vw - w) / 2)}px`;
+      zimg.style.cursor = zBig ? 'zoom-out' : 'zoom-in'; zscroll.scrollLeft = (w - vw) / 2; zscroll.scrollTop = (h - vh) / 2;
+    };
+    zimg.addEventListener('load', zFit); window.addEventListener('resize', () => zoom.open && zFit());
     const plotModal = $<HTMLDialogElement>('[data-plot-modal]'); keepInView(root); keepInView(plotModal);
     // zamówienie analizy: z operatorem płatności przechodzimy do płatności, bez niego zamówienie trafia do CRM
     async function buyPlot() {

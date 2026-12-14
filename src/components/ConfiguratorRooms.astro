@@ -90,7 +90,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
         <button type="button" data-r-no class="flex items-center justify-center gap-2 rounded-2xl border-2 border-navy/20 bg-white py-3.5 text-base font-extrabold text-navy active:scale-[.98]"><span class="text-xl leading-none text-red-600">✕</span>Odrzuć</button>
         <button type="button" data-r-yes class="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-base font-extrabold text-white shadow-lg active:scale-[.98]"><span class="text-xl leading-none">✓</span>Pasuje mi</button>
       </div>
-      <p class="mt-1.5 flex items-center justify-between text-xs text-mute"><button type="button" data-r-undo class="font-semibold underline disabled:opacity-0" disabled>← Cofnij</button><span>Nic nie tracisz: odrzucone układy pokażemy na rozmowie, jeśli zechcesz.</span></p>
+      <p class="mt-1.5 flex items-center justify-between text-xs text-mute"><button type="button" data-r-undo class="font-semibold underline disabled:opacity-0" disabled>← Cofnij</button><span data-r-count class="font-bold text-navy"></span></p>
     </div></div>
     <dialog data-zoom class="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0">
       <div data-zoom-scroll class="h-full w-full overflow-auto overscroll-contain"><img data-zoom-img alt="" class="block max-w-none" /></div>
@@ -197,7 +197,12 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
   @keyframes q-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
   .cfg .q-in { animation: q-in .28s ease-out both; } .cfg .q-back { animation: q-back .28s ease-out both; }
   .cfg [data-s="3"], .cfg [data-s="2"] { overflow-x: clip; }
-  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back { animation: none; } }
+  @keyframes r-pop { from { opacity: 0; transform: translateY(-26px) scale(.6); } to { opacity: 1; transform: none; } }
+  .cfg .r-tile { animation: r-pop .42s cubic-bezier(.2,.9,.3,1.2) both; transition: opacity .35s; }
+  .cfg .r-grid { transition: transform .75s cubic-bezier(.6,0,.2,1); will-change: transform; }
+  .cfg .r-zoom .r-tile:not(:first-child), .cfg .r-zoom ~ * , .cfg .r-out { opacity: 0; transition: opacity .35s; }
+  .cfg .r-tile:first-child { transition: box-shadow .3s; } .cfg .r-pick .r-tile:first-child { box-shadow: 0 0 0 3px #e8502f; }
+  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back, .cfg .r-tile { animation: none; } .cfg .r-grid { transition: none; } }
   @media (max-width: 639px) { .cfg .step:not([aria-current="step"]) .lab { display: none; } }
 </style>
 
@@ -250,12 +255,33 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       const groups = new Map<string, Card>();
       matching().forEach((it) => { const k = it.m.slug + sig(it); groups.get(k)?.items.push(it) ?? groups.set(k, { m: it.m, items: [it], floor: 'parter' }); });
       st.pass = 'parter'; st.queue = [...groups.values()]; st.idx = 0; st.votes = []; st.okParter = []; st.final = [];
-      go(2); card();
+      go(2); intro();
+    }
+    // widok „z góry”: wszystkie układy naraz, potem zbliżenie na pierwszy; widać, ile jest wybierania i po co
+    let introRun = 0;
+    function intro() {
+      const run = ++introRun, n = st.queue.length, up = st.pass === 'poddasze', box = $('[data-r-card]'), cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+      $('[data-r-empty]').hidden = true; $('[data-r-bar]').hidden = true;
+      if (n < 2) return card();
+      box.innerHTML = `<div class="r-intro cursor-pointer pt-2">
+        <div class="r-head text-center transition-opacity duration-300"><p class="eyebrow">${up ? 'Krok 2 z 2: piętro' : 'Krok 1 z 2: parter'}</p><h2 class="mt-1 text-2xl leading-tight sm:text-4xl">${up ? `Zostało ${n} ${pl(n, 'układ', 'układy', 'układów')} piętra` : `Mamy ${n} ${pl(n, 'układ', 'układy', 'układów')} dla Ciebie`}</h2>
+          <p class="mx-auto mt-2 max-w-md text-base text-ink">${up ? 'To piętra domów, których parter Ci pasuje. Zaznacz te, które Ci odpowiadają.' : 'Obejrzyj je po kolei i zaznacz te, które Ci pasują. <b class="text-navy">W ofercie dostaniesz tylko układy wybrane pod Ciebie.</b>'}</p></div>
+        <div class="r-grid mt-5 grid gap-2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${st.queue.map((c, i) => `<div class="r-tile overflow-hidden rounded-xl bg-white p-1 shadow-sm ring-1 ring-navy/10" style="animation-delay:${Math.min(i * 70, 700)}ms"><img src="${planOf(c.items[0], c.floor)}" alt="" class="aspect-[4/3] w-full object-contain" /><p class="truncate text-center text-[10px] font-bold leading-tight text-mute">${esc(c.m.name.replace(/^Modern /, ''))}</p></div>`).join('')}</div>
+        <p class="mt-4 text-center text-sm font-semibold text-mute">Zaczynamy od pierwszego…</p></div>`;
+      const grid = $('.r-grid', box), first = grid.firstElementChild as HTMLElement, wrap = $('.r-intro', box);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = Math.min(n * 70, 700) + (reduce ? 1400 : 1100);
+      const end = () => { if (run !== introRun) return; introRun++; card(); };
+      const zoomIn = () => { if (run !== introRun) return; if (reduce) return end();
+        const g = grid.getBoundingClientRect(), t = first.getBoundingClientRect(), k = Math.min(g.width / t.width, 3.4), cx = t.left - g.left + t.width / 2, cy = t.top - g.top + t.height / 2;
+        grid.style.transformOrigin = `${cx}px ${cy}px`; grid.style.transform = `translate(${g.width / 2 - cx}px, ${Math.max(0, (t.height * k) / 2 - cy - 20)}px) scale(${k})`; grid.classList.add('r-zoom'); $('.r-head', box).classList.add('r-out');
+        setTimeout(end, 720); };
+      setTimeout(() => run === introRun && wrap.classList.add('r-pick'), hold - 350); setTimeout(zoomIn, hold);
+      wrap.addEventListener('click', end, { once: true });
     }
     function startUpper() {
       st.pass = 'poddasze'; st.queue = st.okParter.filter((it) => it.v.upper).map((it) => ({ m: it.m, items: [it], floor: 'poddasze' as const })); st.idx = 0; st.votes = [];
       if (!st.queue.length) return finish();
-      window.scrollTo({ top: 0 }); card();
+      window.scrollTo({ top: 0 }); intro();
     }
     function finish() {
       st.final = [...st.okParter.filter((it) => !it.v.upper), ...st.queue.filter((_, i) => st.pass === 'poddasze' && st.votes[i]).flatMap((c) => c.items)].sort((x, y) => x.m.prices[0] - y.m.prices[0] || x.vi - y.vi);
@@ -265,7 +291,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     }
     function empty(t: string) { $('[data-r-card]').innerHTML = ''; $('[data-r-empty-t]').textContent = t; $('[data-r-empty]').hidden = false; $('[data-r-bar]').hidden = true; }
     function card(dir: 'in' | 'back' = 'in') {
-      $('[data-r-empty]').hidden = true; $('[data-r-bar]').hidden = false; $<HTMLButtonElement>('[data-r-undo]').disabled = st.idx === 0;
+      $('[data-r-empty]').hidden = true; $('[data-r-bar]').hidden = false; $<HTMLButtonElement>('[data-r-undo]').disabled = st.idx === 0; { const k = st.votes.slice(0, st.idx).filter(Boolean).length; $('[data-r-count]').textContent = k ? `W Twojej ofercie: ${k} ${pl(k, 'układ', 'układy', 'układów')}` : 'Wybierasz układy do swojej oferty'; }
       const c = st.queue[st.idx], it = c.items[0], up = c.floor === 'poddasze', total = st.queue.length;
       const names = c.items.length > 1 ? `wersje ${c.items.map((x) => x.vi + 1).join(' i ')}` : it.m.variants.length > 1 ? it.v.name.toLowerCase() : '';
       const usable = c.items.length > 1 ? `${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.min(a, b)).toLocaleString('pl-PL')}–${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.max(a, b)).toLocaleString('pl-PL')} m²` : it.v.usable;
@@ -338,6 +364,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       const g = t.closest<HTMLButtonElement>('[data-go]'); if (g && !g.disabled) return back(Number(g.dataset.go));
       if (t.closest('[data-go-rooms]')) return back(1);
       if (t.closest('[data-r-again]')) return st.pass === 'parter' ? startParter() : startUpper();
+      if (t.closest('.r-intro')) return;
       if (t.closest('[data-r-yes]')) return vote(true);
       if (t.closest('[data-r-no]')) return vote(false);
       if (t.closest('[data-r-undo]')) { if (st.idx > 0) { st.idx--; card('back'); } return; }

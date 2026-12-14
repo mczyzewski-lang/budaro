@@ -51,7 +51,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
               ? <video class="aspect-[4/3] w-full bg-sand object-cover" muted loop playsinline preload="none" data-auto poster={`/video/modele/${m.slug}.jpg`} src={`/video/modele/${m.slug}.mp4`}></video>
               : <Image src={img('modele/' + m.images[0])} alt={`Dom ${fullName(m)}`} widths={[500, 900]} sizes="(max-width: 640px) 84vw, 400px" class="aspect-[4/3] w-full object-cover" />}
             {popular.includes(m.slug) && <span class="absolute bottom-3 left-3 rounded-full bg-sun px-3 py-1 text-sm font-extrabold text-navy shadow">★ Najczęściej wybierany</span>}
-            <span class="absolute left-3 top-3 flex flex-col items-start gap-1"><span class="rounded-xl bg-navy/90 px-3 py-1.5 text-2xl font-extrabold text-white">{m.size} m²</span><span class="rounded-lg bg-navy/90 px-2.5 py-1 text-sm font-bold text-white">{beds(m.roomsLabel)}</span></span>
+            <span class="absolute left-3 top-3 flex flex-col items-start gap-1"><span class="rounded-xl bg-navy/90 px-3 py-1.5 text-2xl font-extrabold text-white">{beds(m.roomsLabel)}</span><span class="rounded-lg bg-navy/90 px-2.5 py-1 text-sm font-bold text-white">{m.size} m²</span></span>
           </div>
           <div class="flex flex-1 flex-col p-5">
             <h3 class="text-xl">{m.name}</h3>

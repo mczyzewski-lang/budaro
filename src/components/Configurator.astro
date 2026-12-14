@@ -17,6 +17,10 @@ const data = await Promise.all(models.map(async (m) => ({
     plans: await Promise.all(v.plans.map(async (p) => ({ label: p.label, url: await url('rzuty/' + p.file, 900) }))) }))),
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
+// pytanie o termin kluczy: przedziały liczone od najwcześniejszego odbioru; kody odpowiedzi (0-3, 3-6, 6-12, later) bez zmian dla CRM
+const kq = (() => { const [y, mo] = site.earliestHandover.split('-').map(Number), d = (i: number) => new Date(y, mo - 1 + i, 1), mn = (x: Date) => x.toLocaleDateString('pl-PL', { month: 'long' });
+  const span = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() ? `${mn(a)}–${mn(b)} ${b.getFullYear()}` : `${mn(a)} ${a.getFullYear()} – ${mn(b)} ${b.getFullYear()}`, km = (x: Date) => `${x.getFullYear()}-${x.getMonth() + 1}`;
+  return [{ v: '0-3', km: km(d(0)), t: `Jak najszybciej: ${span(d(0), d(2))}` }, { v: '3-6', km: km(d(3)), t: span(d(3), d(5)).replace(/^./, (c) => c.toUpperCase()) }, { v: '6-12', km: km(d(6)), t: span(d(6), d(11)).replace(/^./, (c) => c.toUpperCase()) }, { v: 'later', km: '', t: 'Później albo jeszcze nie wiem' }]; })();
 const cfg = { plot: site.plotCheck, facades: Object.fromEntries(facades.map((f) => [f.key, f.name])), days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
 // „1–3 pokoje" → „1–3 sypialnie"; dom bez liczby pokoi w opisie (Oasis) → „do 1 sypialni"
 const beds = (label: string) => { const r = label.match(/^(\d+)(?:–(\d+))?/); if (!r) return 'do 1 sypialni'; const n = Number(r[2] ?? r[1]); return `${r[0]} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}`; };
@@ -122,8 +126,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       <div class="mt-5 grid gap-3"><button class="opt" data-v="main">Będę w nim mieszkać na stałe</button><button class="opt" data-v="leisure">Dom rekreacyjny dla rodziny</button><button class="opt" data-v="rental">Wynajem lub inwestycja</button></div>
     </div>
     <div data-q="decision" hidden>
-      <h2 class="text-2xl">Kiedy chcesz podpisać umowę z wykonawcą?</h2>
-      <div class="mt-5 grid gap-3"><button class="opt" data-v="0-3">W ciągu 3 miesięcy</button><button class="opt" data-v="3-6">Za 3–6 miesięcy</button><button class="opt" data-v="6-12">Za 6–12 miesięcy</button><button class="opt" data-v="later">Później albo jeszcze nie wiem</button></div>
+      <h2 class="text-2xl">Kiedy chcesz odebrać klucze do domu?</h2>
+      <div class="mt-5 grid gap-3">{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
     </div>
     <div data-q="budget" hidden>
       <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
@@ -443,7 +447,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       box.innerHTML = `<p class="text-base font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
         <div class="mt-2 flex h-10 overflow-hidden rounded-full text-[13px] font-extrabold text-white"><span class="flex w-[10%] items-center justify-center bg-navy">1</span><span class="flex w-[55%] items-center justify-center bg-ember">2 · formalności</span><span class="flex w-[27%] items-center justify-center bg-emerald-600">3 · budowa</span><span class="flex flex-1 items-center justify-center bg-sun text-sm" aria-hidden="true">🔑</span></div>
         <ol class="mt-3 space-y-2 text-base leading-snug">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
-        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Żeby odebrać klucze w miesiącu ${mY(T)}, umowę trzeba podpisać teraz, najpóźniej: ${mY(last)}.` : `Żeby zdążyć bez nerwów, podpisz umowę do: ${mY(safe)}. Ostatni możliwy moment: ${mY(last)}.`}</p>
+        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
         <p class="mt-2 text-sm text-mute">Większość czasu zajmują formalności w urzędzie, nie budowa. Dlatego dom na lato zamawia się kilka miesięcy wcześniej.</p>`;
     }
     const obody = $('[data-o-body]');
@@ -484,7 +488,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <p class="mt-2 rounded-xl bg-sun-100 px-4 py-3 text-base text-navy"><b>Fundament jest w cenie.</b> U wielu firm to osobny koszt, o który trzeba zapytać, zanim porównasz oferty.</p>
         <p data-pk-note hidden class="mt-2 rounded-xl bg-navy px-4 py-3 text-base font-bold text-white" role="status">Zmieniasz skład pakietu, więc ceny powyżej już nie pasują. Pakiety edytujemy i wyceniamy na rozmowie telefonicznej. <button type="button" data-pk-reset class="underline">Przywróć pakiety</button></p>
         ${h('Kiedy chcesz odebrać klucze?')}
-        <p class="mt-1 text-base text-ink">Wybierz miesiąc. Pokażemy, kiedy trzeba zacząć, żeby zdążyć.</p>
+        <p class="mt-1 text-base text-ink">${st.a.decision && st.a.decision !== 'later' ? 'Zaznaczyliśmy termin z Twojej odpowiedzi. Możesz wybrać inny miesiąc, a pokażemy, do kiedy trzeba podpisać umowę.' : 'Wybierz miesiąc. Pokażemy, do kiedy trzeba podpisać umowę, żeby zdążyć.'}</p>
         <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${keyMonths().map((d) => `<button type="button" data-keys="${d.getFullYear()}-${d.getMonth() + 1}" aria-pressed="false" class="rounded-xl border-2 border-navy/20 bg-white px-1 py-3 text-base font-bold capitalize leading-tight text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${d.toLocaleDateString('pl-PL', { month: 'long' })}<span class="block text-sm font-semibold text-mute">${d.getFullYear()}</span></button>`).join('')}</div>
         <div data-keys-out hidden class="mt-3 rounded-2xl border border-navy/10 bg-white p-4"></div>
         <div class="mt-7 rounded-2xl border-2 border-dashed border-ember/60 bg-white p-5">
@@ -514,6 +518,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <ul class="mt-3 space-y-1.5 text-base text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
         <p class="mt-5 text-base text-mute"><b class="text-navy">Poza umową:</b> przyłącza mediów, wykończenie wnętrza (podłogi, łazienka, kuchnia), otoczenie domu. Kwoty zależą od działki i podamy je po jej sprawdzeniu.</p>
         <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Następny krok: sprawdzenie działki i 15 minut rozmowy</p><p class="mt-1 text-base">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
+      // termin z pytania o klucze jest od razu zaznaczony, z datą, do której trzeba podpisać umowę
+      if (into.isConnected) { const km = root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
+        if (kb) { kb.setAttribute('aria-pressed', 'true'); const [y, mo] = km!.split('-').map(Number); keysOut(y, mo); } }
     }
 
     // PDF: dwie strony A4 składane z HTML i zamieniane na obraz (html2canvas-pro), potem jsPDF

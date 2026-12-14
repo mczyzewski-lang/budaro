@@ -1,7 +1,7 @@
 ---
 // Konfigurator krokowy (wariant trzeci): 1 projekt → 2 układ → 3 pytania → 4 oferta PDF.
 // Mobile first. Podgląd 3D (three.js) dla Harmony 83. Pytania jak w quizie v3. PDF powstaje w przeglądarce.
-import { models, fullName, packages, facades } from '../data/models';
+import { models, fullName, packages, facades, popular } from '../data/models';
 import { site, zl, brutto } from '../data/site';
 import { img } from '../data/img';
 import { getImage, Image } from 'astro:assets';
@@ -50,6 +50,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
             {m.video
               ? <video class="aspect-[4/3] w-full bg-sand object-cover" muted loop playsinline preload="none" data-auto poster={`/video/modele/${m.slug}.jpg`} src={`/video/modele/${m.slug}.mp4`}></video>
               : <Image src={img('modele/' + m.images[0])} alt={`Dom ${fullName(m)}`} widths={[500, 900]} sizes="(max-width: 640px) 84vw, 400px" class="aspect-[4/3] w-full object-cover" />}
+            {popular.includes(m.slug) && <span class="absolute bottom-3 left-3 rounded-full bg-sun px-3 py-1 text-sm font-extrabold text-navy shadow">★ Najczęściej wybierany</span>}
             <span class="absolute left-3 top-3 flex flex-col items-start gap-1"><span class="rounded-xl bg-navy/90 px-3 py-1.5 text-2xl font-extrabold text-white">{m.size} m²</span><span class="rounded-lg bg-navy/90 px-2.5 py-1 text-sm font-bold text-white">{beds(m.roomsLabel)}</span></span>
           </div>
           <div class="flex flex-1 flex-col p-5">

@@ -141,3 +141,6 @@ export const facades = [
   { key: 'blacha', name: 'Blacha na rąbek', img: 'blacha', desc: 'Nowoczesna, w kolorze wybranym przez Ciebie.' },
   { key: 'tynk', name: 'Tynk silikonowy', img: 'tynk', desc: 'Klasyczny, w standardzie biały.' },
 ];
+
+/** modele najczęściej wybierane przez klientów (plakietka na kafelkach) */
+export const popular = ['modern-harmony-59', 'modern-heaven-63', 'modern-harmony-83'];

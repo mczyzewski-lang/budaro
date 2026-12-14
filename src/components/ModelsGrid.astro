@@ -1,7 +1,7 @@
 ---
 // Domy w dwóch grupach. Ceny układają się w dwa progi (ok. 250 tys. i 280–430 tys. zł brutto),
 // a granica pokrywa się z trybem formalnym: do 35 m² i do 70 m² zabudowy.
-import { models, fullName } from '../data/models';
+import { models, fullName, popular } from '../data/models';
 import { zl, brutto } from '../data/site';
 import { Image } from 'astro:assets';
 import { img } from '../data/img';
@@ -14,8 +14,7 @@ const groups = [
   { title: 'Domy do 35 m² zabudowy', lead: 'Kompaktowe, dla jednej osoby, pary lub małej rodziny. Także jako dom rekreacyjny.', items: models.filter((m) => m.permit.includes('35')) },
   { title: 'Domy do 70 m² zabudowy', lead: 'Pełnowymiarowe domy do życia na stałe, do około 100 m² powierzchni użytkowej.', items: models.filter((m) => m.permit.includes('70')) },
 ];
-// z quizu (15 tys. odpowiedzi): najczęściej wybierany przedział to 85–115 m², potem 65–85 m²
-const badge: Record<string, string> = { 'modern-harmony-115': 'Najczęściej szukany metraż', 'modern-harmony-83': 'Często wybierany' };
+const badge: Record<string, string> = Object.fromEntries(popular.map((s) => [s, 'Najczęściej wybierany']));
 ---
 {groups.map((g, gi) => (
   <div class:list={[gi > 0 && 'mt-12']}>

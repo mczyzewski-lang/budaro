@@ -38,7 +38,7 @@ const badge: Record<string, string> = Object.fromEntries(popular.map((s) => [s, 
             <div class="mt-auto pt-5">
               <p class="text-xl font-extrabold text-navy">od {zl(m.priceFrom)} <span class="text-sm font-semibold text-mute">netto</span></p>
               <p class="text-xs text-mute">{zl(brutto(m.priceFrom))} brutto z 8% VAT · {priceNote}</p>
-              <a href={link(m.slug)} class:list={[pick ? 'btn-primary' : 'btn-dark', 'mt-4 w-full !py-3']}>{pick ? 'Konfiguruj ten projekt →' : 'Zobacz projekt i rzuty'}</a>
+              <a href={link(m.slug)} class:list={[pick ? 'btn-primary' : 'btn-dark', 'mt-4 w-full !py-3']}>{pick ? 'Wybierz układ pomieszczeń do wyceny' : 'Zobacz projekt i rzuty'}</a>
             </div>
           </div>
         </article>

@@ -56,7 +56,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
             <h3 class="text-xl">{m.name}</h3>
             <p class="text-sm text-ink">{typeLabel[m.type]} · wersji układu: {m.versions}</p>
             <p class="mt-2 text-lg font-extrabold text-navy">od {zl(brutto(m.priceFrom))} <span class="text-sm font-semibold text-mute">brutto</span></p>
-            <button type="button" data-project={m.slug} class="btn-primary mt-4 w-full">Wybieram ten projekt →</button>
+            <button type="button" data-project={m.slug} class="btn-primary mt-4 w-full">Konfiguruj ten projekt →</button>
           </div>
         </article>
       ))}

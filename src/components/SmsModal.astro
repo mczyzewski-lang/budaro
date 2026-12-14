@@ -14,9 +14,12 @@ const { what = 'Oferta', sheet = false, title = `${what} jest dostępna po kodzi
     <h2 class:list={['text-2xl', !sheet && 'mt-4']}>{title}</h2>
     <p data-sms-lead class="mt-1 text-mute">{lead}</p>
     <label class="mt-4 block text-sm font-bold text-navy" for="sms-phone">Telefon komórkowy</label>
-    <div data-keep class="mt-1.5 flex gap-2">
-      <input id="sms-phone" data-sms-phone-input type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" class="field" />
-      <button type="button" data-sms-send class="btn-dark shrink-0 !px-4 !py-3 disabled:opacity-50">Wyślij kod</button>
+    <div data-keep class="mt-1.5 flex gap-1.5">
+      <select data-sms-prefix aria-label="Prefiks kraju" autocomplete="tel-country-code" class="field !w-auto shrink-0 !pl-2 !pr-0 max-sm:!text-sm">
+        {[['+48', '🇵🇱'], ['+49', '🇩🇪'], ['+44', '🇬🇧'], ['+31', '🇳🇱'], ['+47', '🇳🇴'], ['+353', '🇮🇪'], ['+46', '🇸🇪'], ['+45', '🇩🇰'], ['+32', '🇧🇪'], ['+33', '🇫🇷'], ['+43', '🇦🇹'], ['+41', '🇨🇭'], ['+39', '🇮🇹'], ['+34', '🇪🇸'], ['+420', '🇨🇿'], ['+380', '🇺🇦'], ['+1', '🇺🇸']].map(([p, f]) => <option value={p}>{f} {p}</option>)}
+      </select>
+      <input id="sms-phone" data-sms-phone-input type="tel" inputmode="tel" autocomplete="tel-national" placeholder="600 100 200" class="field min-w-0 max-sm:!px-3" />
+      <button type="button" data-sms-send class="btn-dark shrink-0 whitespace-nowrap !px-3 !py-3 max-sm:!text-sm disabled:opacity-50">Wyślij kod</button>
     </div>
     <label class="mt-4 block text-sm font-bold text-navy" for="sms-code">Kod z SMS-a</label>
     <input id="sms-code" data-sms-code disabled inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •" class="field mt-1.5 text-center !text-3xl font-extrabold tracking-[0.5em] disabled:bg-sand disabled:opacity-60" />

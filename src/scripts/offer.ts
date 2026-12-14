@@ -61,7 +61,9 @@ export function initContact(root: HTMLElement, form: HTMLFormElement, opts: {
   modal.addEventListener('focusin', (e) => { const el = e.target as HTMLElement; setTimeout(() => { fit(); (el.closest('[data-keep]') ?? el).scrollIntoView({ block: 'center' }); }, 320); });
   keepInView(form);
   send.addEventListener('click', async () => {
-    const p = normalizePhone(phoneIn.value);
+    // prefiks z listy; +48 idzie przez zwykłą walidację polskiej komórki, inne kraje: prefiks + cyfry bez zera na początku
+    const pre = modal.querySelector<HTMLSelectElement>('[data-sms-prefix]')?.value || '+48', raw = phoneIn.value.trim(), typed = /^(\+|00)/.test(raw.replace(/\s/g, ''));
+    const p = typed || pre === '+48' ? normalizePhone(raw) : normalizePhone(pre + raw.replace(/\D/g, '').replace(/^0+/, ''));
     if (!p) return merr('Podaj poprawny numer komórkowy, np. 600 100 200.');
     merr(''); phone = p; send.disabled = true; send.textContent = 'Wysyłam…';
     await opts.onPhone(p);

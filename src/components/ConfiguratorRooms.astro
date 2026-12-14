@@ -1,0 +1,496 @@
+---
+// Kreator „od pokoi” (wariant alternatywny): 1 liczba pokoi → 2 układy parteru i piętra (pasuje / odrzuć) → 3 koszyk → 4 oferta z kilkoma domami.
+// Standard jest punktem wyjścia; pakiet instalacji dodaje się jednym przyciskiem (z ceną), pozostałe elementy osobno (wycena na rozmowie).
+import { models, fullName, packages } from '../data/models';
+import { site } from '../data/site';
+import { img } from '../data/img';
+import { getImage } from 'astro:assets';
+import ContactFields from './ContactFields.astro';
+import SmsModal from './SmsModal.astro';
+const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
+const url = async (p: string, w: number) => (await getImage({ src: img(p), width: w })).src;
+// liczba pokoi (bez salonu): cyfra z opisu wersji, antresola liczy się jako dodatkowe miejsce do spania
+const roomsOf = (t: string) => { const d = parseInt(t, 10), a = /antresol/i.test(t); return Number.isFinite(d) ? d + (a ? 1 : 0) : 1; };
+const data = await Promise.all(models.map(async (m) => ({
+  slug: m.slug, name: fullName(m), size: m.size, type: typeLabel[m.type], footprint: m.footprint,
+  prices: m.packagePrices, img: await url('modele/' + m.images[0], 900),
+  variants: (m.variants ?? [{ name: 'Układ', desc: m.desc, usable: m.usable, rooms: m.roomsLabel, plans: m.plans }]).map((v) => ({
+    name: v.name, desc: v.desc, usable: v.usable, rooms: v.rooms, n: roomsOf(v.rooms),
+    upper: m.type === 'parterowy' ? '' : /antresol/i.test(v.plans.map((p) => p.label).join(' ') + v.rooms) && m.type === 'antresola' || /antresol/i.test(v.rooms) ? 'Antresola' : 'Piętro' })),
+})));
+const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
+const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
+const roomOpts = [{ k: '1-2', t: '1 lub 2', set: [1, 2] }, { k: '2-3', t: '2 lub 3', set: [2, 3] }, { k: '3-4', t: '3 lub 4', set: [3, 4] }, { k: '4', t: '4', set: [4] }].map((o) => {
+  const hit = data.flatMap((m) => m.variants.filter((v) => o.set.includes(v.n)).map(() => m));
+  return { ...o, count: hit.length, houses: new Set(hit.map((m) => m.slug)).size, from: Math.min(...hit.map((m) => m.prices[0])) * (1 + site.vat) };
+});
+const kq = (() => { const [y, mo] = site.earliestHandover.split('-').map(Number), d = (i: number) => new Date(y, mo - 1 + i, 1), mn = (x: Date) => x.toLocaleDateString('pl-PL', { month: 'long' });
+  const span = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() ? `${mn(a)}–${mn(b)} ${b.getFullYear()}` : `${mn(a)} ${a.getFullYear()} – ${mn(b)} ${b.getFullYear()}`, km = (x: Date) => `${x.getFullYear()}-${x.getMonth() + 1}`;
+  return [{ v: '0-3', km: km(d(0)), t: `Jak najszybciej: ${span(d(0), d(2))}` }, { v: '3-6', km: km(d(3)), t: span(d(3), d(5)).replace(/^./, (c) => c.toUpperCase()) }, { v: '6-12', km: km(d(6)), t: span(d(6), d(11)).replace(/^./, (c) => c.toUpperCase()) }, { v: 'later', km: '', t: 'Później albo jeszcze nie wiem' }]; })();
+const cfg = { plot: site.plotCheck, vat: site.vat, deposit: site.deposit, payment: site.payment, earliest: site.earliestHandover, video: site.offerVideo, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long,
+  std: packages[0].items, pkg: packages[1].items.filter((x) => !x.startsWith('Wszystko')), extras: packages[2].items.filter((x) => !x.startsWith('Wszystko')).map((x) => x.replace('domy dwukondygnacyjne', 'domy z piętrem')) };
+const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
+---
+<div class="cfg quiz" id="kreator" data-models={JSON.stringify(data)} data-cfg={JSON.stringify(cfg)} data-consent={consent}>
+  <nav class="sticky top-0 z-30 border-b border-navy/10 bg-white/95 backdrop-blur" aria-label="Kroki kreatora">
+    <div class="wrap flex items-center gap-3 py-2.5 sm:gap-8">
+    <a href="/konfigurator/" aria-label="Budaro" class="shrink-0"><img src="/logo/logo-dark.svg" alt="Budaro" width="131" height="24" class="h-5 w-auto sm:h-6" /></a>
+    <ol class="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
+      {steps.map((s, i) => (
+        <li class="flex flex-1 items-center gap-1 sm:gap-3">
+          <button type="button" data-go={i + 1} disabled class="step flex min-w-0 items-center gap-1.5 sm:gap-2 text-left disabled:cursor-default" aria-current={i === 0 ? 'step' : undefined}>
+            <span class="num flex h-7 w-7 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 border-navy/20 text-sm font-extrabold text-mute">{i + 1}</span>
+            <span class="lab truncate text-sm font-bold text-mute">{s}</span>
+          </button>
+          {i < 3 && <span class="h-0.5 flex-1 rounded bg-navy/10" data-line={i + 1}></span>}
+        </li>
+      ))}
+    </ol>
+    </div>
+  </nav>
+
+  <!-- KROK 1: liczba pokoi -->
+  <section data-s="1" class="wrap max-w-2xl py-5 sm:py-10">
+    <h2 class="text-2xl leading-tight sm:text-4xl">Ile pokoi potrzebujesz?</h2>
+    <p class="mt-2 text-base text-ink">Chodzi o sypialnie i pokoje. Salon z kuchnią i łazienka są w każdym domu. Pokażemy Ci wszystkie układy, które pasują, także w mniejszych i tańszych domach.</p>
+    <div class="mt-5 grid grid-cols-2 gap-3">
+      {roomOpts.map((o) => (
+        <button type="button" data-rooms={o.k} data-set={o.set.join(',')} class="flex flex-col items-start rounded-2xl border-2 border-navy/15 bg-white p-4 text-left transition hover:border-ember active:scale-[.98]">
+          <span class="text-4xl font-extrabold leading-none text-navy sm:text-5xl">{o.t}</span>
+          <span class="mt-1 text-base font-bold text-navy">{o.set.at(-1) === 1 ? 'pokój' : o.set.at(-1)! < 5 ? 'pokoje' : 'pokoi'}</span>
+          <span class="mt-3 text-sm font-semibold text-mute">{o.count} {o.count === 1 ? 'układ' : o.count < 5 ? 'układy' : 'układów'} w {o.houses} {o.houses === 1 ? 'domu' : 'domach'}</span>
+          <span class="text-sm font-extrabold text-ember">od {zl(o.from)} brutto</span>
+        </button>
+      ))}
+    </div>
+    <p class="mt-4 rounded-2xl bg-sun-100 px-4 py-3 text-base leading-snug text-navy"><b>Jak to działa:</b> pokażemy układy po kolei. Klikasz „Pasuje mi” albo „Odrzuć”, a na końcu dostajesz ofertę tylko z tymi domami, które Ci odpowiadają.</p>
+  </section>
+
+  <!-- KROK 2: układy po kolei -->
+  <section data-s="2" class="min-h-[calc(100svh-49px)] bg-gradient-to-b from-sun-100 via-sun-100/50 to-white pb-40 pt-3 sm:pt-8" hidden>
+    <div class="wrap max-w-2xl">
+      <div data-r-card></div>
+      <div data-r-empty hidden class="mt-10 rounded-3xl bg-white p-6 text-center ring-1 ring-navy/10">
+        <p class="text-2xl font-extrabold leading-tight text-navy" data-r-empty-t></p>
+        <p class="mt-2 text-base text-ink">Możesz obejrzeć je jeszcze raz albo zmienić liczbę pokoi. Układ da się też dopasować indywidualnie z Opiekunem Budowy.</p>
+        <button type="button" data-r-again class="btn-primary mt-5 w-full">Pokaż układy jeszcze raz</button>
+        <button type="button" data-go-rooms class="mt-3 w-full text-sm font-semibold text-mute underline">Zmień liczbę pokoi</button>
+      </div>
+    </div>
+    <div data-r-bar class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl">
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-r-no class="flex items-center justify-center gap-2 rounded-2xl border-2 border-navy/20 bg-white py-3.5 text-base font-extrabold text-navy active:scale-[.98]"><span class="text-xl leading-none text-red-600">✕</span>Odrzuć</button>
+        <button type="button" data-r-yes class="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-base font-extrabold text-white shadow-lg active:scale-[.98]"><span class="text-xl leading-none">✓</span>Pasuje mi</button>
+      </div>
+      <p class="mt-1.5 flex items-center justify-between text-xs text-mute"><button type="button" data-r-undo class="font-semibold underline disabled:opacity-0" disabled>← Cofnij</button><span>Nic nie tracisz: odrzucone układy pokażemy na rozmowie, jeśli zechcesz.</span></p>
+    </div></div>
+    <dialog data-zoom class="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0">
+      <div data-zoom-scroll class="h-full w-full overflow-auto overscroll-contain"><img data-zoom-img alt="" class="block max-w-none" /></div>
+      <button type="button" data-zoom-close class="fixed right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-2xl font-bold text-white shadow-lg" aria-label="Zamknij">×</button>
+      <p class="pointer-events-none fixed inset-x-0 bottom-3 mx-auto w-max max-w-[92vw] rounded-full bg-navy/90 px-4 py-2 text-xs font-bold text-white">Przesuwaj, aby obejrzeć cały rzut</p>
+    </dialog>
+  </section>
+
+  <!-- KROK 3: koszyk, pytania, dane -->
+  <section data-s="3" class="wrap max-w-2xl py-4 sm:py-8" hidden>
+    <div data-q="cart">
+      <h2 class="text-2xl leading-tight sm:text-3xl">Co ma być w cenie domu?</h2>
+      <p class="mt-1 text-base text-ink">Standard masz zawsze. Dodaj to, czego potrzebujesz, jak w koszyku.</p>
+      <div data-cart class="mt-4"></div>
+      <div class="h-28"></div>
+      <div class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur" data-cart-bar><div class="mx-auto max-w-xl">
+        <button type="button" data-cart-next class="btn-primary w-full !py-3.5">Dalej: 4 krótkie pytania i oferta</button>
+        <p class="mt-1.5 text-center text-xs text-mute" data-cart-sum></p>
+      </div></div>
+    </div>
+    <div data-q-prog-wrap hidden class="mb-4 h-2.5 overflow-hidden rounded-full bg-navy/10" role="progressbar" aria-label="Postęp" aria-valuemin="0" aria-valuemax="100" data-q-prog><div data-q-bar class="h-full rounded-full bg-ember transition-all duration-500" style="width:60%"></div></div>
+    <div data-q="plot" hidden>
+      <h2 class="text-2xl">Czy masz działkę pod dom?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="own">Tak, mam działkę</button><button class="opt" data-v="buying">Mam wybraną i kupuję działkę</button><button class="opt" data-v="searching">Szukam działki</button><button class="opt" data-v="none">Nie mam i na razie nie szukam</button></div>
+    </div>
+    <div data-q="stage" hidden>
+      <h2 class="text-2xl">Na jakim etapie jesteś?</h2>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="contractor">Szukam wykonawcy, chcę zacząć budowę</button><button class="opt" data-v="comparing">Porównuję oferty kilku firm</button><button class="opt" data-v="preparing">Przygotowuję się: finansowanie, formalności</button><button class="opt" data-v="browsing">Na razie się rozglądam</button></div>
+    </div>
+    <div data-q="plotstatus" hidden>
+      <h2 class="text-2xl">Co wiesz o swojej działce?</h2>
+      <p class="mt-1 text-mute">Nie musisz znać szczegółów. Możemy to sprawdzić.</p>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="plan">Ma plan miejscowy albo warunki zabudowy pod dom</button><button class="opt" data-v="unknown">Nie wiem, trzeba to sprawdzić</button><button class="opt" data-v="farm">To działka rolna albo bez prawa zabudowy</button></div>
+    </div>
+    <div data-q="decision" hidden>
+      <h2 class="text-2xl">Kiedy chcesz odebrać klucze do domu?</h2>
+      <div class="mt-5 grid gap-3">{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
+    </div>
+    <div data-q="budget" hidden>
+      <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
+      <p class="mt-1 text-mute" data-budget-hint></p>
+      <div class="mt-5 grid gap-3"><button class="opt" data-v="ready">Mam środki albo decyzję kredytową</button><button class="opt" data-v="credit">Wezmę kredyt, jestem przed wnioskiem</button><button class="opt" data-v="credit-help">Nie wiem, czy dostanę kredyt</button><button class="opt" data-v="over">To więcej, niż zakładam</button></div>
+    </div>
+    <div class="relative -mx-2 has-[form:not([hidden])]:px-2 has-[form:not([hidden])]:pb-56 has-[form:not([hidden])]:pt-16">
+      <div data-q-teaser hidden aria-hidden="true" class="absolute inset-0 overflow-hidden rounded-2xl">
+        <div data-q-teaser-body inert class="pointer-events-none select-none px-2 blur-[5px] [mask-image:linear-gradient(#000_80%,transparent)]"></div>
+        <p class="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-4 py-1.5 text-sm font-bold text-white shadow-lg"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Twoja oferta jest gotowa</p>
+      </div>
+      <form data-q="contact" hidden novalidate class="relative z-10 mx-3 max-w-md sm:mx-auto rounded-3xl bg-white p-5 shadow-[0_18px_50px_rgba(11,22,42,.35)] ring-1 ring-navy/10">
+        <h2 class="text-xl sm:text-2xl">Gdzie wysłać ofertę PDF z cenami wybranych domów?</h2>
+        <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Ofertę zobaczysz zaraz po kliknięciu.</p>
+        <ContactFields consent={consent} id="cr" submitLabel="Pokaż moją ofertę" />
+      </form>
+    </div>
+    <button type="button" data-q-back hidden class="mt-5 text-sm font-semibold text-mute underline">← Wstecz</button>
+  </section>
+
+  <!-- KROK 4: oferta -->
+  <section data-s="4" class="wrap max-w-3xl py-4 sm:py-8" hidden>
+    <div class="relative">
+      <div data-o-body data-locked class="transition data-[locked]:pointer-events-none data-[locked]:select-none data-[locked]:blur-[7px]"></div>
+      <div data-o-loading class="absolute left-1/2 top-40 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-sm font-bold text-navy shadow-lg"><span class="h-4 w-4 animate-spin rounded-full border-2 border-navy/20 border-t-ember"></span>Przygotowuję Twoją ofertę…</div>
+      <button type="button" data-o-unlock hidden class="absolute left-1/2 top-40 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-navy/10 bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow-md">Odblokuj ofertę kodem SMS</button>
+    </div>
+    <p class="mt-4 pb-44 text-center text-sm text-mute">Pytania? Zadzwoń: <a class="font-bold text-ember" href={`tel:${site.phoneHref}`}>{site.phone}</a></p>
+    <div data-o-actions hidden class="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,22,42,.12)] backdrop-blur"><div class="mx-auto max-w-xl">
+      <p class="mb-1.5 text-center text-sm font-extrabold uppercase tracking-wide text-navy/70">Następny krok:</p>
+      <button type="button" data-plot-open class="btn-primary w-full !px-3 !py-3.5 !text-base sm:!text-lg">Sprawdź parametry działki</button>
+      <button type="button" data-pdf class="mt-1.5 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-bold text-navy hover:bg-navy/5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg><span data-pdf-label>Pobierz ofertę PDF</span></button>
+      <p data-pdf-err class="mt-1 hidden text-center text-sm font-semibold text-red-700"></p>
+    </div></div>
+  </section>
+  <dialog data-plot-modal class="mx-auto mb-0 mt-auto max-h-[92svh] w-full max-w-full overflow-y-auto rounded-t-3xl p-0 shadow-2xl backdrop:bg-navy/60 sm:m-auto sm:w-[min(92vw,34rem)] sm:rounded-3xl">
+    <div class="p-5 pb-6 sm:p-8">
+      <div class="flex items-start justify-between gap-3"><p class="eyebrow">Analiza działki · {site.plotCheck.price} zł</p><button type="button" data-plot-close class="-mt-1 rounded-lg px-2 text-2xl leading-none text-mute hover:text-navy" aria-label="Zamknij">×</button></div>
+      <h2 class="mt-1 text-2xl leading-tight">Sprawdź, jaki dom i w którym miejscu postawisz na swojej działce</h2>
+      <p class="mt-3 flex items-center gap-2 rounded-xl bg-sun-100 px-3 py-2.5 text-sm font-extrabold text-navy"><svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Te {site.plotCheck.price} zł odliczamy potem od ceny domu. Idą na poczet budowy.</p>
+      <div data-plot-form>
+        <ul class="mt-4 space-y-3 text-ink">
+          <li class="tick"><span><b class="text-navy">Wiesz, jak duży dom się zmieści.</b> Sprawdzamy naraz około 25 parametrów z planu miejscowego albo warunków zabudowy: powierzchnię zabudowy, intensywność, zieleń, wysokość, kąt dachu, szerokość frontu i odsunięcia od granic.</span></li>
+          <li class="tick"><span><b class="text-navy">Wiesz, gdzie dom stanie na działce.</b> Dostajesz odpowiedź, który z wybranych domów pasuje i jak go usytuować.</span></li>
+          <li class="tick"><span><b class="text-navy">Nie zaskoczy Cię nic po drodze.</b> Przechodzimy około 60 punktów kontrolnych z wcześniejszych spraw, czyli listę rzeczy, które naprawdę wywracały budowy innych klientów.</span></li>
+          <li class="tick"><span><b class="text-navy">Decydujesz na faktach.</b> Zanim wydasz pieniądze na projekt albo kupisz działkę, wiesz, czy i co da się na niej zbudować.</span></li>
+        </ul>
+        <p data-plot-err class="mt-3 hidden text-sm font-semibold text-red-700" role="alert"></p>
+        <button type="button" data-plot-buy class="btn-primary mt-4 w-full !py-4 !text-lg">Zamawiam analizę za {site.plotCheck.price} zł</button>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Metody płatności">{['BLIK', 'PKO BP', 'mBank', 'ING', 'Santander', 'Pekao', 'Alior', 'Millennium'].map((b) => <span class="rounded-md border border-navy/15 bg-white px-2 py-1 text-xs font-extrabold text-navy">{b}</span>)}</div>
+        <p class="mt-2 text-center text-xs text-mute">Szybki przelew z Twojego banku albo BLIK. Kwota wraca do Ciebie w cenie domu.</p>
+      </div>
+      <div data-plot-done hidden class="mt-5 rounded-2xl bg-emerald-50 p-5 text-navy"><p class="text-xl font-extrabold">Zamówienie przyjęte</p><p class="mt-1 text-ink">Link do płatności wyślemy SMS-em i e-mailem. Po wpłacie doradca zapyta o numer działki i zaczynamy analizę, a {site.plotCheck.price} zł odliczymy od ceny domu.</p></div>
+    </div>
+  </dialog>
+  <SmsModal sheet title="Przypisz ofertę do numeru telefonu" lead="Wyślemy Ci 4-cyfrowy kod SMS." cta="Przypisz i pokaż ofertę" />
+  <div data-pdf-root aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:794px"></div>
+</div>
+
+<style is:global>
+  .cfg .step[aria-current="step"] .num { border-color: #e8502f; background: #e8502f; color: #fff; }
+  .cfg .step[aria-current="step"] .lab { color: #0b162a; }
+  .cfg .step.done .num { border-color: #059669; background: #059669; color: #fff; }
+  .cfg .step.done .lab { color: #0b162a; }
+  .cfg [data-line].done { background: #059669; }
+  @keyframes q-in { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes q-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  .cfg .q-in { animation: q-in .28s ease-out both; } .cfg .q-back { animation: q-back .28s ease-out both; }
+  .cfg [data-s="3"], .cfg [data-s="2"] { overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back { animation: none; } }
+  @media (max-width: 639px) { .cfg .step:not([aria-current="step"]) .lab { display: none; } }
+</style>
+
+<script>
+  import { sendLead, track, trackLead, sendOfferEvent, payUrl } from '../scripts/lead';
+  import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
+  import { LAYOUTS } from '../scripts/layouts';
+  import { planUrl } from '../scripts/plan2d';
+  const root = document.querySelector<HTMLElement>('.cfg');
+  if (root) {
+    type V = { name: string; desc: string; usable: string; rooms: string; n: number; upper: string };
+    type M = { slug: string; name: string; size: number; type: string; footprint: string; prices: number[]; img: string; variants: V[] };
+    type Item = { m: M; vi: number; v: V; id: string };
+    type Card = { m: M; items: Item[]; floor: 'parter' | 'poddasze' };
+    const models: M[] = JSON.parse(root.dataset.models!), cfg = JSON.parse(root.dataset.cfg!);
+    const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
+    const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', gross = (n: number) => n * (1 + cfg.vat);
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const st = { step: 1, max: 1, rooms: '', set: [] as number[], pass: 'parter' as 'parter' | 'poddasze', queue: [] as Card[], idx: 0, votes: [] as boolean[], okParter: [] as Item[], final: [] as Item[], pkg: false, extras: new Set<string>(), a: {} as Record<string, string>, name: '' };
+    const plan = (it: Item, floor: 'parter' | 'poddasze') => { const L = LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0]; return L ? planUrl(L, floor) : ''; };
+    const planCache = new Map<string, string>(), planOf = (it: Item, floor: 'parter' | 'poddasze') => { const k = it.id + floor; if (!planCache.has(k)) planCache.set(k, plan(it, floor)); return planCache.get(k)!; };
+    const price = (m: M) => gross(m.prices[st.pkg ? 1 : 0]);
+    const pl = (n: number, a: string, b: string, c: string) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+
+    const hashes = ['pokoje', 'uklady', 'pakiet', 'oferta']; let popping = false;
+    function go(n: number) {
+      st.step = n; st.max = Math.max(st.max, n);
+      root!.querySelectorAll<HTMLElement>('[data-s]').forEach((s) => (s.hidden = Number(s.dataset.s) !== n));
+      root!.querySelectorAll<HTMLButtonElement>('.step').forEach((b) => { const i = Number(b.dataset.go); b.classList.toggle('done', i < n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.disabled = i >= n || st.max === 4; });
+      root!.querySelectorAll<HTMLElement>('[data-line]').forEach((l) => l.classList.toggle('done', Number(l.dataset.line) < n));
+      track('configurator_rooms_step', { step: n, rooms: st.rooms });
+      window.scrollTo({ top: 0 });
+      if (!popping && location.hash !== '#' + hashes[n - 1]) history.pushState({ n }, '', '#' + hashes[n - 1]);
+    }
+    const back = (n: number) => { if (n === 2) startParter(); else if (n === 3) { showQ('cart'); go(3); } else go(n); };
+    window.addEventListener('popstate', () => { const n = Math.max(1, hashes.indexOf(location.hash.slice(1)) + 1); if (n > st.max || n === st.step || st.max === 4) return; popping = true; back(n); popping = false; });
+
+    // ---- krok 2: układy po kolei ----
+    // te same rzuty parteru w kilku wersjach jednego domu pokazujemy raz; różnią się dopiero piętrem
+    const sig = (it: Item) => { const f = (LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0])?.parter; return f ? JSON.stringify([f.rooms, f.walls, f.openings]) : it.id; };
+    const matching = (): Item[] => models.flatMap((m) => m.variants.map((v, vi) => ({ m, vi, v, id: m.slug + ':' + vi })).filter((it) => st.set.includes(it.v.n))).sort((a, b) => a.m.prices[0] - b.m.prices[0]);
+    function startParter() {
+      const groups = new Map<string, Card>();
+      matching().forEach((it) => { const k = it.m.slug + sig(it); groups.get(k)?.items.push(it) ?? groups.set(k, { m: it.m, items: [it], floor: 'parter' }); });
+      st.pass = 'parter'; st.queue = [...groups.values()]; st.idx = 0; st.votes = []; st.okParter = []; st.final = [];
+      go(2); card();
+    }
+    function startUpper() {
+      st.pass = 'poddasze'; st.queue = st.okParter.filter((it) => it.v.upper).map((it) => ({ m: it.m, items: [it], floor: 'poddasze' as const })); st.idx = 0; st.votes = [];
+      if (!st.queue.length) return finish();
+      window.scrollTo({ top: 0 }); card();
+    }
+    function finish() {
+      st.final = [...st.okParter.filter((it) => !it.v.upper), ...st.queue.filter((_, i) => st.pass === 'poddasze' && st.votes[i]).flatMap((c) => c.items)].sort((x, y) => x.m.prices[0] - y.m.prices[0] || x.vi - y.vi);
+      if (!st.final.length) return empty('Żaden układ piętra Ci nie pasuje?');
+      track('configurator_rooms_done', { rooms: st.rooms, houses: st.final.length });
+      showQ('cart'); go(3);
+    }
+    function empty(t: string) { $('[data-r-card]').innerHTML = ''; $('[data-r-empty-t]').textContent = t; $('[data-r-empty]').hidden = false; $('[data-r-bar]').hidden = true; }
+    function card(dir: 'in' | 'back' = 'in') {
+      $('[data-r-empty]').hidden = true; $('[data-r-bar]').hidden = false; $<HTMLButtonElement>('[data-r-undo]').disabled = st.idx === 0;
+      const c = st.queue[st.idx], it = c.items[0], up = c.floor === 'poddasze', total = st.queue.length;
+      const names = c.items.length > 1 ? `wersje ${c.items.map((x) => x.vi + 1).join(' i ')}` : it.m.variants.length > 1 ? it.v.name.toLowerCase() : '';
+      const usable = c.items.length > 1 ? `${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.min(a, b)).toLocaleString('pl-PL')}–${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.max(a, b)).toLocaleString('pl-PL')} m²` : it.v.usable;
+      const rooms = [...new Set(c.items.map((x) => x.v.n))].sort().join(' lub ');
+      $('[data-r-card]').innerHTML = `<div class="${dir === 'in' ? 'q-in' : 'q-back'}">
+        <div class="flex items-center justify-between gap-3"><h2 class="text-xl leading-tight sm:text-3xl">${up ? `Teraz ${it.v.upper === 'Antresola' ? 'antresola' : 'piętro'}: pasuje Ci?` : 'Układ parteru: pasuje Ci?'}</h2><span class="shrink-0 rounded-full bg-navy px-3 py-1 text-sm font-extrabold text-white">${st.idx + 1} z ${total}</span></div>
+        <div class="mt-1.5 flex gap-1">${st.queue.map((_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < st.idx ? (st.votes[i] ? 'bg-emerald-600' : 'bg-navy/25') : i === st.idx ? 'bg-ember' : 'bg-navy/10'}"></span>`).join('')}</div>
+        <div class="mt-3 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy/10">
+          <div class="flex items-center gap-3 p-3"><img src="${it.m.img}" alt="" class="h-14 w-20 shrink-0 rounded-xl object-cover" /><div class="min-w-0 flex-1"><p class="text-lg font-extrabold leading-tight text-navy">${esc(it.m.name)}</p><p class="text-sm font-semibold leading-snug text-mute">${esc([names, it.m.type].filter(Boolean).join(' · '))}</p><p class="text-sm font-extrabold text-ember">od ${zl(gross(it.m.prices[0]))} <span class="font-semibold text-mute">brutto</span></p></div></div>
+          <button type="button" data-zoom-open class="relative block w-full cursor-zoom-in border-y border-navy/10 bg-white p-2" aria-label="Powiększ rzut"><img data-r-img src="${planOf(it, c.floor)}" alt="${esc(it.m.name)}: ${up ? it.v.upper : 'parter'}" class="mx-auto max-h-[42svh] min-h-[200px] w-full object-contain" /><span class="absolute bottom-2 right-2 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-bold text-white">Powiększ</span><span class="absolute left-2 top-2 rounded-full bg-sun px-2.5 py-1 text-xs font-extrabold text-navy">${up ? esc(it.v.upper) : 'Parter'}</span></button>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-base"><span class="font-extrabold text-navy">${rooms} ${pl(Math.max(...c.items.map((x) => x.v.n)), 'pokój', 'pokoje', 'pokoi')}</span><span class="font-semibold text-ink">${esc(usable)} użytkowej</span>${up ? '' : it.v.upper ? `<span class="text-sm text-mute">+ ${it.v.upper === 'Antresola' ? 'antresola' : 'piętro'} w kolejnym kroku</span>` : '<span class="text-sm text-mute">wszystko na jednym poziomie</span>'}</div>
+          ${c.items.length === 1 ? `<p class="border-t border-navy/10 px-3 py-2.5 text-sm leading-snug text-ink">${esc(it.v.desc)}</p>` : ''}
+        </div>
+        ${up ? `<div class="mt-3 flex items-center gap-3 rounded-2xl bg-white/70 p-2 ring-1 ring-navy/10"><img src="${planOf(it, 'parter')}" alt="" class="h-16 w-24 shrink-0 rounded-lg bg-white object-contain" /><p class="text-sm font-semibold text-navy"><span class="text-emerald-600">✓</span> Parter tego domu już zaakceptowałeś.</p></div>` : ''}</div>`;
+      const nx = st.queue[st.idx + 1]; if (nx) { const im = new Image(); im.src = planOf(nx.items[0], nx.floor); }
+    }
+    function vote(ok: boolean) {
+      st.votes[st.idx] = ok; track('configurator_rooms_vote', { ok, floor: st.pass, model: st.queue[st.idx].m.slug });
+      if (++st.idx < st.queue.length) return card();
+      if (st.pass === 'parter') { st.okParter = st.queue.filter((_, i) => st.votes[i]).flatMap((c) => c.items); if (!st.okParter.length) return empty('Żaden układ parteru Ci nie pasuje?'); return startUpper(); }
+      finish();
+    }
+
+    // ---- krok 3: koszyk ----
+    const chk = '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const houses = () => { const seen = new Map<string, Item[]>(); st.final.forEach((it) => seen.get(it.m.slug)?.push(it) ?? seen.set(it.m.slug, [it])); return [...seen.values()]; };
+    function cartHtml() {
+      const hs = houses(), dMin = Math.min(...hs.map((x) => gross(x[0].m.prices[1] - x[0].m.prices[0]))), dMax = Math.max(...hs.map((x) => gross(x[0].m.prices[1] - x[0].m.prices[0])));
+      return `<div class="rounded-2xl border border-navy/10 bg-white p-4">
+          <div class="flex items-center justify-between gap-3"><p class="text-lg font-extrabold text-navy">Standard</p><span class="rounded-full bg-emerald-600 px-3 py-1 text-xs font-extrabold text-white">w cenie</span></div>
+          <p class="text-sm text-mute">Dom zamknięty z zewnątrz, ze ścianami działowymi.</p>
+          <ul class="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-base text-navy sm:grid-cols-2">${cfg.std.map((x: string) => `<li class="flex items-start gap-2 ${x === 'Fundament' ? 'font-extrabold' : 'font-semibold'}"><span class="mt-1 text-emerald-600">${chk}</span>${esc(x)}</li>`).join('')}<li class="flex items-start gap-2 font-extrabold"><span class="mt-1 text-emerald-600">${chk}</span>Gwarancja braku ukrytych opłat (cena całkowita)</li></ul>
+        </div>
+        <div class="mt-3 rounded-2xl border-2 p-4 transition ${st.pkg ? 'border-emerald-600 bg-emerald-50' : 'border-ember/60 bg-white'}">
+          <div class="flex items-start justify-between gap-3"><div><p class="text-lg font-extrabold leading-tight text-navy">Pakiet instalacji</p><p class="text-sm text-mute">Stan deweloperski: dom gotowy pod wykończenie.</p></div><p class="shrink-0 text-right text-base font-extrabold leading-tight text-ember">${dMin === dMax ? '+' + zl(dMin) : `+${zl(dMin).replace(' zł', '')}–${zl(dMax)}`}<span class="block text-xs font-semibold text-mute">brutto${dMin === dMax ? '' : ', zależnie od domu'}</span></p></div>
+          <ul class="mt-3 space-y-1.5 text-base font-semibold text-navy">${cfg.pkg.map((x: string) => `<li class="flex items-start gap-2"><span class="mt-1 ${st.pkg ? 'text-emerald-600' : 'text-navy/30'}">${chk}</span>${esc(x)}</li>`).join('')}</ul>
+          <button type="button" data-pkg-toggle aria-pressed="${st.pkg}" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-base font-extrabold transition ${st.pkg ? 'border-2 border-emerald-600 bg-white text-emerald-700' : 'bg-ember text-white shadow-md'}">${st.pkg ? `${chk} Dodano do domu · usuń` : '+ Dodaj pakiet instalacji'}</button>
+        </div>
+        <div class="mt-3 rounded-2xl border border-navy/10 bg-white p-4">
+          <p class="text-lg font-extrabold text-navy">Dodatkowe elementy</p>
+          <p class="text-sm text-mute">Dodaj to, na czym Ci zależy. Każdy element wycenimy pod wybrany dom na rozmowie.</p>
+          <ul class="mt-3 divide-y divide-navy/10">${cfg.extras.map((x: string) => { const on = st.extras.has(x); return `<li class="flex items-center justify-between gap-3 py-2.5"><span class="text-base font-semibold text-navy">${esc(x)}</span><button type="button" data-extra="${esc(x)}" aria-pressed="${on}" class="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold transition ${on ? 'bg-emerald-600 text-white' : 'border-2 border-navy/20 bg-white text-navy'}">${on ? `${chk} Dodano` : '+ Dodaj'}</button></li>`; }).join('')}</ul>
+        </div>`;
+    }
+    const sumLine = () => { const p = st.final.map((it) => price(it.m)), lo = Math.min(...p), hi = Math.max(...p), n = houses().length; return `${n} ${pl(n, 'dom', 'domy', 'domów')} w ofercie · ${st.pkg ? 'z instalacjami' : 'standard'}: ${lo === hi ? zl(lo) : `${zl(lo).replace(' zł', '')}–${zl(hi)}`} brutto${st.extras.size ? ` + ${st.extras.size} ${pl(st.extras.size, 'dodatek', 'dodatki', 'dodatków')} do wyceny` : ''}`; };
+    function cart() { $('[data-cart]').innerHTML = cartHtml() + `<p class="mt-4 text-lg font-extrabold text-navy">Twoje domy z tym zestawem</p><ul class="mt-2 space-y-2">${houses().map((its) => { const m = its[0].m; return `<li class="flex items-center gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-navy/10"><img src="${m.img}" alt="" class="h-14 w-20 shrink-0 rounded-xl object-cover" /><div class="min-w-0 flex-1"><p class="truncate text-base font-extrabold leading-tight text-navy">${esc(m.name)}</p><p class="text-sm text-mute">${its.length} ${pl(its.length, 'układ', 'układy', 'układów')}</p></div><p class="shrink-0 text-right text-base font-extrabold leading-tight text-navy">${zl(price(m))}<span class="block text-xs font-semibold text-mute">brutto</span></p></li>`; }).join('')}</ul>`; $('[data-cart-sum]').textContent = sumLine(); }
+
+    // ---- pytania ----
+    const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';
+    const qPath = () => ['cart', 'plot', 'stage', ...(st.a.plot === 'own' ? ['plotstatus'] : []), 'decision', 'budget', 'contact'];
+    let q = 'cart'; const qSeq = ['cart', 'plot', 'stage', 'plotstatus', 'decision', 'budget', 'contact'];
+    function showQ(name: string) {
+      const prev = q; q = name; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => { el.hidden = el.dataset.q !== name; if (!el.hidden) { el.classList.remove('q-in', 'q-back'); void el.offsetWidth; el.classList.add(qSeq.indexOf(name) >= qSeq.indexOf(prev) ? 'q-in' : 'q-back'); } });
+      const p = qPath(); $('[data-q-prog-wrap]').hidden = name === 'cart' || name === 'contact'; $('[data-q-back]').hidden = name === 'cart';
+      const pct = Math.round(60 + 38 * (p.indexOf(name) / (p.length - 1))); $<HTMLElement>('[data-q-bar]').style.width = pct + '%'; $('[data-q-prog]').setAttribute('aria-valuenow', String(pct));
+      if (name === 'cart') cart();
+      if (name === 'budget') $('[data-budget-hint]').textContent = `Wybrane domy ${st.pkg ? 'z instalacjami' : 'w standardzie'}: od ${zl(Math.min(...st.final.map((it) => price(it.m))))} brutto.`;
+      const teaser = $('[data-q-teaser]'); teaser.hidden = name !== 'contact';
+      if (name === 'contact') { const tmp = document.createElement('div'); offer(tmp); tmp.querySelector('p')?.remove(); tmp.querySelectorAll('*').forEach((el) => [...el.attributes].forEach((a) => a.name.startsWith('data-') && el.removeAttribute(a.name))); $('[data-q-teaser-body]').replaceChildren(...tmp.childNodes); }
+      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
+      window.scrollTo({ top: 0 });
+    }
+
+    // ---- zdarzenia ----
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const r = t.closest<HTMLElement>('[data-rooms]'); if (r) { st.rooms = r.dataset.rooms!; st.set = r.dataset.set!.split(',').map(Number); return startParter(); }
+      const g = t.closest<HTMLButtonElement>('[data-go]'); if (g && !g.disabled) return back(Number(g.dataset.go));
+      if (t.closest('[data-go-rooms]')) return go(1);
+      if (t.closest('[data-r-again]')) return st.pass === 'parter' ? startParter() : startUpper();
+      if (t.closest('[data-r-yes]')) return vote(true);
+      if (t.closest('[data-r-no]')) return vote(false);
+      if (t.closest('[data-r-undo]')) { if (st.idx > 0) { st.idx--; card('back'); } return; }
+      if (t.closest('[data-zoom-open]')) { zimg.src = t.closest('[data-zoom-open]')!.querySelector('img')!.src; zoom.showModal(); return; }
+      if (t.closest('[data-zoom-close]')) return zoom.close();
+      if (t.closest('[data-pkg-toggle]')) { st.pkg = !st.pkg; track('configurator_rooms_pkg', { on: st.pkg }); return refresh(); }
+      const x = t.closest<HTMLElement>('[data-extra]'); if (x) { const k = x.dataset.extra!; st.extras.has(k) ? st.extras.delete(k) : st.extras.add(k); track('configurator_rooms_extra', { item: k, on: st.extras.has(k) }); return refresh(); }
+      if (t.closest('[data-cart-next]')) return showQ('plot');
+      const o = t.closest<HTMLElement>('.opt'); if (o && q !== 'cart' && q !== 'contact') { st.a[q] = o.dataset.v!; if (q === 'plot' && st.a.plot !== 'own') delete st.a.plotstatus; const p = qPath(); return showQ(p[p.indexOf(q) + 1]); }
+      if (t.closest('[data-q-back]')) { const p = qPath(); return showQ(p[Math.max(0, p.indexOf(q) - 1)]); }
+      if (t.closest('[data-o-unlock]')) return root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.showModal();
+      const k = t.closest<HTMLElement>('[data-keys]'); if (k) { const [y, mo] = k.dataset.keys!.split('-').map(Number); k.parentElement!.querySelectorAll('[data-keys]').forEach((b) => b.setAttribute('aria-pressed', String(b === k))); keysOut(y, mo); return; }
+      if (t.closest('[data-plot-open]')) { plotModal.showModal(); track('plot_check_open'); return; }
+      if (t.closest('[data-plot-close]')) return plotModal.close();
+      if (t.closest('[data-plot-buy]')) return void buyPlot();
+      if (t.closest('[data-pdf]')) return void makePdf();
+    });
+    // zmiana koszyka odświeża ceny tam, gdzie akurat jesteśmy (krok 3 albo gotowa oferta)
+    function refresh() { if (st.step === 3) return cart(); const y = window.scrollY, km = $('[data-o-body]').querySelector<HTMLElement>('[data-keys][aria-pressed="true"]')?.dataset.keys; offer(); if (km) { const b = $('[data-o-body]').querySelector<HTMLElement>(`[data-keys="${km}"]`); if (b) { $('[data-o-body]').querySelectorAll('[data-keys]').forEach((z) => z.setAttribute('aria-pressed', String(z === b))); const [yy, mo] = km.split('-').map(Number); keysOut(yy, mo); } } window.scrollTo({ top: y }); }
+
+    const zoom = $<HTMLDialogElement>('[data-zoom]'), zimg = $<HTMLImageElement>('[data-zoom-img]'), zscroll = $('[data-zoom-scroll]');
+    const zFit = () => { const iw = zimg.naturalWidth, ih = zimg.naturalHeight, vw = zscroll.clientWidth, vh = zscroll.clientHeight; if (!iw || !vw) return;
+      const fit = Math.min(vw / iw, vh / ih), k = vw < 700 ? fit * 1.8 : fit, w = iw * k, h = ih * k;
+      zimg.style.width = w + 'px'; zimg.style.height = h + 'px'; zimg.style.margin = `${Math.max(0, (vh - h) / 2)}px ${Math.max(0, (vw - w) / 2)}px`; zscroll.scrollLeft = (w - vw) / 2; zscroll.scrollTop = (h - vh) / 2; };
+    zimg.addEventListener('load', zFit); window.addEventListener('resize', () => zoom.open && zFit());
+    const plotModal = $<HTMLDialogElement>('[data-plot-modal]'); keepInView(root); keepInView(plotModal);
+    async function buyPlot() {
+      const btn = $<HTMLButtonElement>('[data-plot-buy]'); btn.disabled = true;
+      await sendOfferEvent(ctl.leadId(), 'plot-paid', { price: cfg.plot.price, plot: null, model: st.final[0]?.m.slug, source: 'konfigurator-pokoje' }); track('offer_plot_paid', { price: cfg.plot.price });
+      if (payUrl) { location.href = `${payUrl}${payUrl.includes('?') ? '&' : '?'}lead=${encodeURIComponent(ctl.leadId())}&plot=`; return; }
+      $('[data-plot-form]').hidden = true; $('[data-plot-done]').hidden = false; btn.disabled = false;
+    }
+
+    // punktacja jak w pozostałych quizach: etap 30, działka 20, termin 20, finansowanie 20, status działki 10
+    function score() {
+      const a = st.a, parts: [string, number, number][] = [
+        ['Etap', { contractor: 30, comparing: 30, preparing: 18, browsing: 0 }[a.stage] ?? 0, 30],
+        ['Działka', { own: 20, buying: 15, searching: 5, none: 0 }[a.plot] ?? 0, 20],
+        ['Termin umowy', { '0-3': 20, '3-6': 15, '6-12': 8, later: 0 }[a.decision] ?? 0, 20],
+        ['Finansowanie', { ready: 20, credit: 12, 'credit-help': 8, over: 0 }[a.budget] ?? 0, 20],
+        ['Status działki', a.plot === 'buying' ? 5 : ({ plan: 10, unknown: 5, farm: 0 }[a.plotstatus] ?? 0), 10],
+      ];
+      const total = parts.reduce((x, p) => x + p[1], 0);
+      const constraint = !hasPlot() ? 'dzialka-brak' : a.plotstatus === 'farm' || a.plotstatus === 'unknown' || a.plot === 'buying' ? 'dzialka-sprawdzenie'
+        : a.budget === 'credit' || a.budget === 'credit-help' || a.budget === 'over' ? 'finanse' : a.decision === 'later' ? 'termin' : a.stage === 'comparing' ? 'porownanie' : 'brak';
+      return { total, grade: total >= 70 ? 'A' : total >= 40 ? 'B' : 'C', constraint, parts: parts.map(([k, v, m]) => [k, `${v} / ${m}`] as [string, string]) };
+    }
+    const slugs = () => houses().map((x) => x[0].m.slug);
+    // wybory z kreatora (domy, układy, zestaw) trafiają do istniejącego pola „layout”; kontrakt payloadu CRM bez zmian
+    const choice = () => `pokoje: ${st.rooms}; ${st.final.map((it) => `${it.m.name} ${it.v.name}`).join(', ')}; zestaw: ${st.pkg ? 'standard + instalacje' : 'standard'}${st.extras.size ? '; dodatki: ' + [...st.extras].join(', ') : ''}`;
+    const lead = (name: string, email: string, phone: string | null, hp: string) => { const s = score(), m = st.final[0].m;
+      return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone, postal_code: null, city: null },
+        answers: { model: m.slug, models: slugs().join(','), layout: choice(), facade: null, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: null, decision: st.a.decision, financing: st.a.budget, plot_number: null, region: null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: Math.min(...st.final.map((it) => it.m.prices[st.pkg ? 1 : 0])), quiz_source: 'konfigurator-pokoje' } }; };
+    let who = { name: '', email: '', hp: '' };
+    const ctl = initContact(root, $<HTMLFormElement>('[data-q="contact"]'), {
+      onContact: async (d) => { who = d; const data = lead(d.name, d.email, null, d.hp), res = await sendLead(data); if (!res.ok) return null; trackLead(res.eventId, 'konfigurator', data.segment, { hot: 100, warm: 30, nurture: 5 }[data.segment], res.demo);
+        st.name = d.name; offer(); go(4); $('[data-o-loading]').hidden = false; $('[data-o-unlock]').hidden = true; setTimeout(() => { $('[data-o-loading]').hidden = true; if ($('[data-o-body]').hasAttribute('data-locked')) $('[data-o-unlock]').hidden = false; }, 1700); return res.eventId; },
+      onPhone: async (phone) => { await sendLead(lead(who.name, who.email, phone, who.hp)); },
+      modalDelay: 1700,
+      onVerified: (token, name) => {
+        root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name; const s = score();
+        saveOffer({ variant: 'v3', name, model: st.final[0].m.slug, models: slugs(), grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: st.final[0].m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
+        $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-loading]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
+      },
+    });
+
+    // ---- oferta ----
+    const build = ['Drewno konstrukcyjne klasy C24', 'Ściany: 20 cm wełny mineralnej', 'Dach: 25 cm wełny mineralnej', 'Okna trzyszybowe, ciepły montaż', 'Płyta żelbetowa 200 mm na XPS 100 mm', '25 lat gwarancji na konstrukcję'];
+    const todo: [string, string][] = [
+      ['Wybór jednego domu i układu', 'Opiekun Budowy pomoże dobrać układ i metraż do Twojej rodziny i budżetu.'],
+      ['Wycena dodatkowych elementów', 'Wyceniamy je pod konkretny dom, który wybierzesz.'],
+      ['Dobór odpowiedniej wersji ogrzewania', 'Dobieramy pod Twoją działkę i dostępne media.'],
+      ['Czy dom da się postawić na Twojej działce', 'Sprawdzamy plan miejscowy albo warunki zabudowy.'],
+      ['Ostateczny termin oddania domu', 'Potwierdzamy datę po sprawdzeniu działki i formalności.'],
+    ];
+    const keyMonths = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return Array.from({ length: 12 }, (_, i) => new Date(y, mo - 1 + i, 1)); };
+    const mY = (d: Date) => d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+    function keysOut(y: number, mo: number) {
+      const T = new Date(y, mo - 1, 1), bk = (n: number) => new Date(y, mo - 1 - n, 1), safe = bk(10), last = bk(7), now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1), urgent = cur >= safe, late = cur > last;
+      const row = (c: string, t: string, d: string) => `<li class="flex items-center gap-3"><span class="h-3.5 w-3.5 shrink-0 rounded-full" style="background:${c}"></span><span class="flex-1 font-semibold text-navy">${t}</span><span class="whitespace-nowrap font-extrabold text-navy">${d}</span></li>`;
+      const box = $('[data-o-body] [data-keys-out]'); box.hidden = false;
+      box.innerHTML = `<p class="text-base font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
+        <ol class="mt-3 space-y-2 text-base leading-snug">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
+        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
+        <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold leading-snug text-navy ring-1 ring-emerald-600/20"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span><span>Formalności załatwiamy za Ciebie po podpisaniu umowy: projekt, zgłoszenie i urząd są po naszej stronie.</span></p>`;
+    }
+    const setLabel = () => (st.pkg ? 'Standard + pakiet instalacji' : 'Standard');
+    function offer(into: HTMLElement = $('[data-o-body]')) {
+      const hs = houses(), h = (t: string) => `<h3 class="mt-8 text-2xl leading-tight">${t}</h3>`, nL = st.final.length;
+      into.innerHTML = `
+        <p class="mb-5 flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 font-bold text-navy ring-1 ring-emerald-600/20"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">${chk}</span>Zadzwonimy do Ciebie w ciągu kilku godzin (w dni robocze).</p>
+        <p class="eyebrow">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</p>
+        <h2 class="mt-1 text-3xl leading-tight">Twoje domy: ${hs.length} ${pl(hs.length, 'projekt', 'projekty', 'projektów')}, ${nL} ${pl(nL, 'układ', 'układy', 'układów')}</h2>
+        <p class="mt-1 text-lg font-bold text-navy">${st.rooms.replace('-', ' lub ')} ${pl(st.set.at(-1)!, 'pokój', 'pokoje', 'pokoi')} · zestaw: ${setLabel()}</p>
+        <p class="mt-3 rounded-2xl bg-sun/25 px-4 py-3 text-base leading-snug text-navy"><b>Ostateczny wybór najlepiej zrobić z Opiekunem Budowy.</b> Pomoże dobrać odpowiedni układ, metraż i zestaw do Twojej rodziny i budżetu. Często mniejszy dom ma tyle samo pokoi, a kosztuje wyraźnie mniej.</p>
+        ${hs.map((its, hi) => { const m = its[0].m; return `<article class="mt-5 overflow-hidden rounded-3xl bg-white ring-1 ring-navy/10">
+          <div class="relative"><img src="${m.img}" alt="Dom ${esc(m.name)}" class="aspect-[16/9] w-full object-cover" /><span class="absolute left-3 top-3 rounded-full bg-navy/90 px-3 py-1 text-sm font-extrabold text-white">Dom ${hi + 1} z ${hs.length}</span></div>
+          <div class="p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3"><div><h3 class="text-xl leading-tight sm:text-2xl">${esc(m.name)}</h3><p class="text-sm font-semibold text-mute">${esc(m.type)} · zabudowa ${esc(m.footprint)}</p></div>
+              <div class="shrink-0 text-right"><p class="text-2xl font-extrabold leading-none text-ember">${zl(price(m)).replace(' zł', '')}<span class="text-base"> zł</span></p><p class="text-xs font-semibold text-mute">brutto · ${st.pkg ? 'z instalacjami' : 'standard'}</p><p class="text-xs text-mute">${zl(m.prices[st.pkg ? 1 : 0])} netto</p></div></div>
+            ${st.extras.size ? `<p class="mt-2 rounded-xl bg-sand px-3 py-2 text-sm text-navy"><b>+ do wyceny:</b> ${[...st.extras].map(esc).join(', ')}</p>` : ''}
+            ${its.map((it) => `<div class="mt-4 border-t border-navy/10 pt-3"><p class="text-lg font-extrabold leading-tight text-navy">${m.variants.length > 1 ? esc(it.v.name) : 'Układ'} <span class="text-base font-semibold text-mute">· ${esc(it.v.usable)} · ${it.v.n} ${pl(it.v.n, 'pokój', 'pokoje', 'pokoi')}</span></p><p class="mt-0.5 text-sm leading-snug text-ink">${esc(it.v.desc)}</p>
+              <div class="mt-2 grid gap-2 ${it.v.upper ? 'grid-cols-2' : ''}">${(['parter', ...(it.v.upper ? ['poddasze'] : [])] as ('parter' | 'poddasze')[]).map((f) => `<button type="button" data-zoom-open class="cursor-zoom-in rounded-xl border border-navy/10 bg-white p-1.5"><img src="${planOf(it, f)}" alt="${esc(m.name)} ${esc(it.v.name)}: ${f === 'parter' ? 'parter' : it.v.upper}" loading="lazy" class="mx-auto aspect-[4/3] w-full object-contain" /><span class="block text-center text-sm font-extrabold text-navy">${f === 'parter' ? 'Parter' : esc(it.v.upper)}</span></button>`).join('')}</div></div>`).join('')}
+          </div></article>`; }).join('')}
+        ${h('Co jest w cenie')}
+        <p class="mt-1 text-base text-ink">Możesz jeszcze zmienić zestaw. Ceny domów powyżej przeliczą się od razu.</p>
+        <div class="mt-3">${cartHtml()}</div>
+        <p class="mt-2 text-sm text-mute">Ceny brutto z 8% VAT. Dodatkowe elementy wyceniamy pod konkretny dom na rozmowie.</p>
+        ${h('Kiedy chcesz odebrać klucze?')}
+        <p class="mt-1 text-base text-ink">${st.a.decision && st.a.decision !== 'later' ? 'Zaznaczyliśmy termin z Twojej odpowiedzi. Możesz wybrać inny miesiąc.' : 'Wybierz miesiąc. Pokażemy, do kiedy trzeba podpisać umowę, żeby zdążyć.'}</p>
+        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${keyMonths().map((d) => `<button type="button" data-keys="${d.getFullYear()}-${d.getMonth() + 1}" aria-pressed="false" class="rounded-xl border-2 border-navy/20 bg-white px-1 py-3 text-base font-bold capitalize leading-tight text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${d.toLocaleDateString('pl-PL', { month: 'long' })}<span class="block text-sm font-semibold text-mute">${d.getFullYear()}</span></button>`).join('')}</div>
+        <div data-keys-out hidden class="mt-3 rounded-2xl border border-navy/10 bg-white p-4"></div>
+        <div class="mt-7 grid items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-navy/10 sm:grid-cols-[minmax(0,300px)_1fr] sm:gap-6 sm:p-5">
+          <div class="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-2xl bg-navy">${cfg.video ? `<video class="h-full w-full object-cover" controls playsinline preload="metadata" src="${cfg.video}"></video>` : `<div class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-white"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-sun text-navy"><svg viewBox="0 0 24 24" class="ml-1 h-7 w-7" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="text-lg font-extrabold leading-tight">Wideo: dziękujemy i co dalej</span><span class="text-sm text-white/70">Nagranie pojawi się tutaj wkrótce</span></div>`}</div>
+          <div><p class="text-2xl font-extrabold leading-tight text-navy">Dziękujemy${st.name ? ', ' + esc(st.name) : ''}!</p><p class="mt-1 text-base text-ink">Twoja oferta jest gotowa. Co dalej:</p>
+            <ol class="mt-3 space-y-2.5 text-base leading-snug text-navy">${[['Zadzwonimy do Ciebie', 'w ciągu kilku godzin, w dni robocze.'], ['15 minut rozmowy', 'razem wybierzemy jeden dom i układ z Twojej listy.'], ['Sprawdzimy działkę', 'żebyś przed umową wiedział, czy i jak dom na niej stanie.']].map(([t, d], i) => `<li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ember text-sm font-extrabold text-white">${i + 1}</span><span><b>${t}</b> ${d}</span></li>`).join('')}</ol></div>
+        </div>
+        <div class="mt-7 rounded-2xl border-2 border-dashed border-ember/60 bg-white p-5">
+          <h3 class="text-2xl leading-tight">Pozostaje do uzupełnienia</h3>
+          <p class="mt-1 text-base text-mute">Tych rzeczy nie da się ustalić w kreatorze. Uzupełnimy je razem na 15-minutowej rozmowie.</p>
+          <ol class="mt-4 space-y-3">${todo.map(([t, d], i) => `<li class="flex items-start gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ember text-sm font-extrabold text-ember">${i + 1}</span><span><b class="block text-lg leading-snug text-navy">${t}</b><span class="text-base text-ink">${d}</span></span></li>`).join('')}</ol>
+        </div>
+        ${h('Płatność w transzach')}
+        <div class="mt-3 overflow-hidden rounded-xl border border-navy/10 bg-white text-base leading-snug">
+          <table class="w-full"><tbody><tr><td class="p-2.5 font-extrabold">0</td><td class="p-2.5">W dniu podpisania umowy</td><td class="p-2.5 text-right font-bold">${zl(cfg.deposit)} netto</td></tr></tbody></table>
+          <div class="relative border-t border-navy/10"><table aria-hidden="true" class="pointer-events-none w-full select-none blur-[6px]"><tbody>${cfg.payment.map(([n, w]: [string, string, number], i: number) => `<tr class="${i ? 'border-t border-navy/10' : ''}"><td class="p-2.5 font-extrabold">${n}</td><td class="p-2.5">${w}</td><td class="p-2.5 text-right font-bold">00%</td></tr>`).join('')}</tbody></table>
+            <p class="absolute inset-0 flex items-center justify-center p-4"><span class="max-w-xs rounded-2xl bg-navy px-4 py-3 text-center text-base font-bold leading-snug text-white shadow-lg">Kolejne transze ustalamy w trakcie rozmowy z Opiekunem Budowy</span></p></div>
+        </div>
+        ${h('Z czego jest zbudowany')}
+        <ul class="mt-3 space-y-1.5 text-base text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
+        <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Sprawdzenie działki i 15 minut rozmowy</p><p class="mt-1 text-base">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
+      if (into.isConnected) { const km = root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
+        if (kb) { kb.setAttribute('aria-pressed', 'true'); const [y, mo] = km!.split('-').map(Number); keysOut(y, mo); } }
+    }
+
+    // ---- PDF: strona z zestawieniem i po jednej stronie na dwa układy ----
+    function pdfHtml() {
+      const nv = '#0b162a', mute = '#5d6878', line = '#e3e0da', hs = houses();
+      const chunks: Item[][] = []; st.final.forEach((it, i) => (i % 2 ? chunks[chunks.length - 1].push(it) : chunks.push([it])));
+      const total = 1 + chunks.length;
+      const page = (inner: string, n: number) => `<div class="pdf-page" style="width:794px;height:1123px;box-sizing:border-box;padding:44px 48px;background:#fff;color:#1b2536;font-family:'Manrope Variable',system-ui,sans-serif;font-size:13px;line-height:1.45;position:relative">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #fdc231;padding-bottom:12px"><img src="/logo/logo-dark.svg" style="height:26px" /><div style="font-size:11px;color:${mute}">${cfg.phone} · ${cfg.email}</div></div>${inner}
+        <div style="position:absolute;left:48px;right:48px;bottom:26px;font-size:9.5px;color:${mute};display:flex;justify-content:space-between"><span>${cfg.legal}</span><span>${n} / ${total}</span></div></div>`;
+      const p1 = `<div style="margin-top:20px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#e8502f;text-transform:uppercase">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</div>
+        <div style="font-size:28px;font-weight:800;color:${nv};line-height:1.15;margin-top:4px">Twoje domy: ${hs.length} ${pl(hs.length, 'projekt', 'projekty', 'projektów')}, ${st.final.length} ${pl(st.final.length, 'układ', 'układy', 'układów')}</div>
+        <div style="font-size:14px;font-weight:700;color:${nv};margin-top:2px">${st.rooms.replace('-', ' lub ')} ${pl(st.set.at(-1)!, 'pokój', 'pokoje', 'pokoi')} · zestaw: ${setLabel()}</div>
+        <div style="margin-top:14px">${hs.map((its) => { const m = its[0].m; return `<div style="display:flex;gap:14px;align-items:center;border:1px solid ${line};border-radius:14px;padding:${hs.length > 3 ? 7 : 10}px;margin-top:8px"><img src="${m.img}" style="width:${hs.length > 3 ? 110 : 150}px;height:${hs.length > 3 ? 58 : 92}px;object-fit:cover;border-radius:10px" /><div style="flex:1"><div style="font-size:16px;font-weight:800;color:${nv}">${esc(m.name)}</div><div style="font-size:11px;color:${mute}">${esc(m.type)} · zabudowa ${esc(m.footprint)}</div><div style="font-size:11.5px;margin-top:3px">${its.map((it) => `${m.variants.length > 1 ? esc(it.v.name) : 'Układ'}: ${esc(it.v.usable)}, ${it.v.n} ${pl(it.v.n, 'pokój', 'pokoje', 'pokoi')}`).join(' · ')}</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800;color:#e8502f">${zl(price(m))}</div><div style="font-size:10.5px;color:${mute}">brutto z 8% VAT<br/>${zl(m.prices[st.pkg ? 1 : 0])} netto</div></div></div>`; }).join('')}</div>
+        <div style="display:flex;gap:14px;margin-top:14px"><div style="flex:1;border:2px solid #059669;border-radius:14px;padding:12px"><div style="font-weight:800;color:${nv};font-size:14px">W cenie: ${setLabel()}</div><div style="margin-top:6px;font-size:11px">${[...cfg.std, ...(st.pkg ? cfg.pkg : [])].map((x: string) => `<div>✓ ${x}</div>`).join('')}<div style="margin-top:4px;font-weight:800;color:#047857">✓ Gwarancja braku ukrytych opłat (cena całkowita)</div></div></div>
+          <div style="flex:1"><div style="border:1.5px dashed #e8502f;border-radius:14px;padding:12px"><div style="font-weight:800;color:${nv};font-size:14px">Dodatkowe elementy do wyceny</div><div style="margin-top:6px;font-size:11px">${st.extras.size ? [...st.extras].map((x) => `<div>+ ${esc(x)}</div>`).join('') : `<div style="color:${mute}">Nie wybrano. Można je dodać na rozmowie.</div>`}</div></div>
+            <div style="margin-top:10px;background:#fff4d6;border-radius:12px;padding:10px 14px;color:${nv};font-size:11.5px"><b>Ostateczny wybór najlepiej zrobić z Opiekunem Budowy.</b> Pomoże dobrać układ, metraż i zestaw do Twojej rodziny i budżetu.</div></div></div>
+        <div style="margin-top:14px;font-size:11px;color:${mute}">Płatność w transzach: transza 0 w dniu podpisania umowy (${zl(cfg.deposit)} netto), kolejne transze ustalamy w trakcie rozmowy z Opiekunem Budowy.</div>
+        <div style="margin-top:12px;background:${nv};color:#fff;border-radius:14px;padding:14px 16px"><div style="font-weight:800;color:#fdc231;font-size:14px">Następny krok: sprawdzenie działki i 15 minut rozmowy</div><div style="margin-top:3px;font-size:11.5px">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</div></div>`;
+      const pp = chunks.map((ch, ci) => page(ch.map((it) => `<div style="margin-top:18px"><div style="font-size:17px;font-weight:800;color:${nv}">${esc(it.m.name)}${it.m.variants.length > 1 ? ', ' + esc(it.v.name) : ''} <span style="font-size:12px;font-weight:600;color:${mute}">· ${esc(it.v.usable)} · ${it.v.n} ${pl(it.v.n, 'pokój', 'pokoje', 'pokoi')} · ${zl(price(it.m))} brutto</span></div><div style="font-size:11px;color:${mute}">${esc(it.v.desc)}</div>
+        <div style="display:flex;gap:12px;margin-top:8px;height:370px">${(['parter', ...(it.v.upper ? ['poddasze'] : [])] as ('parter' | 'poddasze')[]).map((f) => `<div style="flex:1;border:1px solid ${line};border-radius:12px;padding:8px;display:flex;flex-direction:column"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img src="${planOf(it, f)}" style="max-width:100%;max-height:100%" /></div><div style="text-align:center;font-weight:800;font-size:11px;color:${nv}">${f === 'parter' ? 'Parter' : esc(it.v.upper)}</div></div>`).join('')}</div></div>`).join(''), ci + 2));
+      return page(p1, 1) + pp.join('');
+    }
+    async function makePdf() {
+      const btn = $<HTMLButtonElement>('[data-pdf]'), lab = $('[data-pdf-label]'), errEl = $('[data-pdf-err]'); btn.disabled = true; lab.textContent = 'Przygotowuję PDF…'; errEl.classList.add('hidden');
+      try {
+        const box = $('[data-pdf-root]'); box.innerHTML = pdfHtml();
+        await Promise.all([...box.querySelectorAll('img')].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+        await (document as any).fonts?.ready;
+        const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true }), pages = [...box.querySelectorAll<HTMLElement>('.pdf-page')];
+        for (let i = 0; i < pages.length; i++) { const c = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true }); if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 210, 297); }
+        pdf.save('budaro-oferta-wybrane-domy.pdf'); box.innerHTML = '';
+        track('configurator_rooms_pdf', { houses: houses().length, layouts: st.final.length });
+      } catch (e) { console.error(e); errEl.textContent = 'Nie udało się przygotować PDF-a. Spróbuj ponownie albo zobacz ofertę online.'; errEl.classList.remove('hidden'); }
+      btn.disabled = false; lab.textContent = 'Pobierz ofertę PDF';
+    }
+    history.replaceState({ n: 1 }, '', location.pathname + location.search + '#pokoje');
+  }
+</script>

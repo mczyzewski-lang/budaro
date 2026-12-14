@@ -1,0 +1,9 @@
+---
+// Kreator alternatywny: zaczyna od liczby pokoi, potem układy (pasuje / odrzuć), koszyk i oferta z kilkoma domami.
+import Base from '../../layouts/Base.astro';
+import ConfiguratorRooms from '../../components/ConfiguratorRooms.astro';
+---
+<Base title="Kreator domu: liczba pokoi, układy, oferta PDF | Budaro" description="Wybierz liczbę pokoi, zaakceptuj układy, które Ci pasują, i pobierz ofertę PDF z cenami wybranych domów." bare noindex sticky={false}>
+  <ConfiguratorRooms />
+</Base>
+<style is:global>main ~ footer, body > header, body > div:has(+ header) { display: none; }</style>

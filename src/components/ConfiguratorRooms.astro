@@ -7,7 +7,7 @@ import { img } from '../data/img';
 import { getImage } from 'astro:assets';
 import ContactFields from './ContactFields.astro';
 import SmsModal from './SmsModal.astro';
-const typeLabel = { antresola: 'z antresolą', pietrowy: 'z piętrem', parterowy: 'parterowy' };
+const typeLabel = { antresola: 'z piętrem', pietrowy: 'z piętrem', parterowy: 'parterowy' };
 const url = async (p: string, w: number) => (await getImage({ src: img(p), width: w })).src;
 // liczba pokoi (bez salonu): cyfra z opisu wersji, antresola liczy się jako dodatkowe miejsce do spania
 const roomsOf = (t: string) => { const d = parseInt(t, 10), a = /antresol/i.test(t); return Number.isFinite(d) ? d + (a ? 1 : 0) : 1; };
@@ -15,8 +15,8 @@ const data = await Promise.all(models.map(async (m) => ({
   slug: m.slug, name: fullName(m), size: m.size, type: typeLabel[m.type], footprint: m.footprint,
   prices: m.packagePrices, img: await url('modele/' + m.images[0], 900),
   variants: (m.variants ?? [{ name: 'Układ', desc: m.desc, usable: m.usable, rooms: m.roomsLabel, plans: m.plans }]).map((v) => ({
-    name: v.name, desc: v.desc, usable: v.usable, rooms: v.rooms, n: roomsOf(v.rooms),
-    upper: m.type === 'parterowy' ? '' : /antresol/i.test(v.plans.map((p) => p.label).join(' ') + v.rooms) && m.type === 'antresola' || /antresol/i.test(v.rooms) ? 'Antresola' : 'Piętro' })),
+    name: v.name, desc: v.desc.replace('Antresola zamiast piętra', 'Otwarte piętro nad częścią parteru'), usable: v.usable, rooms: v.rooms, n: roomsOf(v.rooms),
+    upper: m.type === 'parterowy' ? '' : 'Piętro' })),
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
 const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
@@ -51,6 +51,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
 
   <!-- KROK 1: liczba pokoi -->
   <section data-s="1" class="wrap max-w-2xl py-5 sm:py-10">
+    <div data-p="rooms">
     <h2 class="text-2xl leading-tight sm:text-4xl">Ile pokoi potrzebujesz?</h2>
     <p class="mt-2 text-base text-ink">Chodzi o sypialnie i pokoje. Salon z kuchnią i łazienka są w każdym domu. Pokażemy Ci wszystkie układy, które pasują, także w mniejszych i tańszych domach.</p>
     <div class="mt-5 grid grid-cols-2 gap-3">
@@ -64,6 +65,13 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       ))}
     </div>
     <p class="mt-4 rounded-2xl bg-sun-100 px-4 py-3 text-base leading-snug text-navy"><b>Jak to działa:</b> pokażemy układy po kolei. Klikasz „Pasuje mi” albo „Odrzuć”, a na końcu dostajesz ofertę tylko z tymi domami, które Ci odpowiadają.</p>
+    </div>
+    <div data-p="floors" hidden>
+      <h2 class="text-2xl leading-tight sm:text-4xl">Parter i piętro czy tylko parter?</h2>
+      <p class="mt-2 text-base text-ink">Od tego zależy, które domy Ci pokażemy. Dom z piętrem zajmuje mniej miejsca na działce, dom parterowy nie ma schodów.</p>
+      <div class="mt-5 grid gap-3" data-floors></div>
+      <button type="button" data-p-back class="mt-5 text-sm font-semibold text-mute underline">← Zmień liczbę pokoi</button>
+    </div>
   </section>
 
   <!-- KROK 2: układy po kolei -->
@@ -197,7 +205,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
   import { sendLead, track, trackLead, sendOfferEvent, payUrl } from '../scripts/lead';
   import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
   import { LAYOUTS } from '../scripts/layouts';
-  import { planUrl } from '../scripts/plan2d';
+  import { planSvg } from '../scripts/plan2d';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; n: number; upper: string };
@@ -208,8 +216,8 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     const $ = <T extends HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<T>(s)!;
     const zl = (n: number) => Math.round(n).toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł', gross = (n: number) => n * (1 + cfg.vat);
     const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-    const st = { step: 1, max: 1, rooms: '', set: [] as number[], pass: 'parter' as 'parter' | 'poddasze', queue: [] as Card[], idx: 0, votes: [] as boolean[], okParter: [] as Item[], final: [] as Item[], pkg: false, extras: new Set<string>(), a: {} as Record<string, string>, name: '' };
-    const plan = (it: Item, floor: 'parter' | 'poddasze') => { const L = LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0]; return L ? planUrl(L, floor) : ''; };
+    const st = { step: 1, max: 1, rooms: '', set: [] as number[], floors: 'any' as 'two' | 'one' | 'any', pass: 'parter' as 'parter' | 'poddasze', queue: [] as Card[], idx: 0, votes: [] as boolean[], okParter: [] as Item[], final: [] as Item[], pkg: false, extras: new Set<string>(), a: {} as Record<string, string>, name: '' };
+    const plan = (it: Item, floor: 'parter' | 'poddasze') => { const L = LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0]; return L ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(planSvg(L, floor).replace(/Antresola/g, 'Piętro')) : ''; };
     const planCache = new Map<string, string>(), planOf = (it: Item, floor: 'parter' | 'poddasze') => { const k = it.id + floor; if (!planCache.has(k)) planCache.set(k, plan(it, floor)); return planCache.get(k)!; };
     const price = (m: M) => gross(m.prices[st.pkg ? 1 : 0]);
     const pl = (n: number, a: string, b: string, c: string) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
@@ -224,13 +232,20 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       window.scrollTo({ top: 0 });
       if (!popping && location.hash !== '#' + hashes[n - 1]) history.pushState({ n }, '', '#' + hashes[n - 1]);
     }
-    const back = (n: number) => { if (n === 2) startParter(); else if (n === 3) { showQ('cart'); go(3); } else go(n); };
+    const back = (n: number) => { if (n === 1) { $('[data-p="rooms"]').hidden = false; $('[data-p="floors"]').hidden = true; go(1); } else if (n === 2) startParter(); else if (n === 3) { showQ('cart'); go(3); } else go(n); };
     window.addEventListener('popstate', () => { const n = Math.max(1, hashes.indexOf(location.hash.slice(1)) + 1); if (n > st.max || n === st.step || st.max === 4) return; popping = true; back(n); popping = false; });
 
     // ---- krok 2: układy po kolei ----
     // te same rzuty parteru w kilku wersjach jednego domu pokazujemy raz; różnią się dopiero piętrem
     const sig = (it: Item) => { const f = (LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0])?.parter; return f ? JSON.stringify([f.rooms, f.walls, f.openings]) : it.id; };
-    const matching = (): Item[] => models.flatMap((m) => m.variants.map((v, vi) => ({ m, vi, v, id: m.slug + ':' + vi })).filter((it) => st.set.includes(it.v.n))).sort((a, b) => a.m.prices[0] - b.m.prices[0]);
+    const matching = (): Item[] => models.flatMap((m) => m.variants.map((v, vi) => ({ m, vi, v, id: m.slug + ':' + vi })).filter((it) => st.set.includes(it.v.n) && (st.floors === 'any' || (st.floors === 'two') === !!it.v.upper))).sort((a, b) => a.m.prices[0] - b.m.prices[0]);
+    const fl: Record<string, [string, string]> = { two: ['Parter i piętro', 'Pokoje na górze, strefa dzienna na dole.'], one: ['Tylko parter', 'Wszystko na jednym poziomie, bez schodów.'], any: ['Obojętnie, pokaż wszystkie', 'Porównasz oba rodzaje domów.'] };
+    function askFloors() {
+      $('[data-p="rooms"]').hidden = true; $('[data-p="floors"]').hidden = false; window.scrollTo({ top: 0 });
+      $('[data-floors]').innerHTML = (['two', 'one', 'any'] as const).map((k) => { st.floors = k; const its = matching(), n = its.length, from = n ? zl(gross(Math.min(...its.map((it) => it.m.prices[0])))) : '';
+        return `<button type="button" data-floor="${k}" ${n ? '' : 'disabled'} class="flex items-center justify-between gap-3 rounded-2xl border-2 border-navy/15 bg-white p-4 text-left transition hover:border-ember active:scale-[.98] disabled:opacity-50 disabled:hover:border-navy/15"><span><span class="block text-xl font-extrabold leading-tight text-navy">${fl[k][0]}</span><span class="block text-sm text-mute">${n ? fl[k][1] : 'Przy tej liczbie pokoi nie mamy takiego domu.'}</span></span>${n ? `<span class="shrink-0 text-right"><span class="block text-sm font-semibold text-mute">${n} ${pl(n, 'układ', 'układy', 'układów')}</span><span class="block text-sm font-extrabold text-ember">od ${from}</span></span>` : ''}</button>`; }).join('');
+      st.floors = 'any';
+    }
     function startParter() {
       const groups = new Map<string, Card>();
       matching().forEach((it) => { const k = it.m.slug + sig(it); groups.get(k)?.items.push(it) ?? groups.set(k, { m: it.m, items: [it], floor: 'parter' }); });
@@ -256,12 +271,12 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       const usable = c.items.length > 1 ? `${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.min(a, b)).toLocaleString('pl-PL')}–${c.items.map((x) => parseFloat(x.v.usable.replace(',', '.'))).reduce((a, b) => Math.max(a, b)).toLocaleString('pl-PL')} m²` : it.v.usable;
       const rooms = [...new Set(c.items.map((x) => x.v.n))].sort().join(' lub ');
       $('[data-r-card]').innerHTML = `<div class="${dir === 'in' ? 'q-in' : 'q-back'}">
-        <div class="flex items-center justify-between gap-3"><h2 class="text-xl leading-tight sm:text-3xl">${up ? `Teraz ${it.v.upper === 'Antresola' ? 'antresola' : 'piętro'}: pasuje Ci?` : 'Układ parteru: pasuje Ci?'}</h2><span class="shrink-0 rounded-full bg-navy px-3 py-1 text-sm font-extrabold text-white">${st.idx + 1} z ${total}</span></div>
+        <div class="flex items-center justify-between gap-3"><h2 class="text-xl leading-tight sm:text-3xl">${up ? 'Teraz piętro: pasuje Ci?' : 'Układ parteru: pasuje Ci?'}</h2><span class="shrink-0 rounded-full bg-navy px-3 py-1 text-sm font-extrabold text-white">${st.idx + 1} z ${total}</span></div>
         <div class="mt-1.5 flex gap-1">${st.queue.map((_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < st.idx ? (st.votes[i] ? 'bg-emerald-600' : 'bg-navy/25') : i === st.idx ? 'bg-ember' : 'bg-navy/10'}"></span>`).join('')}</div>
         <div class="mt-3 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy/10">
           <div class="flex items-center gap-3 p-3"><img src="${it.m.img}" alt="" class="h-14 w-20 shrink-0 rounded-xl object-cover" /><div class="min-w-0 flex-1"><p class="text-lg font-extrabold leading-tight text-navy">${esc(it.m.name)}</p><p class="text-sm font-semibold leading-snug text-mute">${esc([names, it.m.type].filter(Boolean).join(' · '))}</p><p class="text-sm font-extrabold text-ember">od ${zl(gross(it.m.prices[0]))} <span class="font-semibold text-mute">brutto</span></p></div></div>
           <button type="button" data-zoom-open class="relative block w-full cursor-zoom-in border-y border-navy/10 bg-white p-2" aria-label="Powiększ rzut"><img data-r-img src="${planOf(it, c.floor)}" alt="${esc(it.m.name)}: ${up ? it.v.upper : 'parter'}" class="mx-auto max-h-[42svh] min-h-[200px] w-full object-contain" /><span class="absolute bottom-2 right-2 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-bold text-white">Powiększ</span><span class="absolute left-2 top-2 rounded-full bg-sun px-2.5 py-1 text-xs font-extrabold text-navy">${up ? esc(it.v.upper) : 'Parter'}</span></button>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-base"><span class="font-extrabold text-navy">${rooms} ${pl(Math.max(...c.items.map((x) => x.v.n)), 'pokój', 'pokoje', 'pokoi')}</span><span class="font-semibold text-ink">${esc(usable)} użytkowej</span>${up ? '' : it.v.upper ? `<span class="text-sm text-mute">+ ${it.v.upper === 'Antresola' ? 'antresola' : 'piętro'} w kolejnym kroku</span>` : '<span class="text-sm text-mute">wszystko na jednym poziomie</span>'}</div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-base"><span class="font-extrabold text-navy">${rooms} ${pl(Math.max(...c.items.map((x) => x.v.n)), 'pokój', 'pokoje', 'pokoi')}</span><span class="font-semibold text-ink">${esc(usable)} użytkowej</span>${up ? '' : it.v.upper ? '<span class="text-sm text-mute">+ piętro w kolejnym kroku</span>' : '<span class="text-sm text-mute">wszystko na jednym poziomie</span>'}</div>
           ${c.items.length === 1 ? `<p class="border-t border-navy/10 px-3 py-2.5 text-sm leading-snug text-ink">${esc(it.v.desc)}</p>` : ''}
         </div>
         ${up ? `<div class="mt-3 flex items-center gap-3 rounded-2xl bg-white/70 p-2 ring-1 ring-navy/10"><img src="${planOf(it, 'parter')}" alt="" class="h-16 w-24 shrink-0 rounded-lg bg-white object-contain" /><p class="text-sm font-semibold text-navy"><span class="text-emerald-600">✓</span> Parter tego domu już zaakceptowałeś.</p></div>` : ''}</div>`;
@@ -317,9 +332,11 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     // ---- zdarzenia ----
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
-      const r = t.closest<HTMLElement>('[data-rooms]'); if (r) { st.rooms = r.dataset.rooms!; st.set = r.dataset.set!.split(',').map(Number); return startParter(); }
+      const r = t.closest<HTMLElement>('[data-rooms]'); if (r) { st.rooms = r.dataset.rooms!; st.set = r.dataset.set!.split(',').map(Number); return askFloors(); }
+      const f = t.closest<HTMLButtonElement>('[data-floor]'); if (f && !f.disabled) { st.floors = f.dataset.floor as any; return startParter(); }
+      if (t.closest('[data-p-back]')) { $('[data-p="rooms"]').hidden = false; $('[data-p="floors"]').hidden = true; return; }
       const g = t.closest<HTMLButtonElement>('[data-go]'); if (g && !g.disabled) return back(Number(g.dataset.go));
-      if (t.closest('[data-go-rooms]')) return go(1);
+      if (t.closest('[data-go-rooms]')) return back(1);
       if (t.closest('[data-r-again]')) return st.pass === 'parter' ? startParter() : startUpper();
       if (t.closest('[data-r-yes]')) return vote(true);
       if (t.closest('[data-r-no]')) return vote(false);
@@ -370,7 +387,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     }
     const slugs = () => houses().map((x) => x[0].m.slug);
     // wybory z kreatora (domy, układy, zestaw) trafiają do istniejącego pola „layout”; kontrakt payloadu CRM bez zmian
-    const choice = () => `pokoje: ${st.rooms}; ${st.final.map((it) => `${it.m.name} ${it.v.name}`).join(', ')}; zestaw: ${st.pkg ? 'standard + instalacje' : 'standard'}${st.extras.size ? '; dodatki: ' + [...st.extras].join(', ') : ''}`;
+    const choice = () => `pokoje: ${st.rooms}; kondygnacje: ${{ two: 'parter i piętro', one: 'tylko parter', any: 'obojętnie' }[st.floors]}; ${st.final.map((it) => `${it.m.name} ${it.v.name}`).join(', ')}; zestaw: ${st.pkg ? 'standard + instalacje' : 'standard'}${st.extras.size ? '; dodatki: ' + [...st.extras].join(', ') : ''}`;
     const lead = (name: string, email: string, phone: string | null, hp: string) => { const s = score(), m = st.final[0].m;
       return { formKey: 'konfigurator', segment: (s.grade === 'A' ? 'hot' : s.grade === 'B' ? 'warm' : 'nurture') as 'hot' | 'warm' | 'nurture', hp, consentText: root!.dataset.consent!, contact: { first_name: name, email, phone, postal_code: null, city: null },
         answers: { model: m.slug, models: slugs().join(','), layout: choice(), facade: null, plot: st.a.plot, stage: st.a.stage, plot_status: st.a.plotstatus ?? null, purpose: null, decision: st.a.decision, financing: st.a.budget, plot_number: null, region: null, lead_score: s.total, lead_grade: s.grade, constraint: s.constraint, price_from_net: Math.min(...st.final.map((it) => it.m.prices[st.pkg ? 1 : 0])), quiz_source: 'konfigurator-pokoje' } }; };

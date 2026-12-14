@@ -31,6 +31,8 @@ export const site = {
   nextSlot: 'sierpień 2027',
   // najwcześniejszy odbiór kluczy przy umowie podpisanej teraz (RRRR-MM), z oferty handlowej z 2.12.2026
   earliestHandover: '2027-08',
+  /** wideo 1:1 w ofercie (podziękowanie i co dalej): ścieżka do pliku mp4 w /public, np. '/video/oferta-dziekujemy.mp4'; puste = miejsce na wideo */
+  offerVideo: '',
   // ceny w ofercie obowiązują tyle dni
   offerValidDays: 14,
   // harmonogram płatności: [transza, kiedy, udział w cenie]; transza 0 to stała kwota netto odliczana od transzy I

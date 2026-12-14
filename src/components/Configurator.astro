@@ -250,7 +250,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     }
     // jeden widok: model 3D albo rzut 2D wybranej wersji i kondygnacji
     async function render2() {
-      const v = st.model!.variants[v3], labels = mode !== '2d' ? ['Parter', 'Poddasze'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
+      const v = st.model!.variants[v3], labels = mode !== '2d' ? ['Parter', 'Piętro'] : v.plans.length > 1 ? v.plans.map((p) => p.label) : [];
       if (floor >= Math.max(1, labels.length)) floor = 0;
       root!.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.mode === mode)));
       $('[data-floors]').innerHTML = labels.map((l, i) => `<button type="button" data-floor="${i}" aria-pressed="${i === floor}" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">${esc(l)}</button>`).join('');

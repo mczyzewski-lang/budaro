@@ -208,6 +208,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   @keyframes q-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
   .cfg .q-in { animation: q-in .28s ease-out both; } .cfg .q-back { animation: q-back .28s ease-out both; }
   .cfg [data-s="3"] { overflow-x: clip; }
+  .cfg [data-pk-price] { transition: filter .25s; } .cfg .pk-edit [data-pk-price] { filter: blur(6px); user-select: none; }
+  .cfg tr.pk-off td:first-child span { text-decoration: line-through; opacity: .55; } .cfg tr.pk-off td + td { opacity: .25; }
   @keyframes q-pop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: none; } }
   .cfg .q-ring { stroke: var(--color-ember); transition: stroke .25s; } .cfg .q-ring.ok { stroke: #059669; } .cfg .q-ok { animation: q-pop .4s ease-out both; }
   @media (prefers-reduced-motion: reduce) { .cfg .q-in, .cfg .q-back, .cfg .q-ok { animation: none; } }
@@ -407,8 +409,6 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       },
     });
 
-    const validTo = () => { const d = new Date(); d.setDate(d.getDate() + cfg.valid); return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
-    const handover = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }); };
     const fac = (): string => cfg.facades[st.a.facade] ?? '';
     // ekran oferty: ta sama treść co w PDF-ie, tylko w układzie pod telefon
     const build = ['Drewno konstrukcyjne klasy C24', 'Ściany: 20 cm wełny mineralnej', 'Dach: 25 cm wełny mineralnej', 'Okna trzyszybowe, ciepły montaż', 'Płyta żelbetowa 200 mm na XPS 100 mm', '25 lat gwarancji na konstrukcję'];
@@ -420,21 +420,74 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       ['Indywidualizacja wyceny', 'Dopasowujemy pakiet i dodatki do Twoich potrzeb.'],
       ['Indywidualizacja układu', 'Nanosimy Twoje zmiany na wybrany układ pomieszczeń.'],
     ];
+    // tabela pakietów: nazwa elementu i numer pierwszego pakietu, który go zawiera
+    const pkRows: [string, number][] = cfg.packages.flatMap((p: any, i: number) => p.items.filter((x: string) => !x.startsWith('Wszystko z pakietu')).map((x: string) => [x, i] as [string, number]));
+    const cmpCheck = ['Fundament (czy jest w cenie?)', 'Transport i dźwig', 'Dokumentacja i pozwolenia', 'Instalacje: elektryka, woda, ogrzewanie', 'Współczynnik U ścian', 'Standard okien i drzwi', 'Termin w umowie i kara za opóźnienie', 'Długość i zakres gwarancji'];
+    const cmpWall = ['Elewacja i wentylowana fasada', 'Płyta konstrukcyjna', 'Izolacja z wełny mineralnej', 'Konstrukcja szkieletowa z drewna suszonego komorowo', 'Paroizolacja', 'Płyta wykończeniowa wewnątrz'];
+    const cmpRows: [string, string, string][] = [['Piękny dom modułowy', '✓', '✓'], ['Formalności od A do Z', '✓', '✕'], ['Realizacja fundamentu', '✓', '✕'], ['Całkowity koszt znany z góry', '✓', 'Rzadko'], ['Brak opłat dodatkowych (np. noclegi, dźwigi)', '✓', '✕'], [`Gwarancja terminu (lub 1000 zł za dzień opóźnienia)`, '✓', '✕'], ['Gwarancja', '25 lat', '0–25 lat'], ['Kompleksowość (klimatyzacja, fotowoltaika, ogrzewanie)', '✓', 'Rzadko'], ['Szybki start realizacji dzięki sprawnej produkcji', '✓', 'Rzadko'], ['Pomoc w kredytowaniu (transze dopasowane do banku)', '✓', 'Rzadko'], ['Możliwość wizyty w domu klienta', '✓', '✕']];
+    // termin kluczy: 12 miesięcy od najwcześniejszego możliwego odbioru
+    const keyMonths = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return Array.from({ length: 12 }, (_, i) => new Date(y, mo - 1 + i, 1)); };
+    const mY = (d: Date) => d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+    function keysOut(y: number, mo: number) {
+      // wstecz od kluczy: 3 mies. produkcja i montaż, 3–6 mies. formalności, 2–4 tyg. umowa => start 7–10 mies. wcześniej
+      const T = new Date(y, mo - 1, 1), back = (n: number) => new Date(y, mo - 1 - n, 1), safe = back(10), last = back(7), now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1);
+      const urgent = cur >= safe, late = cur > last;
+      const row = (c: string, t: string, d: string) => `<li class="flex items-center gap-3"><span class="h-3.5 w-3.5 shrink-0 rounded-full" style="background:${c}"></span><span class="flex-1 font-semibold text-navy">${t}</span><span class="whitespace-nowrap font-extrabold text-navy">${d}</span></li>`;
+      const box = $('[data-keys-out]'); box.hidden = false;
+      box.innerHTML = `<p class="text-sm font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
+        <div class="mt-2 flex h-9 overflow-hidden rounded-full text-[11px] font-extrabold text-white"><span class="flex w-[10%] items-center justify-center bg-navy">1</span><span class="flex w-[55%] items-center justify-center bg-ember">2 · formalności</span><span class="flex w-[27%] items-center justify-center bg-emerald-600">3 · budowa</span><span class="flex flex-1 items-center justify-center bg-sun text-sm" aria-hidden="true">🔑</span></div>
+        <ol class="mt-3 space-y-1.5 text-sm">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
+        <p class="mt-3 rounded-xl px-4 py-3 text-sm font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Żeby odebrać klucze w miesiącu ${mY(T)}, umowę trzeba podpisać teraz, najpóźniej: ${mY(last)}.` : `Żeby zdążyć bez nerwów, podpisz umowę do: ${mY(safe)}. Ostatni możliwy moment: ${mY(last)}.`}</p>
+        <p class="mt-2 text-xs text-mute">Większość czasu zajmują formalności w urzędzie, nie budowa. Dlatego dom na lato zamawia się kilka miesięcy wcześniej.</p>`;
+    }
+    const obody = $('[data-o-body]');
+    const pkSync = () => { const off = [...obody.querySelectorAll<HTMLInputElement>('[data-pk-item]')].filter((c) => !c.checked); obody.querySelector('[data-pk]')?.classList.toggle('pk-edit', off.length > 0); const n = obody.querySelector<HTMLElement>('[data-pk-note]'); if (n) n.hidden = !off.length; obody.querySelectorAll<HTMLInputElement>('[data-pk-item]').forEach((c) => c.closest('tr')!.classList.toggle('pk-off', !c.checked)); return off; };
+    obody.addEventListener('change', (e) => { const c = (e.target as HTMLElement).closest<HTMLInputElement>('[data-pk-item]'); if (!c) return; const off = pkSync(); track('offer_package_edit', { item: c.dataset.pkItem, checked: c.checked, removed: off.length }); });
+    obody.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement, k = t.closest<HTMLElement>('[data-keys]');
+      if (k) { const [y, mo] = k.dataset.keys!.split('-').map(Number); obody.querySelectorAll('[data-keys]').forEach((b) => b.setAttribute('aria-pressed', String(b === k))); keysOut(y, mo); track('offer_keys_month', { month: k.dataset.keys }); }
+      if (t.closest('[data-pk-reset]')) { obody.querySelectorAll<HTMLInputElement>('[data-pk-item]').forEach((c) => (c.checked = true)); pkSync(); }
+    });
     function offer() {
       const m = st.model!, v = m.variants[st.vi!], h = (t: string) => `<h3 class="mt-7 text-xl">${t}</h3>`;
       $('[data-o-body]').innerHTML = `
+        <p class="mb-5 flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 font-bold text-navy ring-1 ring-emerald-600/20"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>Zadzwonimy do Ciebie w ciągu kilku godzin (w dni robocze).</p>
         <p class="eyebrow">Oferta dla: ${esc(st.name)} · ${new Date().toLocaleDateString('pl-PL')}</p>
         <h2 class="mt-1 text-3xl leading-tight">${esc(m.name)}</h2>
         <p class="text-lg font-bold text-navy">${esc(v.name)} · ${esc(v.usable)} · ${esc(v.rooms)}</p>
         <img src="${m.img}" alt="" class="mt-3 aspect-[16/9] w-full rounded-2xl object-cover" />
         <p class="mt-3 text-ink">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.${fac() ? ` Wybrana elewacja: ${esc(fac().toLowerCase())}.` : ''}</p>
-        ${h('Ceny pakietów')}
-        <div class="mt-3 grid gap-3 sm:grid-cols-3">${cfg.packages.map((p: any, i: number) => `<div class="rounded-2xl border-2 ${i === 0 ? 'border-ember' : 'border-navy/10'} bg-white p-4"><p class="font-extrabold text-navy">${p.name}</p><p class="text-sm text-mute">${p.short}</p><p class="mt-2 text-2xl font-extrabold text-navy">${zl(gross(m.prices[i]))}</p><p class="text-sm text-mute">brutto z 8% VAT · ${zl(m.prices[i])} netto</p><ul class="mt-3 space-y-1 text-sm text-ink">${p.items.map((it: string) => `<li>✓ ${it}</li>`).join('')}</ul></div>`).join('')}</div>
-        <p class="mt-3 rounded-xl bg-sun-100 px-4 py-3 font-bold text-navy">Ceny obowiązują do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</p>
+        ${h('Proponowane pakiety i ceny')}
+        <p class="mt-1 text-sm text-ink">To nasze propozycje. Każdy element można usunąć, dodać inny i wycenić indywidualnie. Odznacz to, czego nie potrzebujesz.</p>
+        <div data-pk class="mt-3 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+          <table class="w-full table-fixed text-sm"><colgroup><col class="w-[43%] sm:w-[40%]" /><col /><col /><col /></colgroup>
+            <thead><tr class="align-bottom"><th class="p-2 text-left text-xs font-bold text-mute sm:p-3">Co jest w cenie</th>${cfg.packages.map((p: any, i: number) => `<th class="border-l border-navy/10 px-0.5 py-2 text-center sm:p-3"><span class="block text-[10px] font-extrabold leading-tight text-navy sm:text-base">${p.name.replace('Deweloperski', 'Dewelo&shy;perski')}</span><span data-pk-price class="mt-1 block whitespace-nowrap text-[13px] font-extrabold leading-tight text-ember sm:text-xl">${zl(gross(m.prices[i])).replace(/\s*zł$/, '')}<span class="max-sm:hidden"> zł</span></span><span class="block text-[10px] font-normal text-mute sm:text-xs"><span class="sm:hidden">zł </span>brutto</span></th>`).join('')}</tr></thead>
+            <tbody>${pkRows.map(([name, from]) => { const f = name === 'Fundament'; return `<tr class="border-t border-navy/10 ${f ? 'bg-sun-100' : ''}"><td class="p-2 sm:p-3"><label class="flex cursor-pointer items-start gap-2"><input type="checkbox" checked data-pk-item="${esc(name)}" class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#059669]" /><span lang="pl" class="min-w-0 hyphens-auto break-words text-[13px] sm:text-sm ${f ? 'font-extrabold' : 'font-semibold'} text-navy">${name.replace('domy dwukondygnacyjne', 'domy z piętrem')}${f ? '<span class="mt-1 block rounded-md bg-navy px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white">w cenie każdego pakietu</span>' : ''}</span></label></td>${[0, 1, 2].map((c) => `<td class="border-l border-navy/10 p-1 text-center text-lg font-extrabold ${c >= from ? 'text-emerald-600' : 'text-navy/25'}">${c >= from ? '✓' : '–'}</td>`).join('')}</tr>`; }).join('')}</tbody>
+          </table>
+          <p class="border-t border-navy/10 px-3 py-2 text-xs text-mute">Ceny brutto z 8% VAT. Netto: <span data-pk-price>${m.prices.map((x: number) => zl(x)).join(' · ')}</span>.</p>
+        </div>
+        <p class="mt-2 rounded-xl bg-sun-100 px-4 py-3 text-sm text-navy"><b>Fundament jest w cenie.</b> U wielu firm to osobny koszt, o który trzeba zapytać, zanim porównasz oferty.</p>
+        <p data-pk-note hidden class="mt-2 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white" role="status">Zmieniasz skład pakietu, więc ceny powyżej już nie pasują. Pakiety edytujemy i wyceniamy na rozmowie telefonicznej. <button type="button" data-pk-reset class="underline">Przywróć pakiety</button></p>
+        ${h('Kiedy chcesz odebrać klucze?')}
+        <p class="mt-1 text-sm text-ink">Wybierz miesiąc. Pokażemy, kiedy trzeba zacząć, żeby zdążyć.</p>
+        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${keyMonths().map((d) => `<button type="button" data-keys="${d.getFullYear()}-${d.getMonth() + 1}" aria-pressed="false" class="rounded-xl border-2 border-navy/20 bg-white px-1 py-2.5 text-sm font-bold capitalize leading-tight text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${d.toLocaleDateString('pl-PL', { month: 'long' })}<span class="block text-xs font-semibold text-mute">${d.getFullYear()}</span></button>`).join('')}</div>
+        <div data-keys-out hidden class="mt-3 rounded-2xl border border-navy/10 bg-white p-4"></div>
         <div class="mt-7 rounded-2xl border-2 border-dashed border-ember/60 bg-white p-5">
           <h3 class="text-xl">Pozostaje do uzupełnienia</h3>
           <p class="mt-1 text-sm text-mute">Tych pięciu rzeczy nie da się ustalić w konfiguratorze. Uzupełnimy je razem na 15-minutowej rozmowie.</p>
           <ol class="mt-4 space-y-3">${todo.map(([t, d], i) => `<li class="flex items-start gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ember text-sm font-extrabold text-ember">${i + 1}</span><span><b class="block text-navy">${t}</b><span class="text-sm text-ink">${d}</span></span></li>`).join('')}</ol>
+        </div>
+        ${h('Jak porównywać ceny z innymi firmami?')}
+        <p class="mt-1 text-ink">Dwa identycznie wyglądające domy mogą być zbudowane zupełnie inaczej. Zanim porównasz kwoty, sprawdź, co w nich jest.</p>
+        <div class="mt-3 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+          <div class="p-4"><p class="font-extrabold text-navy">1. Sprawdź to w każdej ofercie</p>
+            <ul class="mt-2 grid gap-x-4 gap-y-1.5 text-sm text-ink sm:grid-cols-2">${cmpCheck.map((x, i) => `<li class="flex gap-2 ${i === 0 ? 'font-extrabold text-navy' : ''}"><span class="font-extrabold text-emerald-600">✓</span>${x}</li>`).join('')}</ul>
+            <p class="mt-3 text-xs text-mute">Tańsi wykonawcy najczęściej oszczędzają na fundamencie, transporcie, instalacjach i izolacji, a te koszty wracają do Ciebie w trakcie budowy.</p></div>
+          <div class="border-t border-navy/10 p-4"><p class="font-extrabold text-navy">2. Zapytaj, z czego jest ściana</p><p class="text-sm text-mute">Przekrój naszej ściany, U poniżej 0,15 W/m²K:</p>
+            <ol class="mt-2 space-y-1 text-sm font-semibold text-navy">${cmpWall.map((x, i) => `<li class="rounded-lg px-3 py-1.5" style="background:rgba(253,194,49,${(0.16 + i * 0.13).toFixed(2)})">${i + 1}. ${x}</li>`).join('')}</ol></div>
+          <div class="border-t border-navy/10"><p class="p-4 pb-2 font-extrabold text-navy">3. Porównaj zakres, nie tylko kwotę</p>
+            <table class="w-full text-sm"><thead><tr class="bg-sand text-xs"><th class="p-2 pl-4 text-left font-bold text-mute">Co dostajesz</th><th class="w-[22%] bg-emerald-50 p-2 text-center font-extrabold text-navy">Budaro</th><th class="w-[24%] p-2 text-center font-bold text-mute">Konkurencja</th></tr></thead>
+              <tbody>${cmpRows.map(([k, a, b]) => `<tr class="border-t border-navy/10"><td class="p-2 pl-4 text-navy ${k.startsWith('Realizacja fundamentu') ? 'font-extrabold' : 'font-semibold'}">${k}</td><td class="bg-emerald-50 p-2 text-center font-extrabold text-emerald-600">${a}</td><td class="p-2 text-center font-bold ${b === '✕' ? 'text-red-600' : b === '✓' ? 'text-emerald-600' : 'text-amber-600'}">${b}</td></tr>`).join('')}</tbody></table></div>
         </div>
         ${h(`Rzuty: ${esc(v.name)}`)}
         <div class="mt-3 grid gap-3 ${v.plans.length > 1 ? 'sm:grid-cols-2' : ''}">${v.plans.map((p) => `<figure class="rounded-2xl border border-navy/10 bg-white p-3"><img src="${p.url}" alt="${esc(v.name)}: ${esc(p.label)}" loading="lazy" class="mx-auto max-h-[70vh] w-full object-contain" /><figcaption class="mt-1 text-center text-sm font-extrabold text-navy">${esc(p.label)}</figcaption></figure>`).join('')}</div>
@@ -458,7 +511,8 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <div style="margin-top:10px;color:${mute}">${esc(v.desc)} Powierzchnia zabudowy: ${esc(m.footprint)}. Dom ${esc(m.type)}, całoroczny.${fac() ? ` Wybrana elewacja: ${esc(fac().toLowerCase())}.` : ''}</div>
         <div style="font-size:17px;font-weight:800;color:${nv};margin-top:18px">Ceny pakietów</div>
         <div style="display:flex;gap:10px;margin-top:8px">${cfg.packages.map((p: any, i: number) => `<div style="flex:1;border:2px solid ${i === 0 ? '#e8502f' : line};border-radius:14px;padding:12px"><div style="font-weight:800;color:${nv};font-size:14px">${p.name}</div><div style="font-size:10.5px;color:${mute};min-height:30px">${p.short}</div><div style="font-size:21px;font-weight:800;color:${nv};margin-top:6px">${zl(gross(m.prices[i]))}</div><div style="font-size:10.5px;color:${mute}">brutto z 8% VAT<br/>${zl(m.prices[i])} netto</div><div style="margin-top:8px;font-size:10.5px">${p.items.map((it: string) => `<div>✓ ${it}</div>`).join('')}</div></div>`).join('')}</div>
-        <div style="margin-top:14px;background:#fff4d6;border-radius:12px;padding:10px 14px;font-weight:700;color:${nv}">Ceny obowiązują do ${validTo()}. Odbiór kluczy przy umowie podpisanej teraz: ${handover()}.</div>`;
+        <div style="margin-top:10px;font-size:11px;color:${mute}">To proponowane pakiety. Każdy element można usunąć, dodać inny i wycenić indywidualnie na rozmowie. <b style="color:${nv}">Fundament jest w cenie każdego pakietu.</b></div>
+        <div style="margin-top:10px;background:#fff4d6;border-radius:12px;padding:10px 14px;color:${nv}"><b>Droga do kluczy:</b> podpisanie umowy 2–4 tygodnie → formalności 3–6 miesięcy → produkcja i postawienie domu 3 miesiące. Dom na lato zamawia się kilka miesięcy wcześniej.</div>`;
       const pay = [`<tr><td style="padding:5px 8px;font-weight:800">0</td><td style="padding:5px 8px">W dniu podpisania umowy</td><td style="padding:5px 8px;text-align:right;font-weight:700">${zl(cfg.deposit)} netto</td></tr>`].concat(cfg.payment.map(([n, w, pct]: [string, string, number], i: number) => `<tr style="border-top:1px solid ${line}"><td style="padding:5px 8px;font-weight:800">${n}</td><td style="padding:5px 8px">${w}</td><td style="padding:5px 8px;text-align:right;font-weight:700">${i === 0 ? '25% minus transza 0' : pct + '%'}</td></tr>`)).join('');
       const p2 = `<div style="font-size:17px;font-weight:800;color:${nv};margin-top:20px">Rzuty: ${esc(m.name)}, ${esc(v.name)}</div>
         <div style="display:flex;gap:12px;margin-top:8px;height:330px">${v.plans.map((p) => `<div style="flex:1;border:1px solid ${line};border-radius:12px;padding:8px;display:flex;flex-direction:column"><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img src="${p.url}" style="max-width:100%;max-height:100%" /></div><div style="text-align:center;font-weight:800;font-size:11px;color:${nv}">${esc(p.label)}</div></div>`).join('')}</div>

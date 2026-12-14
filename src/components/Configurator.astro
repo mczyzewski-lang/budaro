@@ -154,11 +154,18 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       </div>
       <p data-q-wait-t class="mt-5 text-xl font-extrabold text-navy"></p>
     </div>
-    <form data-q="contact" hidden novalidate>
-      <h2 class="text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
-      <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Ofertę zobaczysz zaraz po kliknięciu.</p>
-      <ContactFields consent={consent} id="cf" submitLabel="Pokaż moją ofertę" />
-    </form>
+    <!-- dane kontaktowe jako karta na tle gotowej, rozmytej oferty -->
+    <div class="relative -mx-2 has-[form:not([hidden])]:px-2 has-[form:not([hidden])]:pb-56 has-[form:not([hidden])]:pt-16">
+      <div data-q-teaser hidden aria-hidden="true" class="absolute inset-0 overflow-hidden rounded-2xl">
+        <div data-q-teaser-body inert class="pointer-events-none select-none px-2 blur-[5px] [mask-image:linear-gradient(#000_80%,transparent)]"></div>
+        <p class="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-navy px-4 py-1.5 text-sm font-bold text-white shadow-lg"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Twoja oferta jest gotowa</p>
+      </div>
+    <form data-q="contact" hidden novalidate class="relative z-10 mx-3 max-w-md sm:mx-auto rounded-3xl bg-white p-5 shadow-[0_18px_50px_rgba(11,22,42,.35)] ring-1 ring-navy/10">
+        <h2 class="text-xl sm:text-2xl">Gdzie wysłać ofertę PDF z cenami wszystkich pakietów?</h2>
+        <p class="mt-1 text-mute">Kopię dostaniesz na e-mail. Ofertę zobaczysz zaraz po kliknięciu.</p>
+        <ContactFields consent={consent} id="cf" submitLabel="Pokaż moją ofertę" />
+      </form>
+    </div>
     <button type="button" data-q-back class="mt-5 text-sm font-semibold text-mute underline">← Wstecz</button>
   </section>
 
@@ -291,6 +298,9 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       const pct = Math.round(40 + 55 * (p.indexOf(name) / (p.length - 1))); $<HTMLElement>('[data-q-bar]').style.width = pct + '%'; $('[data-q-prog]').setAttribute('aria-valuenow', String(pct));
       const el = $(`[data-q="${name}"]`), back = qSeq.indexOf(name) < qSeq.indexOf(qPrev); el.classList.remove('q-in', 'q-back'); void el.offsetWidth; el.classList.add(back ? 'q-back' : 'q-in'); qPrev = name;
       root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
+      $('[data-q-teaser]').hidden = name !== 'contact';
+      if (name === 'contact') { const tmp = document.createElement('div'); offer(tmp); tmp.querySelector('p')?.remove(); // bez atrybutów data-*, żeby podgląd nie mieszał się z właściwą ofertą
+        $('[data-q-teaser-body]').innerHTML = tmp.innerHTML.replace(/ data-[a-z0-9-]+(="[^"]*")?/g, ''); }
       if (name === 'budget') $('[data-budget-hint]').textContent = `${m.name}: od ${zl(gross(m.prices[0]))} brutto w najtańszym pakiecie. Z instalacjami i wykończeniem wyjdzie więcej, dokładne kwoty są w ofercie.`;
       track('quiz_step', { quiz_step: name, quiz_step_index: p.indexOf(name) + 1, quiz_source: 'konfigurator', quiz_version: 'v3' });
     }

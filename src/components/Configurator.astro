@@ -257,6 +257,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     function layouts() {
       const m = st.model!, box = $('[data-3d-versions]');
       box.innerHTML = m.variants.map((v, i) => { const [n, l] = roomsTab(v); return `<button type="button" role="tab" data-3d-v="${i}" aria-pressed="${i === v3}" class="group flex flex-col items-center rounded-xl px-1 py-1.5 leading-tight text-navy transition aria-pressed:bg-white aria-pressed:shadow-md aria-pressed:ring-2 aria-pressed:ring-ember"><span class="text-[11px] font-bold uppercase tracking-wide text-mute group-aria-pressed:text-ember">${esc(m.variants.length > 1 ? v.name : 'Układ')}</span><span class="text-3xl font-extrabold leading-none">${n}</span><span class="text-xs font-bold">${esc(l)}</span><span class="text-[11px] font-semibold text-mute">${esc(v.usable)}</span></button>`; }).join('');
+      { const k = Math.min(5, Math.max(4, m.variants.length)); box.style.gridAutoColumns = `calc((100% - ${(k - 1) * 0.375}rem) / ${k})`; } // do 5 wersji mieści się bez przewijania
       if (!m.variants[v3].has3d) mode = '2d';
       $('[data-modes]').classList.toggle('invisible', !m.variants[v3].has3d);
       render2();

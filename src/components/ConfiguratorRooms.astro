@@ -296,7 +296,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       window.scrollTo({ top: 0 }); intro();
     }
     function finish() {
-      st.final = [...st.okParter.filter((it) => !it.v.upper), ...st.queue.filter((_, i) => st.pass === 'poddasze' && st.votes[i]).flatMap((c) => c.items)].sort((x, y) => x.m.prices[0] - y.m.prices[0] || x.vi - y.vi);
+      st.final = [...st.okParter.filter((it) => !it.v.upper), ...st.queue.filter((_, i) => st.pass === 'poddasze' && st.votes[i]).flatMap((c) => c.items)].sort((x, y) => x.m.size - y.m.size || x.m.prices[0] - y.m.prices[0] || x.vi - y.vi);
       if (!st.final.length) return empty('Żaden układ piętra Ci nie pasuje?');
       track('configurator_rooms_done', { rooms: st.rooms, houses: st.final.length });
       loading();
@@ -372,7 +372,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
             <tr class="border-t border-navy/10 bg-sand"><td colspan="4" class="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide text-mute sm:px-3">Dodatki: zaznacz, na czym Ci zależy</td></tr>
             ${cfg.extras.map((x: string) => row(x, 2, { extra: true })).join('')}${row('Gwarancja braku ukrytych opłat (cena całkowita)', 0, { bold: true, bg: 'bg-emerald-50' })}</tbody>
           <tfoot><tr class="border-t-2 border-navy/20 bg-sun/15"><th colspan="4" class="px-2 pt-2 text-left text-base font-extrabold text-navy sm:px-3">Ceny Twoich domów <span class="text-xs font-semibold text-mute">brutto</span></th></tr>
-            ${hs.map((its) => { const m = its[0].m; return `<tr class="bg-sun/15"><td class="p-2 text-[15px] font-bold leading-tight text-navy sm:p-3 sm:text-base">${esc(m.name.replace(/^Modern /, ''))}</td>${[0, 1].map((c) => `<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span class="block whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-lg ${c === sel ? 'text-ember' : 'text-navy'}">${zl(gross(m.prices[c])).replace(' zł', '')}</span></td>`).join('')}<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span aria-hidden="true" class="block select-none whitespace-nowrap text-[13px] font-extrabold leading-tight text-navy blur-[5px] sm:text-lg">000 000</span></td></tr>`; }).join('')}</tfoot>
+            ${hs.map((its) => { const m = its[0].m; return `<tr class="bg-sun/15"><td class="p-2 text-[15px] font-bold leading-tight text-navy sm:p-3 sm:text-base"><span class="flex items-center gap-2 sm:gap-3"><img src="${m.img}" alt="" loading="lazy" class="h-10 w-12 shrink-0 rounded-lg object-cover sm:h-12 sm:w-16" /><span>${esc(m.name.replace(/^Modern /, '')).replace(/ (\d+) m²/, ' <span class="whitespace-nowrap">$1 m²</span>')}</span></span></td>${[0, 1].map((c) => `<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span class="block whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-lg ${c === sel ? 'text-ember' : 'text-navy'}">${zl(gross(m.prices[c])).replace(' zł', '')}</span></td>`).join('')}<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span aria-hidden="true" class="block select-none whitespace-nowrap text-[13px] font-extrabold leading-tight text-navy blur-[5px] sm:text-lg">000 000</span></td></tr>`; }).join('')}</tfoot>
         </table>
         <p class="border-t border-navy/10 bg-navy px-3 py-3 text-base font-bold leading-snug text-white">Cena z dodatkami jest indywidualna. Trzeba ją omówić z Opiekunem Budowy, który potwierdzi wyceny dodatkowych elementów pod konkretny dom.</p>
         <p class="px-3 py-2.5 text-sm text-mute">Ceny brutto z 8% VAT.</p></div>

@@ -214,7 +214,8 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
   import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
   import { LAYOUTS } from '../scripts/layouts';
   import { planSvg } from '../scripts/plan2d';
-  import { keyOptionsHtml, keyMonthsFrom, earliestDate } from '../scripts/keys';
+  import { keyOptionsHtml, keyMonthsFrom } from '../scripts/keys';
+  import { keysNote, buildHtml } from '../scripts/offer-blocks';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; n: number; upper: string };
@@ -475,8 +476,8 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       const box = $('[data-o-body] [data-keys-out]'); box.hidden = false;
       box.innerHTML = `<p class="text-base font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
         <ol class="mt-3 space-y-2 text-base leading-snug">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
-        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${gone ? `Na ${mY(T)} jest już za późno: same formalności i produkcja trwają dłużej. Najbliższy pewny termin to ${mY(earliestDate(cfg.earliest))}. Opiekun Budowy sprawdzi, co da się przyspieszyć.` : late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
-        <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold leading-snug text-navy ring-1 ring-emerald-600/20"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span><span>Formalności załatwiamy za Ciebie po podpisaniu umowy: projekt, zgłoszenie i urząd są po naszej stronie.</span></p>`;
+        ${keysNote(y, mo, cfg.earliest)}
+        <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold leading-snug text-navy ring-1 ring-emerald-600/20"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span><span><span class="mb-0.5 block text-xs font-extrabold uppercase tracking-wider text-emerald-700">Ważny wyróżnik</span>Formalności załatwiamy za Ciebie po podpisaniu umowy: projekt, zgłoszenie i urząd są po naszej stronie.</span></p>`;
     }
     const setLabel = () => (st.pkg ? 'Standard + pakiet instalacji' : 'Standard');
     function offer(into: HTMLElement = $('[data-o-body]')) {
@@ -503,15 +504,15 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
         <p class="mt-1 text-base text-ink">${st.a.decision && st.a.decision !== 'later' ? 'Zaznaczyliśmy termin z Twojej odpowiedzi. Możesz wybrać inny miesiąc.' : 'Wybierz miesiąc. Pokażemy, do kiedy trzeba podpisać umowę, żeby zdążyć.'}</p>
         <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${keyMonths().map((d) => `<button type="button" data-keys="${d.getFullYear()}-${d.getMonth() + 1}" aria-pressed="false" class="rounded-xl border-2 border-navy/20 bg-white px-1 py-3 text-base font-bold capitalize leading-tight text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${d.toLocaleDateString('pl-PL', { month: 'long' })}<span class="block text-sm font-semibold text-mute">${d.getFullYear()}</span></button>`).join('')}</div>
         <div data-keys-out hidden class="mt-3 rounded-2xl border border-navy/10 bg-white p-4"></div>
-        <div class="mt-7 grid items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-navy/10 sm:grid-cols-[minmax(0,300px)_1fr] sm:gap-6 sm:p-5">
-          <div class="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-2xl bg-navy">${cfg.video ? `<video class="h-full w-full object-cover" controls playsinline preload="metadata" src="${cfg.video}"></video>` : `<div class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-white"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-sun text-navy"><svg viewBox="0 0 24 24" class="ml-1 h-7 w-7" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="text-lg font-extrabold leading-tight">Wideo: dziękujemy i co dalej</span><span class="text-sm text-white/70">Nagranie pojawi się tutaj wkrótce</span></div>`}</div>
-          <div><p class="text-2xl font-extrabold leading-tight text-navy">Dziękujemy${st.name ? ', ' + esc(st.name) : ''}!</p><p class="mt-1 text-base text-ink">Twoja oferta jest gotowa. Co dalej:</p>
-            <ol class="mt-3 space-y-2.5 text-base leading-snug text-navy">${[['Zadzwonimy do Ciebie', 'w ciągu kilku godzin, w dni robocze.'], ['15 minut rozmowy', 'razem wybierzemy jeden dom i układ z Twojej listy.'], ['Sprawdzimy działkę', 'żebyś przed umową wiedział, czy i jak dom na niej stanie.']].map(([t, d], i) => `<li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ember text-sm font-extrabold text-white">${i + 1}</span><span><b>${t}</b> ${d}</span></li>`).join('')}</ol></div>
-        </div>
         <div class="mt-7 rounded-2xl border-2 border-dashed border-ember/60 bg-white p-5">
           <h3 class="text-2xl leading-tight">Pozostaje do uzupełnienia</h3>
           <p class="mt-1 text-base text-mute">Tych rzeczy nie da się ustalić w kreatorze. Uzupełnimy je razem na 15-minutowej rozmowie.</p>
           <ol class="mt-4 space-y-3">${todo.map(([t, d], i) => `<li class="flex items-start gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ember text-sm font-extrabold text-ember">${i + 1}</span><span><b class="block text-lg leading-snug text-navy">${t}</b><span class="text-base text-ink">${d}</span></span></li>`).join('')}</ol>
+          <div class="mt-5 grid items-center gap-4 border-t border-navy/10 pt-5 sm:grid-cols-[minmax(0,300px)_1fr] sm:gap-6">
+          <div class="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-2xl bg-navy">${cfg.video ? `<video class="h-full w-full object-cover" controls playsinline preload="metadata" src="${cfg.video}"></video>` : `<div class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-white"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-sun text-navy"><svg viewBox="0 0 24 24" class="ml-1 h-7 w-7" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="text-lg font-extrabold leading-tight">Wideo: dziękujemy i co dalej</span><span class="text-sm text-white/70">Nagranie pojawi się tutaj wkrótce</span></div>`}</div>
+          <div><p class="text-2xl font-extrabold leading-tight text-navy">Dziękujemy${st.name ? ', ' + esc(st.name) : ''}!</p><p class="mt-1 text-base text-ink">Twoja oferta jest gotowa. Co dalej:</p>
+            <ol class="mt-3 space-y-2.5 text-base leading-snug text-navy">${[['Zadzwonimy do Ciebie', 'w ciągu kilku godzin, w dni robocze.'], ['15 minut rozmowy', 'razem wybierzemy jeden dom i układ z Twojej listy.'], ['Sprawdzimy działkę', 'żebyś przed umową wiedział, czy i jak dom na niej stanie.']].map(([t, d], i) => `<li class="flex gap-3"><span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ember text-sm font-extrabold text-white">${i + 1}</span><span><b>${t}</b> ${d}</span></li>`).join('')}</ol></div>
+        </div>
         </div>
         ${h('Płatność w transzach')}
         <div class="mt-3 overflow-hidden rounded-xl border border-navy/10 bg-white text-base leading-snug">
@@ -520,7 +521,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
             <p class="absolute inset-0 flex items-center justify-center p-4"><span class="max-w-xs rounded-2xl bg-navy px-4 py-3 text-center text-base font-bold leading-snug text-white shadow-lg">Kolejne transze ustalamy w trakcie rozmowy z Opiekunem Budowy</span></p></div>
         </div>
         ${h('Z czego jest zbudowany')}
-        <ul class="mt-3 space-y-1.5 text-base text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
+        ${buildHtml()}
         <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Skan Działki i 15 minut rozmowy</p><p class="mt-1 text-base">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
       if (into.isConnected) { const km = st.a.km || root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]:not(:first-child)`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
         if (kb) { kb.setAttribute('aria-pressed', 'true'); const [y, mo] = km!.split('-').map(Number); keysOut(y, mo); } }

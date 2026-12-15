@@ -9,10 +9,18 @@ export function keysNote(y: number, mo: number, floor: string) {
   const e = earliestDate(floor), sure = new Date(e.getFullYear(), e.getMonth() + 2, 1), hot = cur >= safe;
   const big = (label: string, month: string) => `<div class="mt-3 rounded-2xl px-4 py-4 text-center ${hot ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}"><p class="text-base font-bold leading-snug">${label}</p><p class="mt-1.5 text-3xl font-extrabold leading-none sm:text-4xl ${hot ? '' : 'text-ember'}">${month}</p></div>`;
   const small = (t: string) => `<p class="mt-2.5 text-[15px] leading-snug text-ink">${t}</p>`;
-  if (cur <= safe) return big(`${cur.getTime() === safe.getTime() ? 'To ostatni dzwonek. ' : ''}Chcesz mieć pewność terminu? Umowę podpisz do:`, mY(safe)) + small(`Na formalności liczymy 6 miesięcy. Przy umowie podpisanej później, najpóźniej: <b>${mY(last)}</b>, jest szansa na ${mY(T)}, ale nie pewność, bo formalności musiałyby zamknąć się w 3 miesiące.`);
-  if (cur <= last) return big(`Na ${mY(T)} jest jeszcze szansa, jeśli podpiszesz umowę do:`, mY(last)) + small(`Pewności już nie ma: na formalności liczymy 6 miesięcy, a tu musiałyby zamknąć się w około 3. Pewny termin przy umowie podpisanej teraz: <b>${mY(sure)}</b>.`);
-  if (cur <= bk(6)) return big(`Na ${mY(T)} jest już bardzo ciasno. Pewny termin przy umowie podpisanej teraz:`, mY(sure)) + small('Wcześniej zdążymy tylko wtedy, gdy formalności pójdą wyjątkowo szybko. Trzeba zacząć od razu.');
-  return big(`Na ${mY(T)} jest już za późno. Pewny termin przy umowie podpisanej teraz:`, mY(sure)) + small(`Same formalności i produkcja trwają dłużej. Przy szybkich formalnościach realny jest ${mY(e)}. Opiekun Budowy sprawdzi, co da się przyspieszyć.`);
+  // oś podpisania umowy: pewność (do safe), szansa (do last), za późno; znacznik „Dziś”
+  const ix = (d: Date) => d.getFullYear() * 12 + d.getMonth(), c = ix(cur) + (now.getDate() - 1) / 31, s0 = Math.max(Math.min(ix(cur), ix(safe) - 1), ix(safe) - 4), e0 = Math.max(ix(last) + 3, ix(cur) + 1), w = e0 - s0;
+  const pc = (a: number, b: number) => `${(Math.max(0, Math.min(e0, b) - Math.max(s0, a)) / w) * 100}%`, pos = Math.max(6, Math.min(94, ((c - s0) / w) * 100));
+  const leg = (col: string, t: string) => `<li class="flex items-start gap-2"><span class="mt-1 h-3 w-3 shrink-0 rounded-full" style="background:${col}"></span><span>${t}</span></li>`;
+  const axis = `<div class="mt-4 border-t border-navy/10 pt-4"><p class="text-sm font-extrabold uppercase tracking-wide text-mute">Kiedy podpisać umowę</p>
+    <div class="relative mt-7"><div class="flex h-3 overflow-hidden rounded-full"><span style="width:${pc(s0, ix(safe) + 1)};background:#059669"></span><span style="width:${pc(ix(safe) + 1, ix(last) + 1)};background:#fbbf24"></span><span style="width:${pc(ix(last) + 1, e0)};background:#e8502f"></span></div>
+      <span class="absolute -top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-navy px-2 py-0.5 text-xs font-extrabold text-white" style="left:${pos}%">Dziś</span><span class="absolute -top-1 h-5 w-1 -translate-x-1/2 rounded-full bg-navy" style="left:${pos}%"></span></div>
+    <ul class="mt-3 space-y-1.5 text-[15px] leading-snug text-navy">${leg('#059669', `<b>Jest pewność:</b> umowa do: ${mY(safe)}. Na formalności liczymy wtedy pełne 6 miesięcy.`)}${leg('#fbbf24', `<b>Jest szansa:</b> umowa do: ${mY(last)}, jeśli formalności w urzędzie przejdą szybko, w około 3 miesiące.`)}${leg('#e8502f', `<b>Za późno</b> na ${mY(T)}: umowa po tym terminie.`)}</ul></div>`;
+  if (cur <= safe) return big(`${cur.getTime() === safe.getTime() ? 'To ostatni dzwonek. ' : ''}Chcesz mieć pewność terminu? Umowę podpisz do:`, mY(safe)) + axis;
+  if (cur <= last) return big(`Na ${mY(T)} jest jeszcze szansa, jeśli podpiszesz umowę do:`, mY(last)) + axis + small(`Pewny termin przy umowie podpisanej teraz: <b>${mY(sure)}</b>.`);
+  if (cur <= bk(6)) return big(`Na ${mY(T)} jest już bardzo ciasno. Pewny termin przy umowie podpisanej teraz:`, mY(sure)) + axis + small('Wcześniej zdążymy tylko wtedy, gdy formalności pójdą wyjątkowo szybko. Trzeba zacząć od razu.');
+  return big(`Na ${mY(T)} jest już za późno. Pewny termin przy umowie podpisanej teraz:`, mY(sure)) + axis + small(`Same formalności i produkcja trwają dłużej. Przy szybkich formalnościach realny jest ${mY(e)}. Opiekun Budowy sprawdzi, co da się przyspieszyć.`);
 }
 
 const BUILD: [string, string, string][] = [

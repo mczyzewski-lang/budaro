@@ -341,6 +341,25 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
           <ul class="mt-3 divide-y divide-navy/10">${cfg.extras.map((x: string) => { const on = st.extras.has(x); return `<li class="flex items-center justify-between gap-3 py-2.5"><span class="text-base font-semibold text-navy">${esc(x)}</span><button type="button" data-extra="${esc(x)}" aria-pressed="${on}" class="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold transition ${on ? 'bg-emerald-600 text-white' : 'border-2 border-navy/20 bg-white text-navy'}">${on ? `${chk} Dodano` : '+ Dodaj'}</button></li>`; }).join('')}</ul>
         </div>`;
     }
+    // tabela w ofercie: Standard, z instalacjami i z dodatkami; cena ostatniej kolumny jest indywidualna (rozmyta)
+    function tableHtml() {
+      const hs = houses(), sel = st.extras.size ? 2 : st.pkg ? 1 : 0, cols = ['Standard', 'Z instala&shy;cjami', 'Z dodat&shy;kami'];
+      const tick = (on: boolean) => `<td class="border-l border-navy/10 p-1 text-center text-lg font-extrabold ${on ? 'text-emerald-600' : 'text-navy/25'}">${on ? '✓' : '–'}</td>`;
+      const row = (name: string, from: number, o: { bold?: boolean; extra?: boolean; bg?: string } = {}) => `<tr class="border-t border-navy/10 ${o.bg ?? ''}"><td class="p-2 sm:p-3">${o.extra ? `<label class="flex cursor-pointer items-start gap-2"><input type="checkbox" ${st.extras.has(name) ? 'checked' : ''} data-extra="${esc(name)}" class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#059669]" /><span lang="pl" class="min-w-0 hyphens-auto text-[15px] font-semibold leading-snug text-navy sm:text-base">${esc(name)}</span></label>` : `<span lang="pl" class="block hyphens-auto break-words text-[15px] leading-snug text-navy sm:text-base ${o.bold ? 'font-extrabold' : 'font-semibold'}">${esc(name)}</span>`}</td>${[0, 1, 2].map((c) => tick(o.extra ? c === 2 && st.extras.has(name) : c >= from)).join('')}</tr>`;
+      return `<div class="mt-3 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+        <table class="w-full table-fixed"><colgroup><col /><col class="w-[17.5%]" /><col class="w-[17.5%]" /><col class="w-[17.5%]" /></colgroup>
+          <thead><tr class="align-bottom"><th class="p-2 text-left text-sm font-bold text-mute sm:p-3">Co jest w cenie</th>${cols.map((c, i) => `<th class="border-l border-navy/10 px-0.5 py-2 text-center sm:p-3 ${i === sel ? 'bg-sun-100' : ''}"><span class="block text-xs font-extrabold leading-tight text-navy sm:text-base">${c}</span>${i === sel ? '<span class="mt-1 inline-block rounded-full bg-ember px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white">Twój wybór</span>' : ''}</th>`).join('')}</tr></thead>
+          <tbody>${cfg.std.map((x: string) => row(x, 0, { bold: x === 'Fundament', bg: x === 'Fundament' ? 'bg-sun-100/60' : '' })).join('')}${cfg.pkg.map((x: string) => row(x, 1)).join('')}
+            <tr class="border-t border-navy/10 bg-sand"><td colspan="4" class="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide text-mute sm:px-3">Dodatki: zaznacz, na czym Ci zależy</td></tr>
+            ${cfg.extras.map((x: string) => row(x, 2, { extra: true })).join('')}${row('Gwarancja braku ukrytych opłat (cena całkowita)', 0, { bold: true, bg: 'bg-emerald-50' })}</tbody>
+          <tfoot><tr class="border-t-2 border-navy/20 bg-sun/15"><th colspan="4" class="px-2 pt-2 text-left text-base font-extrabold text-navy sm:px-3">Ceny Twoich domów <span class="text-xs font-semibold text-mute">brutto</span></th></tr>
+            ${hs.map((its) => { const m = its[0].m; return `<tr class="bg-sun/15"><td class="p-2 text-[15px] font-bold leading-tight text-navy sm:p-3 sm:text-base">${esc(m.name.replace(/^Modern /, ''))}</td>${[0, 1].map((c) => `<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span class="block whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-lg ${c === sel ? 'text-ember' : 'text-navy'}">${zl(gross(m.prices[c])).replace(' zł', '')}</span></td>`).join('')}<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span aria-hidden="true" class="block select-none whitespace-nowrap text-[13px] font-extrabold leading-tight text-navy blur-[5px] sm:text-lg">000 000</span></td></tr>`; }).join('')}</tfoot>
+        </table>
+        <p class="border-t border-navy/10 bg-navy px-3 py-3 text-base font-bold leading-snug text-white">Cena z dodatkami jest indywidualna. Trzeba ją omówić z Opiekunem Budowy, który wyceni dodatki pod konkretny dom.</p>
+        <p class="px-3 py-2.5 text-sm text-mute">Ceny brutto z 8% VAT.</p></div>
+        <div class="mt-3 grid grid-cols-2 gap-2">${['Standard', 'Z instalacjami'].map((t, i) => `<button type="button" data-set-pkg="${i}" aria-pressed="${st.pkg === !!i}" class="rounded-xl border-2 border-navy/15 bg-white px-2 py-3 text-base font-extrabold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${t}</button>`).join('')}</div>
+        <p class="mt-1.5 text-sm text-mute">Wybierz zestaw, a ceny domów powyżej przeliczą się od razu.</p>`;
+    }
     const sumLine = () => { const p = st.final.map((it) => price(it.m)), lo = Math.min(...p), hi = Math.max(...p), n = houses().length; return `${n} ${pl(n, 'dom', 'domy', 'domów')} w ofercie · ${st.pkg ? 'z instalacjami' : 'standard'}: ${lo === hi ? zl(lo) : `${zl(lo).replace(' zł', '')}–${zl(hi)}`} brutto${st.extras.size ? ` + ${st.extras.size} ${pl(st.extras.size, 'dodatek', 'dodatki', 'dodatków')} do wyceny` : ''}`; };
     function cart() { $('[data-cart]').innerHTML = cartHtml(); $('[data-cart-sum]').textContent = sumLine(); }
 
@@ -375,6 +394,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       if (t.closest('[data-r-undo]')) { if (st.idx > 0) { st.idx--; card('back'); } return; }
       if (t.closest('[data-zoom-open]')) { zimg.src = t.closest('[data-zoom-open]')!.querySelector('img')!.src; zoom.showModal(); return; }
       if (t.closest('[data-zoom-close]')) return zoom.close();
+      const sp = t.closest<HTMLElement>('[data-set-pkg]'); if (sp) { st.pkg = sp.dataset.setPkg === '1'; track('configurator_rooms_pkg', { on: st.pkg }); return refresh(); }
       if (t.closest('[data-pkg-toggle]')) { st.pkg = !st.pkg; track('configurator_rooms_pkg', { on: st.pkg }); return refresh(); }
       const x = t.closest<HTMLElement>('[data-extra]'); if (x) { const k = x.dataset.extra!; st.extras.has(k) ? st.extras.delete(k) : st.extras.add(k); track('configurator_rooms_extra', { item: k, on: st.extras.has(k) }); return refresh(); }
       if (t.closest('[data-cart-next]')) return showQ('plot');
@@ -475,9 +495,8 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
               <div class="mt-2 grid gap-2 ${it.v.upper ? 'grid-cols-2' : ''}">${(['parter', ...(it.v.upper ? ['poddasze'] : [])] as ('parter' | 'poddasze')[]).map((f) => `<button type="button" data-zoom-open class="cursor-zoom-in rounded-xl border border-navy/10 bg-white p-1.5"><img src="${planOf(it, f)}" alt="${esc(m.name)} ${esc(it.v.name)}: ${f === 'parter' ? 'parter' : it.v.upper}" loading="lazy" class="mx-auto aspect-[4/3] w-full object-contain" /><span class="flex items-center justify-center gap-1.5 text-sm font-extrabold text-navy">${f === 'parter' ? 'Parter' : esc(it.v.upper)}<span class="rounded-full bg-navy/85 px-2 py-0.5 text-[11px] font-bold text-white">Powiększ</span></span></button>`).join('')}</div></div>`).join('')}
           </div></article>`; }).join('')}
         ${h('Co jest w cenie')}
-        <p class="mt-1 text-base text-ink">Możesz jeszcze zmienić zestaw. Ceny domów powyżej przeliczą się od razu.</p>
-        <div class="mt-3">${cartHtml()}</div>
-        <p class="mt-2 text-sm text-mute">Ceny brutto z 8% VAT. Dodatkowe elementy wyceniamy pod konkretny dom na rozmowie.</p>
+        <p class="mt-1 text-base text-ink">Porównaj trzy zestawy. Dodatki zaznaczasz sam, a ich cenę ustalamy indywidualnie.</p>
+        ${tableHtml()}
         ${h('Kiedy chcesz odebrać klucze?')}
         <p class="mt-1 text-base text-ink">${st.a.decision && st.a.decision !== 'later' ? 'Zaznaczyliśmy termin z Twojej odpowiedzi. Możesz wybrać inny miesiąc.' : 'Wybierz miesiąc. Pokażemy, do kiedy trzeba podpisać umowę, żeby zdążyć.'}</p>
         <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">${keyMonths().map((d) => `<button type="button" data-keys="${d.getFullYear()}-${d.getMonth() + 1}" aria-pressed="false" class="rounded-xl border-2 border-navy/20 bg-white px-1 py-3 text-base font-bold capitalize leading-tight text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${d.toLocaleDateString('pl-PL', { month: 'long' })}<span class="block text-sm font-semibold text-mute">${d.getFullYear()}</span></button>`).join('')}</div>

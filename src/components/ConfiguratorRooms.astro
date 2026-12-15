@@ -245,7 +245,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
 
     // ---- krok 2: układy po kolei ----
     // te same rzuty parteru w kilku wersjach jednego domu pokazujemy raz; różnią się dopiero piętrem
-    const sig = (it: Item) => { const f = (LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0])?.parter; return f ? JSON.stringify([f.rooms, f.walls, f.openings]) : it.id; };
+    const sig = (it: Item, floor: 'parter' | 'poddasze' = 'parter') => { const f = (LAYOUTS[it.m.slug]?.[it.vi] ?? LAYOUTS[it.m.slug]?.[0])?.[floor]; return f ? JSON.stringify([f.rooms, f.walls, f.openings]) : it.id; };
     const matching = (): Item[] => models.flatMap((m) => m.variants.map((v, vi) => ({ m, vi, v, id: m.slug + ':' + vi })).filter((it) => st.set.includes(it.v.n) && (st.floors === 'any' || (st.floors === 'two') === !!it.v.upper))).sort((a, b) => a.m.prices[0] - b.m.prices[0]);
     const fl: Record<string, [string, string]> = { two: ['Parter i piętro', 'Pokoje na górze, strefa dzienna na dole.'], one: ['Tylko parter', 'Wszystko na jednym poziomie, bez schodów.'], any: ['Obojętnie, pokaż wszystkie', 'Porównasz oba rodzaje domów.'] };
     function askFloors() {
@@ -282,7 +282,9 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       wrap.addEventListener('click', end, { once: true });
     }
     function startUpper() {
-      st.pass = 'poddasze'; st.queue = st.okParter.filter((it) => it.v.upper).map((it) => ({ m: it.m, items: [it], floor: 'poddasze' as const })); st.idx = 0; st.votes = [];
+      // to samo piętro w kilku zaakceptowanych wersjach jednego domu pokazujemy raz
+      const ups = new Map<string, Card>(); st.okParter.filter((it) => it.v.upper).forEach((it) => { const k = it.m.slug + sig(it, 'poddasze'); ups.get(k)?.items.push(it) ?? ups.set(k, { m: it.m, items: [it], floor: 'poddasze' }); });
+      st.pass = 'poddasze'; st.queue = [...ups.values()]; st.idx = 0; st.votes = [];
       if (!st.queue.length) return finish();
       window.scrollTo({ top: 0 }); intro();
     }
@@ -308,7 +310,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-base"><span class="font-extrabold text-navy">${rooms} ${pl(Math.max(...c.items.map((x) => x.v.n)), 'pokój', 'pokoje', 'pokoi')}</span><span class="font-semibold text-ink">${esc(usable)} użytkowej</span>${up ? '' : it.v.upper ? '<span class="text-sm text-mute">+ piętro w kolejnym kroku</span>' : '<span class="text-sm text-mute">wszystko na jednym poziomie</span>'}</div>
           ${c.items.length === 1 ? `<p class="border-t border-navy/10 px-3 py-2.5 text-sm leading-snug text-ink">${esc(it.v.desc)}</p>` : ''}
         </div>
-        ${up ? `<div class="mt-3 flex items-center gap-3 rounded-2xl bg-white/70 p-2 ring-1 ring-navy/10"><img src="${planOf(it, 'parter')}" alt="" class="h-16 w-24 shrink-0 rounded-lg bg-white object-contain" /><p class="text-sm font-semibold text-navy"><span class="text-emerald-600">✓</span> Parter tego domu już zaakceptowałeś.</p></div>` : ''}</div>`;
+        ${up ? `<div class="mt-3 flex items-center gap-3 rounded-2xl bg-white/70 p-2 ring-1 ring-navy/10"><img src="${planOf(it, 'parter')}" alt="" class="h-16 w-24 shrink-0 rounded-lg bg-white object-contain" /><p class="text-sm font-semibold text-navy"><span class="text-emerald-600">✓</span> ${c.items.length > 1 ? `To piętro jest takie samo w ${c.items.length} zaakceptowanych wersjach parteru.` : 'Parter tego domu już zaakceptowałeś.'}</p></div>` : ''}</div>`;
       const nx = st.queue[st.idx + 1]; if (nx) { const im = new Image(); im.src = planOf(nx.items[0], nx.floor); }
     }
     function vote(ok: boolean) {
@@ -340,7 +342,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
         </div>`;
     }
     const sumLine = () => { const p = st.final.map((it) => price(it.m)), lo = Math.min(...p), hi = Math.max(...p), n = houses().length; return `${n} ${pl(n, 'dom', 'domy', 'domów')} w ofercie · ${st.pkg ? 'z instalacjami' : 'standard'}: ${lo === hi ? zl(lo) : `${zl(lo).replace(' zł', '')}–${zl(hi)}`} brutto${st.extras.size ? ` + ${st.extras.size} ${pl(st.extras.size, 'dodatek', 'dodatki', 'dodatków')} do wyceny` : ''}`; };
-    function cart() { $('[data-cart]').innerHTML = cartHtml() + `<p class="mt-4 text-lg font-extrabold text-navy">Twoje domy z tym zestawem</p><ul class="mt-2 space-y-2">${houses().map((its) => { const m = its[0].m; return `<li class="flex items-center gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-navy/10"><img src="${m.img}" alt="" class="h-14 w-20 shrink-0 rounded-xl object-cover" /><div class="min-w-0 flex-1"><p class="truncate text-base font-extrabold leading-tight text-navy">${esc(m.name)}</p><p class="text-sm text-mute">${its.length} ${pl(its.length, 'układ', 'układy', 'układów')}</p></div><p class="shrink-0 text-right text-base font-extrabold leading-tight text-navy">${zl(price(m))}<span class="block text-xs font-semibold text-mute">brutto</span></p></li>`; }).join('')}</ul>`; $('[data-cart-sum]').textContent = sumLine(); }
+    function cart() { $('[data-cart]').innerHTML = cartHtml(); $('[data-cart-sum]').textContent = sumLine(); }
 
     // ---- pytania ----
     const hasPlot = () => st.a.plot === 'own' || st.a.plot === 'buying';

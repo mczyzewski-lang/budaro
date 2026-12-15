@@ -220,7 +220,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
   import { LAYOUTS } from '../scripts/layouts';
   import { planSvg } from '../scripts/plan2d';
   import { keyOptionsHtml, keyMonthsFrom } from '../scripts/keys';
-  import { keysNote, buildHtml } from '../scripts/offer-blocks';
+  import { keysNote, buildHtml, celebrate } from '../scripts/offer-blocks';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; n: number; upper: string };
@@ -472,6 +472,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
         root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.close(); st.name = name; const s = score();
         saveOffer({ variant: 'v3', name, model: st.final[0].m.slug, models: slugs(), grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: st.final[0].m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
         $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-loading]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
+        { const nH = houses().length, nL = st.final.length, pl = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c}`; celebrate({ name, sub: `Przypisaliśmy do Ciebie ${pl(nH, 'dom', 'domy', 'domów')} i ${pl(nL, 'układ', 'układy', 'układów')}, które wybrałeś.`, thumbs: houses().map((x) => x[0].m.img) }); }
       },
     });
 

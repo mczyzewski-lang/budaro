@@ -237,7 +237,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   import { layoutOf } from '../scripts/layouts';
   import { planUrl } from '../scripts/plan2d';
   import { keyOptionsHtml, keyMonthsFrom } from '../scripts/keys';
-  import { keysNote, buildHtml } from '../scripts/offer-blocks';
+  import { keysNote, buildHtml, celebrate } from '../scripts/offer-blocks';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; has3d: boolean; floors3d: string[]; plans: { label: string; url: string }[] };
@@ -432,6 +432,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         const m = st.model!, s = score();
         saveOffer({ variant: 'v3', name, model: m.slug, models: [m.slug], grade: s.grade, score: s.total, constraint: s.constraint, parts: s.parts, answers: { ...st.a, model: m.slug }, leadEventId: ctl.leadId(), token, returning: markVisit() });
         $('[data-o-body]').removeAttribute('data-locked'); $('[data-o-unlock]').hidden = true; $('[data-o-loading]').hidden = true; $('[data-o-actions]').hidden = false; window.scrollTo({ top: 0 });
+        celebrate({ name, sub: `Przypisaliśmy do Ciebie dom ${m.name} z wybranym układem pomieszczeń.`, thumbs: [m.img] });
       },
     });
 

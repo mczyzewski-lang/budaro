@@ -96,6 +96,11 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
 
   <!-- KROK 3: koszyk, pytania, dane -->
   <section data-s="3" class="wrap max-w-2xl py-4 sm:py-8" hidden>
+    <div data-q="load" hidden class="mx-auto max-w-md py-10 text-center sm:py-16" aria-live="polite">
+      <span class="mx-auto block h-14 w-14 animate-spin rounded-full border-4 border-navy/10 border-t-ember"></span>
+      <h2 class="mt-6 text-2xl leading-tight sm:text-3xl">Przygotowujemy układy dla Ciebie</h2>
+      <ul data-load-list class="mx-auto mt-6 inline-block space-y-3 text-left text-base font-semibold text-navy"></ul>
+    </div>
     <div data-q="cart">
       <h2 class="text-2xl leading-tight sm:text-3xl">Co ma być w cenie domu?</h2>
       <p class="mt-1 text-base text-ink">Standard masz zawsze. Dodaj to, czego potrzebujesz, jak w koszyku.</p>
@@ -294,7 +299,19 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       st.final = [...st.okParter.filter((it) => !it.v.upper), ...st.queue.filter((_, i) => st.pass === 'poddasze' && st.votes[i]).flatMap((c) => c.items)].sort((x, y) => x.m.prices[0] - y.m.prices[0] || x.vi - y.vi);
       if (!st.final.length) return empty('Żaden układ piętra Ci nie pasuje?');
       track('configurator_rooms_done', { rooms: st.rooms, houses: st.final.length });
-      showQ('cart'); go(3);
+      loading();
+    }
+    // krótki ekran przejścia: pokazuje, że oferta powstaje z zaakceptowanych układów
+    let loadT = 0;
+    function loading() {
+      const nH = houses().length, nL = st.final.length, pl = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c}`;
+      const steps = [`Zbieramy układy, które Ci odpowiadają: ${pl(nL, 'układ', 'układy', 'układów')}`, `Dopasowujemy do nich domy z naszych projektów: ${pl(nH, 'dom', 'domy', 'domów')}`, 'Liczymy ceny w standardzie i z instalacjami'];
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, gap = reduce ? 350 : 800;
+      showQ('load'); go(3); const list = $('[data-load-list]');
+      list.innerHTML = steps.map((t) => `<li class="flex items-start gap-3 opacity-30 transition-opacity duration-300"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-sm text-white transition-colors duration-300">✓</span><span>${t}</span></li>`).join('');
+      clearTimeout(loadT); let i = 0;
+      const tick = () => { if (q !== 'load') return; const li = list.children[i] as HTMLElement | undefined; if (li) { li.classList.remove('opacity-30'); const dot = li.firstElementChild!; dot.classList.remove('border-navy/20'); dot.classList.add('border-emerald-600', 'bg-emerald-600'); i++; loadT = window.setTimeout(tick, gap); } else showQ('cart'); };
+      loadT = window.setTimeout(tick, reduce ? 200 : 500);
     }
     function empty(t: string) { $('[data-r-card]').innerHTML = ''; $('[data-r-empty-t]').textContent = t; $('[data-r-empty]').hidden = false; $('[data-r-bar]').hidden = true; }
     function card(dir: 'in' | 'back' = 'in') {
@@ -371,7 +388,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     let q = 'cart'; const qSeq = ['cart', 'plot', 'stage', 'plotstatus', 'decision', 'budget', 'contact'];
     function showQ(name: string) {
       const prev = q; q = name; root!.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => { el.hidden = el.dataset.q !== name; if (!el.hidden) { el.classList.remove('q-in', 'q-back'); void el.offsetWidth; el.classList.add(qSeq.indexOf(name) >= qSeq.indexOf(prev) ? 'q-in' : 'q-back'); } });
-      const p = qPath(); $('[data-q-prog-wrap]').hidden = name === 'cart' || name === 'contact'; $('[data-q-back]').hidden = name === 'cart';
+      const p = qPath(); $('[data-q-prog-wrap]').hidden = name === 'cart' || name === 'load' || name === 'contact'; $('[data-q-back]').hidden = name === 'cart' || name === 'load';
       const pct = Math.round(60 + 38 * (p.indexOf(name) / (p.length - 1))); $<HTMLElement>('[data-q-bar]').style.width = pct + '%'; $('[data-q-prog]').setAttribute('aria-valuenow', String(pct));
       if (name === 'cart') cart();
       if (name === 'budget') $('[data-budget-hint]').textContent = `Wybrane domy ${st.pkg ? 'z instalacjami' : 'w standardzie'}: od ${zl(Math.min(...st.final.map((it) => price(it.m))))} brutto.`;

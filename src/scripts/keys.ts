@@ -14,8 +14,8 @@ export const kmOf = (x: Date) => `${x.getFullYear()}-${x.getMonth() + 1}`;
 export function keyOptions(floor: string, now = new Date()) {
   const e = earliestDate(floor, now), d = (i: number) => new Date(e.getFullYear(), e.getMonth() + i, 1);
   return [
-    { v: '0-3', km: kmOf(d(-EARLY)), t: `Wcześniej: ${span(d(-EARLY), d(-1))}` },
-    { v: '0-3', km: kmOf(d(0)), t: `Jak najszybciej: ${span(d(0), d(2))}` },
+    { v: '0-3', km: kmOf(d(-EARLY)), t: cap(span(d(-EARLY), d(-1))) },
+    { v: '0-3', km: kmOf(d(0)), t: cap(span(d(0), d(2))) },
     { v: '3-6', km: kmOf(d(3)), t: cap(span(d(3), d(5))) },
     { v: '6-12', km: kmOf(d(6)), t: cap(span(d(6), d(11))) },
     { v: 'later', km: '', t: 'Później albo jeszcze nie wiem' },

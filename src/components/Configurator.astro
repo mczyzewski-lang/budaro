@@ -1,4 +1,5 @@
 ---
+import { keyOptions } from '../scripts/keys';
 // Konfigurator krokowy (wariant trzeci): 1 projekt → 2 układ → 3 pytania → 4 oferta PDF.
 // Mobile first. Podgląd 3D (three.js) dla Harmony 83. Pytania jak w quizie v3. PDF powstaje w przeglądarce.
 import { models, fullName, packages, facades, popular } from '../data/models';
@@ -19,9 +20,7 @@ const data = await Promise.all(models.map(async (m) => ({
 })));
 const consent = 'Zgadzam się na kontakt e-mailowy, telefoniczny i SMS ze strony Budaro Sp. z o.o. w sprawie oferty na dom.';
 // pytanie o termin kluczy: przedziały liczone od najwcześniejszego odbioru; kody odpowiedzi (0-3, 3-6, 6-12, later) bez zmian dla CRM
-const kq = (() => { const [y, mo] = site.earliestHandover.split('-').map(Number), d = (i: number) => new Date(y, mo - 1 + i, 1), mn = (x: Date) => x.toLocaleDateString('pl-PL', { month: 'long' });
-  const span = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() ? `${mn(a)}–${mn(b)} ${b.getFullYear()}` : `${mn(a)} ${a.getFullYear()} – ${mn(b)} ${b.getFullYear()}`, km = (x: Date) => `${x.getFullYear()}-${x.getMonth() + 1}`;
-  return [{ v: '0-3', km: km(d(0)), t: `Jak najszybciej: ${span(d(0), d(2))}` }, { v: '3-6', km: km(d(3)), t: span(d(3), d(5)).replace(/^./, (c) => c.toUpperCase()) }, { v: '6-12', km: km(d(6)), t: span(d(6), d(11)).replace(/^./, (c) => c.toUpperCase()) }, { v: 'later', km: '', t: 'Później albo jeszcze nie wiem' }]; })();
+const kq = keyOptions(site.earliestHandover);
 const cfg = { plot: site.plotCheck, facades: Object.fromEntries(facades.map((f) => [f.key, f.name])), days: site.guarantee.days, vat: site.vat, deposit: site.deposit, payment: site.payment, valid: site.offerValidDays, earliest: site.earliestHandover, video: site.offerVideo, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long, packages };
 // „1–3 pokoje" → „1–3 sypialnie"; dom bez liczby pokoi w opisie (Oasis) → „do 1 sypialni"
 const beds = (label: string) => { const r = label.match(/^(\d+)(?:–(\d+))?/); if (!r) return 'do 1 sypialni'; const n = Number(r[2] ?? r[1]); return `${r[0]} ${n === 1 ? 'sypialnia' : n < 5 ? 'sypialnie' : 'sypialni'}`; };
@@ -128,7 +127,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     </div>
     <div data-q="decision" hidden>
       <h2 class="text-2xl">Kiedy chcesz odebrać klucze do domu?</h2>
-      <div class="mt-5 grid gap-3">{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
+      <div class="mt-5 grid gap-3" data-keys-opts>{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
     </div>
     <div data-q="budget" hidden>
       <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
@@ -237,6 +236,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
   import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
   import { layoutOf } from '../scripts/layouts';
   import { planUrl } from '../scripts/plan2d';
+  import { keyOptionsHtml, keyMonthsFrom, earliestDate } from '../scripts/keys';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; has3d: boolean; floors3d: string[]; plans: { label: string; url: string }[] };
@@ -302,7 +302,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       // pasek startuje od 40%: projekt i układ są już wybrane
       const pct = Math.round(40 + 55 * (p.indexOf(name) / (p.length - 1))); $<HTMLElement>('[data-q-bar]').style.width = pct + '%'; $('[data-q-prog]').setAttribute('aria-valuenow', String(pct));
       const el = $(`[data-q="${name}"]`), back = qSeq.indexOf(name) < qSeq.indexOf(qPrev); el.classList.remove('q-in', 'q-back'); void el.offsetWidth; el.classList.add(back ? 'q-back' : 'q-in'); qPrev = name;
-      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
+      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v && (name !== 'decision' || !st.a.km || st.a.km === b.dataset.km))));
       $('[data-q-teaser]').hidden = name !== 'contact';
       if (name === 'contact') { const tmp = document.createElement('div'); offer(tmp); tmp.querySelector('p')?.remove(); // bez atrybutów data-*, żeby podgląd nie mieszał się z właściwą ofertą
         $('[data-q-teaser-body]').innerHTML = tmp.innerHTML.replace(/ data-[a-z0-9-]+(="[^"]*")?/g, ''); }
@@ -373,7 +373,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
       if (t.closest('[data-o-unlock]')) { root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.showModal(); return; }
       if (t.closest('[data-3d-pick]')) { st.vi = v3; go(3); showQ('facade'); return; }
       const opt = t.closest<HTMLElement>('.opt');
-      if (opt) { st.a[q] = opt.dataset.v!; nextQ(); return; }
+      if (opt) { st.a[q] = opt.dataset.v!; if (q === 'decision') st.a.km = opt.dataset.km || ''; nextQ(); return; }
       if (t.closest('[data-skip]')) { st.a.postal = ''; nextQ(); return; }
       if (t.closest('[data-plot-toggle]')) { $('[data-plot-wrap]').hidden = false; $('[data-plot-toggle]').hidden = true; $<HTMLInputElement>('#cf-plotno').focus(); return; }
       if (t.closest('[data-q-back]')) { const p = qPath(), i = p.indexOf(q); i > 0 ? showQ(p[i - 1]) : (go(2), layouts()); return; }
@@ -451,18 +451,19 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
     const cmpWall = ['Elewacja i wentylowana fasada', 'Płyta konstrukcyjna', 'Izolacja z wełny mineralnej', 'Konstrukcja szkieletowa z drewna suszonego komorowo', 'Paroizolacja', 'Płyta wykończeniowa wewnątrz'];
     const cmpRows: [string, string, string][] = [['Piękny dom modułowy', '✓', '✓'], ['Formalności od A do Z', '✓', '✕'], ['Realizacja fundamentu', '✓', '✕'], ['Całkowity koszt znany z góry', '✓', 'Rzadko'], ['Brak ukrytych opłat dodatkowych (np. noclegi, dźwigi, dodatki)', '✓', '✕'], [`Gwarancja terminu (lub 1000 zł za dzień opóźnienia)`, '✓', '✕'], ['Gwarancja', '25 lat', '0–25 lat'], ['Kompleksowość (klimatyzacja, fotowoltaika, ogrzewanie)', '✓', 'Rzadko'], ['Szybki start realizacji dzięki sprawnej produkcji', '✓', 'Rzadko'], ['Pomoc w kredytowaniu (transze dopasowane do banku)', '✓', 'Rzadko'], ['Możliwość wizyty w domu klienta', '✓', '✕']];
     // termin kluczy: 12 miesięcy od najwcześniejszego możliwego odbioru
-    const keyMonths = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return Array.from({ length: 12 }, (_, i) => new Date(y, mo - 1 + i, 1)); };
+    const keyMonths = () => keyMonthsFrom(cfg.earliest);
+    root!.querySelector('[data-keys-opts]')!.innerHTML = keyOptionsHtml(cfg.earliest);
     const mY = (d: Date) => d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
     function keysOut(y: number, mo: number) {
       // wstecz od kluczy: 3 mies. produkcja i montaż, 3–6 mies. formalności, 2–4 tyg. umowa => start 7–10 mies. wcześniej
       const T = new Date(y, mo - 1, 1), back = (n: number) => new Date(y, mo - 1 - n, 1), safe = back(10), last = back(7), now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1);
-      const urgent = cur >= safe, late = cur > last;
+      const urgent = cur >= safe, late = cur > last, gone = cur > bk(6);
       const row = (c: string, t: string, d: string) => `<li class="flex items-center gap-3"><span class="h-3.5 w-3.5 shrink-0 rounded-full" style="background:${c}"></span><span class="flex-1 font-semibold text-navy">${t}</span><span class="whitespace-nowrap font-extrabold text-navy">${d}</span></li>`;
       const box = $('[data-keys-out]'); box.hidden = false;
       box.innerHTML = `<p class="text-base font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
         <div class="mt-2 flex h-10 overflow-hidden rounded-full text-[13px] font-extrabold text-white"><span class="flex w-[10%] items-center justify-center bg-navy">1</span><span class="flex w-[55%] items-center justify-center bg-ember">2 · formalności</span><span class="flex w-[27%] items-center justify-center bg-emerald-600">3 · budowa</span><span class="flex flex-1 items-center justify-center bg-sun text-sm" aria-hidden="true">🔑</span></div>
         <ol class="mt-3 space-y-2 text-base leading-snug">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
-        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
+        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${gone ? `Na ${mY(T)} jest już za późno: same formalności i produkcja trwają dłużej. Najbliższy pewny termin to ${mY(earliestDate(cfg.earliest))}. Opiekun Budowy sprawdzi, co da się przyspieszyć.` : late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
         <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold leading-snug text-navy ring-1 ring-emerald-600/20"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span><span>Formalności załatwiamy za Ciebie po podpisaniu umowy: projekt, zgłoszenie i urząd są po naszej stronie.</span></p>
         <p class="mt-2 text-sm text-mute">Większość czasu zajmują formalności w urzędzie, nie budowa. Dlatego dom na lato zamawia się kilka miesięcy wcześniej.</p>`;
     }
@@ -543,7 +544,7 @@ const steps = ['Projekt', 'Układ', 'Pytania', 'Oferta PDF'];
         <ul class="mt-3 space-y-1.5 text-base text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
         <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Następny krok: Skan Działki i 15 minut rozmowy</p><p class="mt-1 text-base">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
       // termin z pytania o klucze jest od razu zaznaczony, z datą, do której trzeba podpisać umowę
-      if (into.isConnected) { const km = root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
+      if (into.isConnected) { const km = st.a.km || root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]:not(:first-child)`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
         if (kb) { kb.setAttribute('aria-pressed', 'true'); const [y, mo] = km!.split('-').map(Number); keysOut(y, mo); } }
     }
 

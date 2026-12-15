@@ -1,4 +1,5 @@
 ---
+import { keyOptions } from '../scripts/keys';
 // Kreator „od pokoi” (wariant alternatywny): 1 liczba pokoi → 2 układy parteru i piętra (pasuje / odrzuć) → 3 koszyk → 4 oferta z kilkoma domami.
 // Standard jest punktem wyjścia; pakiet instalacji dodaje się jednym przyciskiem (z ceną), pozostałe elementy osobno (wycena na rozmowie).
 import { models, fullName, packages } from '../data/models';
@@ -25,9 +26,7 @@ const roomOpts = [{ k: '1-2', t: '1 lub 2', set: [1, 2] }, { k: '2-3', t: '2 lub
   const hit = data.flatMap((m) => m.variants.filter((v) => o.set.includes(v.n)).map(() => m));
   return { ...o, count: hit.length, houses: new Set(hit.map((m) => m.slug)).size, from: Math.min(...hit.map((m) => m.prices[0])) * (1 + site.vat) };
 });
-const kq = (() => { const [y, mo] = site.earliestHandover.split('-').map(Number), d = (i: number) => new Date(y, mo - 1 + i, 1), mn = (x: Date) => x.toLocaleDateString('pl-PL', { month: 'long' });
-  const span = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() ? `${mn(a)}–${mn(b)} ${b.getFullYear()}` : `${mn(a)} ${a.getFullYear()} – ${mn(b)} ${b.getFullYear()}`, km = (x: Date) => `${x.getFullYear()}-${x.getMonth() + 1}`;
-  return [{ v: '0-3', km: km(d(0)), t: `Jak najszybciej: ${span(d(0), d(2))}` }, { v: '3-6', km: km(d(3)), t: span(d(3), d(5)).replace(/^./, (c) => c.toUpperCase()) }, { v: '6-12', km: km(d(6)), t: span(d(6), d(11)).replace(/^./, (c) => c.toUpperCase()) }, { v: 'later', km: '', t: 'Później albo jeszcze nie wiem' }]; })();
+const kq = keyOptions(site.earliestHandover);
 const cfg = { plot: site.plotCheck, vat: site.vat, deposit: site.deposit, payment: site.payment, earliest: site.earliestHandover, video: site.offerVideo, phone: site.phone, email: site.email, legal: `${site.legalName}, ${site.street}, ${site.postalCode} ${site.city}, NIP ${site.nip}`, guarantee: site.guarantee.long,
   std: packages[0].items, pkg: packages[1].items.filter((x) => !x.startsWith('Wszystko')), extras: packages[2].items.filter((x) => !x.startsWith('Wszystko')).map((x) => x.replace('domy dwukondygnacyjne', 'domy z piętrem')) };
 const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
@@ -123,7 +122,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
     </div>
     <div data-q="decision" hidden>
       <h2 class="text-2xl">Kiedy chcesz odebrać klucze do domu?</h2>
-      <div class="mt-5 grid gap-3">{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
+      <div class="mt-5 grid gap-3" data-keys-opts>{kq.map((o) => <button class="opt" data-v={o.v} data-km={o.km}>{o.t}</button>)}</div>
     </div>
     <div data-q="budget" hidden>
       <h2 class="text-2xl">Jak wygląda finansowanie?</h2>
@@ -215,6 +214,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
   import { initContact, saveOffer, markVisit, keepInView } from '../scripts/offer';
   import { LAYOUTS } from '../scripts/layouts';
   import { planSvg } from '../scripts/plan2d';
+  import { keyOptionsHtml, keyMonthsFrom, earliestDate } from '../scripts/keys';
   const root = document.querySelector<HTMLElement>('.cfg');
   if (root) {
     type V = { name: string; desc: string; usable: string; rooms: string; n: number; upper: string };
@@ -356,7 +356,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
           <tfoot><tr class="border-t-2 border-navy/20 bg-sun/15"><th colspan="4" class="px-2 pt-2 text-left text-base font-extrabold text-navy sm:px-3">Ceny Twoich domów <span class="text-xs font-semibold text-mute">brutto</span></th></tr>
             ${hs.map((its) => { const m = its[0].m; return `<tr class="bg-sun/15"><td class="p-2 text-[15px] font-bold leading-tight text-navy sm:p-3 sm:text-base">${esc(m.name.replace(/^Modern /, ''))}</td>${[0, 1].map((c) => `<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span class="block whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-lg ${c === sel ? 'text-ember' : 'text-navy'}">${zl(gross(m.prices[c])).replace(' zł', '')}</span></td>`).join('')}<td class="border-l border-navy/10 px-0.5 py-2 text-center"><span aria-hidden="true" class="block select-none whitespace-nowrap text-[13px] font-extrabold leading-tight text-navy blur-[5px] sm:text-lg">000 000</span></td></tr>`; }).join('')}</tfoot>
         </table>
-        <p class="border-t border-navy/10 bg-navy px-3 py-3 text-base font-bold leading-snug text-white">Cena z dodatkami jest indywidualna. Trzeba ją omówić z Opiekunem Budowy, który wyceni dodatki pod konkretny dom.</p>
+        <p class="border-t border-navy/10 bg-navy px-3 py-3 text-base font-bold leading-snug text-white">Cena z dodatkami jest indywidualna. Trzeba ją omówić z Opiekunem Budowy, który potwierdzi wyceny dodatkowych elementów pod konkretny dom.</p>
         <p class="px-3 py-2.5 text-sm text-mute">Ceny brutto z 8% VAT.</p></div>
         <div class="mt-3 grid grid-cols-2 gap-2">${['Standard', 'Z instalacjami'].map((t, i) => `<button type="button" data-set-pkg="${i}" aria-pressed="${st.pkg === !!i}" class="rounded-xl border-2 border-navy/15 bg-white px-2 py-3 text-base font-extrabold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${t}</button>`).join('')}</div>
         <p class="mt-1.5 text-sm text-mute">Wybierz zestaw, a ceny domów powyżej przeliczą się od razu.</p>`;
@@ -376,7 +376,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       if (name === 'budget') $('[data-budget-hint]').textContent = `Wybrane domy ${st.pkg ? 'z instalacjami' : 'w standardzie'}: od ${zl(Math.min(...st.final.map((it) => price(it.m))))} brutto.`;
       const teaser = $('[data-q-teaser]'); teaser.hidden = name !== 'contact';
       if (name === 'contact') { const tmp = document.createElement('div'); offer(tmp); tmp.querySelector('p')?.remove(); tmp.querySelectorAll('*').forEach((el) => [...el.attributes].forEach((a) => a.name.startsWith('data-') && el.removeAttribute(a.name))); $('[data-q-teaser-body]').replaceChildren(...tmp.childNodes); }
-      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v)));
+      root!.querySelectorAll<HTMLElement>(`[data-q="${name}"] .opt`).forEach((b) => b.setAttribute('aria-pressed', String(st.a[name] === b.dataset.v && (name !== 'decision' || !st.a.km || st.a.km === b.dataset.km))));
       window.scrollTo({ top: 0 });
     }
 
@@ -399,7 +399,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       if (t.closest('[data-pkg-toggle]')) { st.pkg = !st.pkg; track('configurator_rooms_pkg', { on: st.pkg }); return refresh(); }
       const x = t.closest<HTMLElement>('[data-extra]'); if (x) { const k = x.dataset.extra!; st.extras.has(k) ? st.extras.delete(k) : st.extras.add(k); track('configurator_rooms_extra', { item: k, on: st.extras.has(k) }); return refresh(); }
       if (t.closest('[data-cart-next]')) return showQ('plot');
-      const o = t.closest<HTMLElement>('.opt'); if (o && q !== 'cart' && q !== 'contact') { st.a[q] = o.dataset.v!; if (q === 'plot' && st.a.plot !== 'own') delete st.a.plotstatus; const p = qPath(); return showQ(p[p.indexOf(q) + 1]); }
+      const o = t.closest<HTMLElement>('.opt'); if (o && q !== 'cart' && q !== 'contact') { st.a[q] = o.dataset.v!; if (q === 'decision') st.a.km = o.dataset.km || ''; if (q === 'plot' && st.a.plot !== 'own') delete st.a.plotstatus; const p = qPath(); return showQ(p[p.indexOf(q) + 1]); }
       if (t.closest('[data-q-back]')) { const p = qPath(); return showQ(p[Math.max(0, p.indexOf(q) - 1)]); }
       if (t.closest('[data-o-unlock]')) return root!.querySelector<HTMLDialogElement>('[data-sms-modal]')!.showModal();
       const k = t.closest<HTMLElement>('[data-keys]'); if (k) { const [y, mo] = k.dataset.keys!.split('-').map(Number); k.parentElement!.querySelectorAll('[data-keys]').forEach((b) => b.setAttribute('aria-pressed', String(b === k))); keysOut(y, mo); return; }
@@ -466,15 +466,16 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
       ['Czy dom da się postawić na Twojej działce', 'Sprawdzamy plan miejscowy albo warunki zabudowy.'],
       ['Ostateczny termin oddania domu', 'Potwierdzamy datę po sprawdzeniu działki i formalności.'],
     ];
-    const keyMonths = () => { const [y, mo] = cfg.earliest.split('-').map(Number); return Array.from({ length: 12 }, (_, i) => new Date(y, mo - 1 + i, 1)); };
+    const keyMonths = () => keyMonthsFrom(cfg.earliest);
+    root!.querySelector('[data-keys-opts]')!.innerHTML = keyOptionsHtml(cfg.earliest);
     const mY = (d: Date) => d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
     function keysOut(y: number, mo: number) {
-      const T = new Date(y, mo - 1, 1), bk = (n: number) => new Date(y, mo - 1 - n, 1), safe = bk(10), last = bk(7), now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1), urgent = cur >= safe, late = cur > last;
+      const T = new Date(y, mo - 1, 1), bk = (n: number) => new Date(y, mo - 1 - n, 1), safe = bk(10), last = bk(7), now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), 1), urgent = cur >= safe, late = cur > last, gone = cur > bk(6);
       const row = (c: string, t: string, d: string) => `<li class="flex items-center gap-3"><span class="h-3.5 w-3.5 shrink-0 rounded-full" style="background:${c}"></span><span class="flex-1 font-semibold text-navy">${t}</span><span class="whitespace-nowrap font-extrabold text-navy">${d}</span></li>`;
       const box = $('[data-o-body] [data-keys-out]'); box.hidden = false;
       box.innerHTML = `<p class="text-base font-bold text-mute">Droga do kluczy w miesiącu: <span class="text-navy">${mY(T)}</span></p>
         <ol class="mt-3 space-y-2 text-base leading-snug">${row('#0b162a', '1. Podpisanie umowy', '2–4 tygodnie')}${row('#e8502f', '2. Formalności: projekt, zgłoszenie, urząd', '3–6 miesięcy')}${row('#059669', '3. Produkcja i postawienie domu', '3 miesiące')}</ol>
-        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
+        <p class="mt-3 rounded-xl px-4 py-3 text-base font-bold ${urgent ? 'bg-ember text-white' : 'bg-sun-100 text-navy'}">${gone ? `Na ${mY(T)} jest już za późno: same formalności i produkcja trwają dłużej. Najbliższy pewny termin to ${mY(earliestDate(cfg.earliest))}. Opiekun Budowy sprawdzi, co da się przyspieszyć.` : late ? `Na ${mY(T)} jest już bardzo ciasno: zdążymy tylko wtedy, gdy formalności pójdą szybko. Trzeba zacząć od razu.` : urgent ? `To ostatni dzwonek. Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać teraz, najpóźniej: ${mY(last)}.` : `Jeśli chcesz odebrać klucze w terminie: ${mY(T)}, umowę musisz podpisać najpóźniej: ${mY(last)}. Żeby zdążyć bez nerwów, podpisz ją do: ${mY(safe)}.`}</p>
         <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold leading-snug text-navy ring-1 ring-emerald-600/20"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm text-white">✓</span><span>Formalności załatwiamy za Ciebie po podpisaniu umowy: projekt, zgłoszenie i urząd są po naszej stronie.</span></p>`;
     }
     const setLabel = () => (st.pkg ? 'Standard + pakiet instalacji' : 'Standard');
@@ -490,7 +491,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
           <div class="relative"><img src="${m.img}" alt="Dom ${esc(m.name)}" class="aspect-[16/9] w-full object-cover" /><span class="absolute left-3 top-3 rounded-full bg-navy/90 px-3 py-1 text-sm font-extrabold text-white">Dom ${hi + 1} z ${hs.length}</span></div>
           <div class="p-4 sm:p-5">
             <div class="flex items-start justify-between gap-3"><div><h3 class="text-xl leading-tight sm:text-2xl">${esc(m.name)}</h3><p class="text-sm font-semibold text-mute">${esc(m.type)} · zabudowa ${esc(m.footprint)}</p></div>
-              <div class="shrink-0 text-right"><p class="text-2xl font-extrabold leading-none text-ember">${zl(price(m)).replace(' zł', '')}<span class="text-base"> zł</span></p><p class="text-xs font-semibold text-mute">brutto · ${st.pkg ? 'z instalacjami' : 'standard'}</p><p class="text-xs text-mute">${zl(m.prices[st.pkg ? 1 : 0])} netto</p></div></div>
+              <p class="shrink-0 pt-1 text-right text-xs font-bold text-mute">Ceny w tabeli<br />poniżej ↓</p></div>
             ${st.extras.size ? `<p class="mt-2 rounded-xl bg-sand px-3 py-2 text-sm text-navy"><b>+ do wyceny:</b> ${[...st.extras].map(esc).join(', ')}</p>` : ''}
             ${its.map((it) => `<div class="mt-4 border-t border-navy/10 pt-3"><p class="text-lg font-extrabold leading-tight text-navy">${m.variants.length > 1 ? esc(it.v.name) : 'Układ'} <span class="text-base font-semibold text-mute">· ${esc(it.v.usable)} · ${it.v.n} ${pl(it.v.n, 'pokój', 'pokoje', 'pokoi')}</span></p><p class="mt-0.5 text-sm leading-snug text-ink">${esc(it.v.desc)}</p>
               <div class="mt-2 grid gap-2 ${it.v.upper ? 'grid-cols-2' : ''}">${(['parter', ...(it.v.upper ? ['poddasze'] : [])] as ('parter' | 'poddasze')[]).map((f) => `<button type="button" data-zoom-open class="cursor-zoom-in rounded-xl border border-navy/10 bg-white p-1.5"><img src="${planOf(it, f)}" alt="${esc(m.name)} ${esc(it.v.name)}: ${f === 'parter' ? 'parter' : it.v.upper}" loading="lazy" class="mx-auto aspect-[4/3] w-full object-contain" /><span class="flex items-center justify-center gap-1.5 text-sm font-extrabold text-navy">${f === 'parter' ? 'Parter' : esc(it.v.upper)}<span class="rounded-full bg-navy/85 px-2 py-0.5 text-[11px] font-bold text-white">Powiększ</span></span></button>`).join('')}</div></div>`).join('')}
@@ -521,7 +522,7 @@ const steps = ['Pokoje', 'Układy', 'Pakiet', 'Oferta PDF'];
         ${h('Z czego jest zbudowany')}
         <ul class="mt-3 space-y-1.5 text-base text-ink">${build.map((x) => `<li>✓ ${x}</li>`).join('')}</ul>
         <div class="mt-5 rounded-2xl bg-navy p-5 text-white"><p class="text-lg font-extrabold text-sun">Skan Działki i 15 minut rozmowy</p><p class="mt-1 text-base">${cfg.guarantee} Zadzwoń: ${cfg.phone}.</p></div>`;
-      if (into.isConnected) { const km = root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
+      if (into.isConnected) { const km = st.a.km || root!.querySelector<HTMLElement>(`[data-q="decision"] .opt[data-v="${st.a.decision}"]:not(:first-child)`)?.dataset.km, kb = km ? into.querySelector(`[data-keys="${km}"]`) : null;
         if (kb) { kb.setAttribute('aria-pressed', 'true'); const [y, mo] = km!.split('-').map(Number); keysOut(y, mo); } }
     }
 

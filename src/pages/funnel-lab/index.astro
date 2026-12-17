@@ -1,0 +1,85 @@
+---
+// Wewnętrzny indeks Funnel Lab. Strona statyczna: treść odsłania flaga pracownika (?staff=1), a nie logowanie.
+import Base from '../../layouts/Base.astro';
+import { funnels, missing } from '../../data/funnels';
+import { models } from '../../data/models';
+import { brutto, zl } from '../../data/site';
+import { qualify } from '../../scripts/funnel/core';
+const ref = brutto(Math.min(...models.map((m) => m.packagePrices[0])));
+const P = (name: string, a: Record<string, string>, contact = true) => ({ name, a, q: qualify(a, ref, contact) });
+const full = { plot_status: 'own', planning_status: 'mpzp', budget_fit: '300', funding_status: 'cash', decision_timing: '0-3' };
+const profiles = [
+  P('HOT: komplet, decyzja do 3 mies.', full),
+  P('HOT na granicy: decyzja za 4–6 mies. (95 pkt)', { ...full, decision_timing: '4-6' }),
+  P('WARM: komplet, ale bez prośby o kontakt', full, false),
+  P('WARM: ≥80 pkt, działka w trakcie zakupu', { ...full, plot_status: 'buying' }),
+  P('WARM: czeka na WZ (88 pkt, bloker)', { ...full, planning_status: 'wz_pending' }),
+  P('WARM: kredyt planowany, decyzja 7–12 mies.', { ...full, funding_status: 'planned', decision_timing: '7-12' }),
+  P('WARM na dolnej granicy (45 pkt)', { plot_status: 'own', planning_status: 'unknown', budget_fit: '300', funding_status: 'unknown', decision_timing: 'unknown' }),
+  P('EARLY: tuż pod progiem (41 pkt)', { plot_status: 'own', planning_status: 'wz_pending', budget_fit: 'unknown', funding_status: 'planned', decision_timing: 'unknown' }),
+  P('EARLY: szuka działki, reszta idealna', { ...full, plot_status: 'searching' }),
+  P('EARLY: brak odpowiedzi', {}),
+];
+---
+<Base title="Funnel Lab | Budaro" description="Wewnętrzny indeks lejków testowych." bare noindex sticky={false}>
+  <style is:global>.staff-only{display:none}html.staff .staff-only{display:block}html.staff .guest-only{display:none}</style>
+  <script is:inline>
+    (function () { try { var p = new URLSearchParams(location.search).get('staff'); if (p === '1') localStorage.setItem('budaro_staff', '1'); if (p === '0') localStorage.removeItem('budaro_staff'); if (localStorage.getItem('budaro_staff') === '1') document.documentElement.classList.add('staff'); } catch (e) {} })();
+  </script>
+  <section class="guest-only bg-sand py-24"><div class="wrap text-center"><h1 class="text-2xl font-extrabold text-navy">Strona wewnętrzna</h1><p class="mt-2 text-mute">Dostęp tylko dla zespołu Budaro.</p></div></section>
+  <div class="staff-only bg-sand pb-16">
+    <section class="bg-navy py-10 text-white"><div class="wrap">
+      <p class="text-sm font-bold uppercase tracking-wide text-sun">Wewnętrzne · prototyp</p>
+      <h1 class="mt-2 text-3xl font-extrabold !text-white sm:text-4xl">Budaro Funnel Lab</h1>
+      <p class="mt-2 max-w-2xl text-white/75">10 lejków na wspólnym silniku. Formularze działają w trybie demo: niczego nie wysyłają i nie zapisują danych kontaktowych. Przycisk „Ads” na każdym lejku widać tylko z flagą zespołu.</p>
+      <p class="mt-3 text-sm text-white/60">Flaga zespołu: dodaj <code>?staff=1</code> do adresu (wyłączenie: <code>?staff=0</code>). To nie jest zabezpieczenie, tylko ukrycie widoku.</p>
+    </div></section>
+
+    <section class="wrap mt-8">
+      <h2 class="text-xl font-extrabold text-navy">Lejki</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {funnels.map((f) => (
+          <article class="rounded-2xl border border-navy/10 bg-white p-5" data-card={f.id}>
+            <p class="text-xs font-extrabold uppercase tracking-wide text-ember">{f.n}. {f.kind}</p>
+            <h3 class="mt-1 text-lg font-extrabold text-navy">{f.name}</h3>
+            <p class="text-sm text-mute">Cel: {f.goal}</p>
+            <p class="mt-2 text-sm text-ink"><b>A:</b> {f.heroA}</p>
+            <p class="mt-1 text-sm text-ink"><b>B:</b> {f.heroB}</p>
+            <p class="mt-2 text-sm text-mute"><b class="text-navy">Hipoteza:</b> {f.test.hypothesis}</p>
+            <div class="mt-3 flex flex-wrap gap-2 text-sm font-bold">
+              <a class="rounded-lg bg-navy px-3 py-2 text-white" href={`/${f.slug}/`}>/{f.slug}/</a>
+              <a class="rounded-lg border border-navy/20 px-3 py-2 text-navy" href={`/${f.slug}/?v=a`}>wariant A</a>
+              <a class="rounded-lg border border-navy/20 px-3 py-2 text-navy" href={`/${f.slug}/?v=b`}>wariant B</a>
+            </div>
+            <dl class="mt-3 grid grid-cols-4 gap-2 text-center text-xs" data-stats>
+              {[['lp_view', 'wejścia'], ['quiz_start', 'start quizu'], ['result_viewed', 'wyniki'], ['lead_submitted', 'kontakty']].map(([k, l]) => <div class="rounded-lg bg-sand p-2"><dd class="text-base font-extrabold text-navy" data-k={k}>–</dd><dt class="text-mute">{l}</dt></div>)}
+            </dl>
+          </article>
+        ))}
+      </div>
+      <p class="mt-3 text-sm text-mute">Liczby pod kartami to zdarzenia z tej przeglądarki (tryb demo). Dane z ruchu, koszty i sprzedaż: <b>brak danych</b>, dopóki nie zostaną podłączone analityka i CRM. <button type="button" data-clear class="cursor-pointer font-bold text-ember underline">Wyczyść dane demo</button></p>
+    </section>
+
+    <section class="wrap mt-10">
+      <h2 class="text-xl font-extrabold text-navy">Kwalifikacja: profile testowe</h2>
+      <p class="mt-1 text-sm text-mute">Punktacja: działka 25/15/0, plan 20/8/0, budżet 20/8/0, finansowanie 20/20/8/4/0, decyzja 15/10/5/0. Budżet porównany z najtańszym domem ({zl(ref)} brutto). HOT = min. 80 pkt i brak blokerów. EARLY = poniżej 45 pkt albo brak działki. Klient nie widzi punktów.</p>
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-navy/10 bg-white">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-navy text-white"><tr><th class="px-4 py-3">Profil</th><th class="px-4 py-3">Punkty</th><th class="px-4 py-3">Segment</th><th class="px-4 py-3">Blokery</th></tr></thead>
+          <tbody>{profiles.map((p) => <tr class="border-t border-navy/10"><td class="px-4 py-2.5 font-bold text-navy">{p.name}</td><td class="px-4 py-2.5">{p.q.score}</td><td class="px-4 py-2.5 font-extrabold">{p.q.tier}</td><td class="px-4 py-2.5 text-mute">{p.q.blockers.join(', ') || 'brak'}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap mt-10">
+      <h2 class="text-xl font-extrabold text-navy">Dane i integracje potrzebne przed publikacją</h2>
+      <ul class="mt-4 list-disc space-y-2 rounded-2xl border border-navy/10 bg-white p-5 pl-9 text-[15px] text-ink">{missing.map((m) => <li>{m}</li>)}</ul>
+    </section>
+  </div>
+</Base>
+<script>
+  let L: { f: string; e: string }[] = [];
+  try { L = JSON.parse(localStorage.getItem('fl_log') || '[]'); } catch {}
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.querySelectorAll<HTMLElement>('[data-k]').forEach((d) => { const n = L.filter((x) => x.f === c.dataset.card && x.e === d.dataset.k).length; d.textContent = n ? String(n) : '–'; }));
+  document.querySelector('[data-clear]')?.addEventListener('click', () => { try { localStorage.removeItem('fl_log'); } catch {} location.reload(); });
+</script>

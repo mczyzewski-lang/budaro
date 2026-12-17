@@ -1,0 +1,280 @@
+---
+// Funnel Lab: wspólny landing + quiz + wynik + kontakt (tryb demo) dla każdego z 10 lejków.
+import Base from '../../layouts/Base.astro';
+import Faq from '../Faq.astro';
+import VideoTestimonials from '../VideoTestimonials.astro';
+import AdsDrawer from './AdsDrawer.astro';
+import { Image, getImage } from 'astro:assets';
+import { img } from '../../data/img';
+import { models, fullName, packages } from '../../data/models';
+import { site, brutto } from '../../data/site';
+import { showHomes, type Funnel } from '../../data/funnels';
+interface Props { f: Funnel }
+const { f } = Astro.props;
+
+const DIMS: Record<string, [number, number, number]> = { // obrys [szer., gł.] w metrach, maks. liczba pokoi
+  'modern-oasis-40': [7.38, 4.59, 1], 'modern-family-53': [7.38, 4.59, 3], 'modern-harmony-59': [10, 7, 2], 'modern-heaven-63': [6, 8.8, 2], 'modern-harmony-83': [6.995, 9.985, 4], 'modern-harmony-115': [7.145, 10.135, 4],
+};
+const M = await Promise.all(models.map(async (m) => {
+  const [w, d, rooms] = DIMS[m.slug], nums = m.usable.match(/\d+(?:,\d+)?/g) ?? [String(m.size)];
+  return {
+    slug: m.slug, name: fullName(m), size: m.size, type: m.type, rooms, roomsLabel: m.roomsLabel, url: `/domy/${m.slug}/`,
+    img: (await getImage({ src: img(`modele/${m.images[0]}`), width: 640 })).src, plan: (await getImage({ src: img(`rzuty/${m.plans[0].file}`), width: 640 })).src,
+    gross: m.packagePrices.map(brutto) as [number, number, number], w, d, area: parseFloat(nums[nums.length - 1].replace(',', '.')),
+  };
+}));
+const HERO: Record<string, string> = { 'home-match': 'heaven-1', 'true-cost': 'harmony-1', 'show-home': 'family-1', 'plot-check': 'harmony59-1', roadmap: 'heaven-4', 'quote-audit': 'harmony-2', 'a-z': 'family-3', 'budget-match': 'oasis-1', 'quality-check': 'harmony59-2', 'running-cost': 'harmony-xl-1' };
+const hero = img(`modele/${HERO[f.id]}`), adImg = (await getImage({ src: hero, width: 640 })).src;
+const cfg = { f: { id: f.id, quiz: f.quiz, result: f.result }, ctx: { models: M, pkgs: packages.map((p) => ({ name: p.name, items: p.items })), showHomes, floor: site.earliestHandover, scan: site.plotCheck } };
+---
+<Base title={`${f.heroA} | Budaro`} description={f.sub} bare noindex sticky={false}>
+  <style is:global>.staff-only{display:none}html.staff .staff-only{display:block}</style>
+  <script is:inline>
+    (function () { try { var p = new URLSearchParams(location.search).get('staff'); if (p === '1') localStorage.setItem('budaro_staff', '1'); if (p === '0') localStorage.removeItem('budaro_staff'); if (localStorage.getItem('budaro_staff') === '1') document.documentElement.classList.add('staff'); } catch (e) {} })();
+  </script>
+
+  <section class="bg-navy text-white">
+    <div class="wrap grid items-center gap-8 py-10 lg:grid-cols-2 lg:py-16">
+      <div>
+        <p class="text-sm font-bold uppercase tracking-wide text-sun">Budaro · domy modułowe {models[0].size}–{models[models.length - 1].size} m²</p>
+        <h1 class="mt-3 text-3xl font-extrabold leading-tight !text-white sm:text-5xl" data-hero={f.id}><span data-v="a">{f.heroA}</span><span data-v="b" hidden>{f.heroB}</span></h1>
+        <script is:inline>
+          (function () { try { var h = document.currentScript.previousElementSibling, k = 'fl_v_' + h.dataset.hero, q = new URLSearchParams(location.search).get('v'), v = q === 'a' || q === 'b' ? q : localStorage.getItem(k) || (Math.random() < 0.5 ? 'a' : 'b'); localStorage.setItem(k, v); h.dataset.variant = v; h.querySelector('[data-v="a"]').hidden = v !== 'a'; h.querySelector('[data-v="b"]').hidden = v !== 'b'; } catch (e) {} })();
+        </script>
+        <p class="mt-4 max-w-xl text-lg text-white/80">{f.sub}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <a href="#quiz" data-cta="hero" class="btn-primary !px-7 !py-4 !text-lg">{f.cta} →</a>
+          {f.secondary && <a href="#jak" class="font-bold text-white underline decoration-sun decoration-2 underline-offset-4">{f.secondary}</a>}
+        </div>
+        <p class="mt-4 text-sm text-white/60">{f.heroNote}</p>
+      </div>
+      <Image src={hero} alt="Dom modułowy Budaro" widths={[480, 800, 1200]} sizes="(max-width: 1024px) 100vw, 560px" loading="eager" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+    </div>
+  </section>
+
+  <section id="jak" class="bg-white py-10">
+    <div class="wrap grid gap-5 sm:grid-cols-3">
+      {f.steps3.map(([t, d], i) => (
+        <div class="flex gap-3"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun font-extrabold text-navy">{i + 1}</span><div><p class="font-extrabold text-navy">{t}</p><p class="text-[15px] text-mute">{d}</p></div></div>
+      ))}
+    </div>
+  </section>
+
+  <section id="quiz" class="scroll-mt-4 bg-sand py-10">
+    <div class="wrap">
+      <div class="quiz mx-auto max-w-3xl scroll-mt-24" data-fl={JSON.stringify(cfg)}>
+        <noscript><p class="rounded-2xl bg-white p-6 text-navy">Quiz wymaga włączonego JavaScriptu. Możesz też zadzwonić: {site.phone}.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-12">
+    <div class="wrap grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-navy/10 bg-sand p-6">
+        <p class="text-xs font-extrabold uppercase tracking-wide text-ember">Co zobaczysz w wyniku</p>
+        <h2 class="mt-1 text-2xl font-extrabold text-navy">{f.preview.title}</h2>
+        <dl class="mt-4 divide-y divide-navy/10">
+          {f.preview.rows.map(([k, v]) => <div class="flex items-start justify-between gap-4 py-3"><dt class="font-bold text-navy">{k}</dt><dd class="text-right text-[15px] text-mute">{v}</dd></div>)}
+        </dl>
+      </div>
+      <div class="rounded-2xl border border-navy/10 p-6">
+        <h2 class="text-2xl font-extrabold text-navy">{f.points.title}</h2>
+        <ul class="mt-4 space-y-2.5 text-ink">{f.points.items.map((i) => <li class="tick">{i}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-sand py-12">
+    <div class="wrap grid gap-8 lg:grid-cols-2">
+      <div>
+        <h2 class="text-2xl font-extrabold text-navy">{f.objection.title}</h2>
+        <ul class="mt-4 list-disc space-y-2.5 pl-5 text-ink">{f.objection.items.map((i) => <li>{i}</li>)}</ul>
+        <a href="#quiz" data-cta="mid" class="btn-primary mt-6">{f.cta} →</a>
+      </div>
+      <div class="rounded-2xl bg-navy p-6 text-white">
+        <p class="text-xs font-extrabold uppercase tracking-wide text-sun">Jak pracujemy</p>
+        <ul class="mt-3 space-y-2.5 text-white/90">
+          <li class="tick">Jedna umowa i jeden Opiekun Budowy</li>
+          <li class="tick">Formalności w urzędzie po naszej stronie</li>
+          <li class="tick">Fundament i transport w cenie każdego pakietu</li>
+          <li class="tick">Termin i kara umowna za opóźnienie zapisane w umowie</li>
+          <li class="tick">{site.stats.warrantyYears} lat gwarancji na konstrukcję</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-12">
+    <div class="wrap">
+      <h2 class="text-2xl font-extrabold text-navy">Co mówią właściciele domów Budaro</h2>
+      <p class="mt-1 text-mute">Nagrania z realizacji. Kliknij, żeby odtworzyć.</p>
+      <div class="mt-6"><VideoTestimonials limit={3} /></div>
+    </div>
+  </section>
+
+  <section class="bg-sand py-12">
+    <div class="wrap">
+      <h2 class="mb-6 text-center text-2xl font-extrabold text-navy">Najczęstsze pytania</h2>
+      <Faq items={f.faq} />
+      <div class="mt-8 text-center"><a href="#quiz" data-cta="bottom" class="btn-primary !px-7 !py-4 !text-lg">{f.cta} →</a></div>
+    </div>
+  </section>
+
+  <AdsDrawer f={f} image={adImg} />
+</Base>
+
+<script>
+  import { CORE, CORE_IDS, type Step } from '../../data/funnels';
+  import { qualify, stripPii, type Answers } from '../../scripts/funnel/core';
+  import { RESULT, bindCalcs, type Ctx } from '../../scripts/funnel/results';
+  import { keyOptions } from '../../scripts/keys';
+  import { track, normalizePhone, validEmail } from '../../scripts/lead';
+
+  const root = document.querySelector<HTMLElement>('[data-fl]');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.fl!), f = cfg.f as { id: string; quiz: (Step | string)[]; result: { title: string; ctaHot: string; ctaEarly: string; thanks: string } }, ctx = cfg.ctx as Ctx;
+    const own: Step[] = f.quiz.map((s) => (typeof s === 'string' ? CORE[s] : s));
+    const qual: Step[] = CORE_IDS.filter((id) => !own.some((s) => s.id === id)).map((id) => CORE[id]);
+    const KEY = `fl_${f.id}`, variant = document.querySelector<HTMLElement>('[data-hero]')?.dataset.variant || 'a';
+    const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    let a: Answers = {}, phase: 'quiz' | 'result' | 'qual' | 'form' | 'thanks' = 'quiz', idx = 0, path: 'primary' | 'secondary' = 'primary', started = false, first = true;
+
+    /** zdarzenia wewnętrzne: tylko identyfikator lejka, krok, wariant i segment — bez danych osobowych */
+    const log = (e: string, d: Record<string, unknown> = {}) => {
+      track(`fl_${e}`, { funnel: f.id, variant, ...d });
+      try { const L = JSON.parse(localStorage.getItem('fl_log') || '[]'); L.push({ t: Date.now(), f: f.id, e, v: variant, ...d }); localStorage.setItem('fl_log', JSON.stringify(L.slice(-800))); } catch {}
+    };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ a: stripPii(a), idx: phase === 'quiz' ? idx : 0 })); } catch {} };
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.a) { a = s.a; idx = s.idx || 0; } } catch {}
+
+    const list = () => (phase === 'qual' ? qual : own).filter((s) => !s.when || s.when[1].includes(a[s.when[0]]));
+    const refPrice = () => { const m = ctx.models.find((x) => x.slug === a.model), p = Number(a.package); return m ? m.gross[p >= 0 && p <= 2 ? p : 0] : Math.min(...ctx.models.map((x) => x.gross[0])); };
+    const shell = (inner: string) => `<div class="rounded-3xl bg-white p-5 shadow-sm sm:p-8">${inner}</div>`;
+    const nextBtn = (label = 'Dalej →') => `<button type="button" data-next class="btn-primary mt-5 w-full !py-4 !text-lg">${label}</button>`;
+
+    function stepHtml(s: Step) {
+      const L = list(), n = L.length, pos = L.indexOf(s);
+      let body = '';
+      if (s.kind === 'single') {
+        const opts = s.id === 'movein' ? keyOptions(ctx.floor).map((o) => [o.km || 'later', o.t] as [string, string]) : s.opts!;
+        body = `<div class="grid gap-2.5">${opts.map(([v, l, hint]) => `<button type="button" class="opt" data-v="${v}" aria-pressed="${(s.id === 'movein' ? a.movein : a[s.id]) === v}">${l}${hint ? `<span class="mt-0.5 block text-sm font-semibold text-mute">${hint}</span>` : ''}</button>`).join('')}</div>${s.optional ? `<button type="button" data-skip class="mt-4 cursor-pointer text-sm font-bold text-mute underline">Pomiń</button>` : ''}`;
+      } else if (s.kind === 'multi') {
+        const sel: string[] = a[s.id] ?? [];
+        body = `<div class="grid gap-2.5">${s.opts!.map(([v, l]) => `<button type="button" class="opt" data-m="${v}" aria-pressed="${sel.includes(v)}">${l}</button>`).join('')}</div>${nextBtn()}`;
+      } else if (s.kind === 'model') {
+        body = `<div class="grid gap-2.5 sm:grid-cols-2">${ctx.models.map((m) => `<button type="button" class="opt !p-3" data-v="${m.slug}" aria-pressed="${a.model === m.slug}"><span class="flex items-center gap-3"><img src="${m.img}" alt="" width="72" height="54" class="h-14 w-[72px] shrink-0 rounded-lg object-cover" /><span><span class="block">${m.name}</span><span class="block text-sm font-semibold text-mute">${m.roomsLabel}</span></span></span></button>`).join('')}<button type="button" class="opt sm:col-span-2" data-v="any" aria-pressed="${a.model === 'any'}">Jeszcze nie wiem</button></div>`;
+      } else if (s.kind === 'tri') {
+        const cur = a[s.id] ?? {};
+        body = `<div class="divide-y divide-navy/10">${s.items!.map(([k, l]) => `<div class="flex flex-wrap items-center justify-between gap-2 py-3"><p class="font-bold text-navy">${l}</p><div class="flex gap-1.5" data-tri="${k}">${[['yes', 'Tak'], ['no', 'Nie'], ['unknown', 'Nie wiem']].map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="${(cur[k] ?? '') === v}" class="cursor-pointer rounded-lg border-2 border-navy/15 px-3 py-2 text-sm font-bold text-navy aria-pressed:border-ember aria-pressed:bg-sun-100">${t}</button>`).join('')}</div></div>`).join('')}</div><p class="mt-2 text-sm text-mute">Pozycje bez odpowiedzi potraktujemy jako „nie wiem”.</p>${nextBtn()}`;
+      } else {
+        body = `<div class="grid gap-3">${s.fields!.map((fl) => `<label class="block text-sm font-bold text-navy">${fl.label}<span class="mt-1 flex items-center rounded-xl border-2 border-navy/15 bg-white focus-within:border-ember"><input data-f="${fl.id}" type="${fl.type}" ${fl.type === 'number' ? `inputmode="decimal" min="0" step="${fl.step || 'any'}"` : 'autocomplete="off"'} placeholder="${fl.placeholder || ''}" value="${esc(a[fl.id] ?? '')}" class="w-full min-w-0 rounded-xl px-4 py-3.5 text-base font-bold outline-none" />${fl.unit ? `<span class="whitespace-nowrap pr-3 text-sm text-mute">${fl.unit}</span>` : ''}</span></label>`).join('')}</div>${nextBtn()}${s.optional || s.id === 'energy' ? `<button type="button" data-skip class="mt-3 block w-full cursor-pointer text-center text-sm font-bold text-mute underline">Nie wiem, pomiń</button>` : ''}`;
+      }
+      return shell(`<div class="flex items-center justify-between gap-3 text-sm font-bold text-mute"><button type="button" data-back class="cursor-pointer ${pos === 0 && phase === 'quiz' ? 'invisible' : ''}">← Wstecz</button><span>${phase === 'qual' ? 'Ostatnie pytania' : `Pytanie ${pos + 1} z ${n}`}</span></div>
+        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-navy/10"><span class="block h-full rounded-full bg-ember transition-all" style="width:${((pos + (phase === 'qual' ? 1 : 0.5)) / n) * 100}%"></span></div>
+        <h2 class="mt-5 text-2xl font-extrabold leading-tight text-navy">${s.q}</h2>${s.hint ? `<p class="mt-1.5 text-[15px] text-mute">${s.hint}</p>` : ''}<div class="mt-5">${body}</div>`);
+    }
+
+    const staff = (contact: boolean) => { const q = qualify(a, refPrice(), contact); return `<div class="staff-only mt-4 rounded-xl border border-dashed border-navy/30 bg-white p-4 text-sm text-navy"><b>Widok zespołu:</b> segment ${q.tier}, wynik ${q.score}/100 (działka ${q.parts.plot_status}, plan ${q.parts.planning_status}, budżet ${q.parts.budget_fit}, finansowanie ${q.parts.funding_status}, decyzja ${q.parts.decision_timing}). Blokery: ${q.blockers.join(', ') || 'brak'}.</div>`; };
+
+    function resultHtml() {
+      return `<div class="rounded-3xl bg-white p-5 shadow-sm sm:p-8"><p class="text-xs font-extrabold uppercase tracking-wide text-ember">Wynik wstępny</p><h2 class="mt-1 text-2xl font-extrabold leading-tight text-navy sm:text-3xl">${f.result.title}</h2></div>
+        <div class="mt-4 space-y-4" data-result>${RESULT[f.id](a, ctx)}</div>
+        <div class="mt-4 rounded-3xl bg-navy p-5 text-white sm:p-8"><h3 class="text-xl font-extrabold !text-white">Co dalej?</h3><p class="mt-1 text-white/75">Wynik masz bez podawania danych. Jeśli chcesz, zrobimy kolejny krok razem.</p>
+          <button type="button" data-go="primary" class="btn-primary mt-4 w-full !py-4 !text-lg">${f.result.ctaHot} →</button>
+          <button type="button" data-go="secondary" class="mt-3 block w-full cursor-pointer rounded-xl border-2 border-white/30 px-6 py-3.5 font-bold text-white hover:border-sun">${f.result.ctaEarly}</button>
+          <button type="button" data-restart class="mt-4 block w-full cursor-pointer text-center text-sm font-bold text-white/60 underline">Zmień odpowiedzi</button></div>${staff(false)}`;
+    }
+
+    const field = (id: string, label: string, type: string, ac: string, ph = '') => `<label class="block text-sm font-bold text-navy" data-row="${id}">${label}<input name="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}" class="mt-1 block w-full rounded-xl border-2 border-navy/15 px-4 py-3.5 text-base font-bold outline-none focus:border-ember" /></label>`;
+    function formHtml() {
+      const p = path === 'primary';
+      return shell(`<button type="button" data-back class="cursor-pointer text-sm font-bold text-mute">← Wstecz</button>
+        <h2 class="mt-3 text-2xl font-extrabold leading-tight text-navy">${p ? 'Jak mamy się z Tobą skontaktować?' : 'Gdzie wysłać wynik?'}</h2>
+        <p class="mt-1.5 text-[15px] text-mute">${p ? 'Prosimy tylko o to, co potrzebne do wybranej formy kontaktu.' : 'Wyślemy wynik i materiały. Bez telefonów, jeśli o nie nie poprosisz.'}</p>
+        <p class="mt-4 rounded-xl border border-dashed border-ember/50 bg-ember/5 px-4 py-3 text-sm font-semibold text-navy">Tryb demo: to prototyp. Formularz niczego nie wysyła i nie zapisuje Twoich danych.</p>
+        <form data-form novalidate class="mt-4 grid gap-3">
+          ${field('name', 'Imię', 'text', 'given-name')}
+          ${p ? `<fieldset><legend class="text-sm font-bold text-navy">Preferowana forma kontaktu</legend><div class="mt-1 grid grid-cols-2 gap-2">${[['phone', 'Telefon'], ['email', 'E-mail']].map(([v, t], i) => `<button type="button" class="opt !py-3 text-center" data-pref="${v}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div></fieldset>
+          ${field('phone', 'Telefon', 'tel', 'tel', 'np. 600 100 200')}<div hidden data-wrap-email>${field('email', 'E-mail', 'email', 'email')}</div>` : field('email', 'E-mail', 'email', 'email')}
+          <label class="flex items-start gap-2.5 text-sm text-mute"><input type="checkbox" name="marketing" class="mt-0.5 h-5 w-5 shrink-0 accent-ember" /><span>Chcę dostawać informacje o ofercie Budaro (opcjonalnie).</span></label>
+          <p data-err hidden class="rounded-xl bg-ember/10 px-4 py-3 text-sm font-bold text-ember"></p>
+          <button type="submit" class="btn-primary w-full !py-4 !text-lg">${p ? 'Poproś o termin rozmowy' : 'Wyślij mi wynik'} →</button>
+          <p class="text-xs leading-snug text-mute">Administratorem danych jest ${'Budaro Sp. z o.o.'} Dane służą do kontaktu w sprawie tego zapytania. Szczegóły: <a href="/polityka-prywatnosci/" class="underline">polityka prywatności</a>.</p>
+        </form>`);
+    }
+
+    function thanksHtml(name: string, pref: string) {
+      const q = qualify(a, refPrice(), path === 'primary'), how = pref === 'phone' ? 'telefonicznie' : 'e-mailem';
+      const body = q.tier === 'HOT' ? `<p class="mt-3 text-ink">Masz działkę, podstawę planistyczną i budżet pasujący do projektu, więc możemy od razu przejść do konkretów. ${f.result.thanks}</p><p class="mt-3 text-ink">Opiekun Budowy zaproponuje termin rozmowy ${how}. Nie mamy kalendarza online, więc termin potwierdzamy indywidualnie.</p>`
+        : q.tier === 'WARM' ? `<p class="mt-3 text-ink">${f.result.thanks}</p>${q.blockerText.length ? `<p class="mt-3 font-bold text-navy">Zanim przejdziemy do umowy, trzeba wyjaśnić:</p><ul class="mt-2 list-disc space-y-1.5 pl-5 text-ink">${q.blockerText.map((b) => `<li>${b}</li>`).join('')}</ul>` : ''}<p class="mt-3 text-ink">Odezwiemy się ${how} i ustalimy, od czego zacząć.</p>`
+        : `<p class="mt-3 text-ink">Jesteś na wczesnym etapie i to w porządku. Nie będziemy naciskać na rozmowę handlową. ${path === 'primary' ? `Odezwiemy się ${how}, żeby odpowiedzieć na pytania.` : 'Wyślemy wynik i materiały na start.'}</p><p class="mt-3 font-bold text-navy">Co możesz zrobić teraz:</p><ul class="mt-2 list-disc space-y-1.5 pl-5 text-ink"><li><a class="font-bold text-ember underline" href="/sprawdz-dzialke/">Sprawdź, na co zwrócić uwagę przy działce</a></li><li><a class="font-bold text-ember underline" href="/koszt-domu/">Policz pełny koszt domu</a></li><li><a class="font-bold text-ember underline" href="/harmonogram-budowy/">Ułóż harmonogram od działki do kluczy</a></li></ul>`;
+      return shell(`<p class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl font-extrabold text-emerald-700">✓</p><h2 class="mt-3 text-2xl font-extrabold leading-tight text-navy">Dziękujemy${name ? `, ${esc(name)}` : ''}.</h2>${body}
+        <p class="mt-4 rounded-xl border border-dashed border-ember/50 bg-ember/5 px-4 py-3 text-sm font-semibold text-navy">Tryb demo: zgłoszenie nie zostało wysłane ani zapisane. Jeśli chcesz porozmawiać naprawdę, zadzwoń: <a class="underline" href="tel:${'+48736441555'}">+48 736 441 555</a>.</p>
+        <button type="button" data-result-back class="mt-4 cursor-pointer text-sm font-bold text-mute underline">Wróć do wyniku</button>`) + staff(path === 'primary');
+    }
+
+    function render(html?: string) {
+      if (phase === 'quiz' || phase === 'qual') { const L = list(); if (idx >= L.length) return finish(); root!.innerHTML = stepHtml(L[idx]); }
+      else if (phase === 'result') { root!.innerHTML = resultHtml(); bindCalcs(root!); }
+      else if (phase === 'form') root!.innerHTML = formHtml();
+      else root!.innerHTML = html!;
+      if (!first) { const top = root!.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.5) root!.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      first = false;
+    }
+    function finish() {
+      if (phase === 'quiz') { phase = 'result'; log('quiz_complete'); log('result_viewed'); save(); render(); }
+      else { phase = 'form'; log('contact_start', { path }); render(); }
+    }
+    const advance = () => { const s = list()[idx]; if (!started) { started = true; log('quiz_start'); } log('quiz_step', { step: s?.id }); idx++; save(); render(); };
+    const collect = () => { root!.querySelectorAll<HTMLInputElement>('[data-f]').forEach((i) => { const v = i.value.trim(); if (v) a[i.dataset.f!] = i.type === 'number' ? v.replace(',', '.') : v; else delete a[i.dataset.f!]; }); };
+
+    root.addEventListener('click', (ev) => {
+      const t = (ev.target as HTMLElement).closest<HTMLElement>('button');
+      if (!t) return;
+      const s = phase === 'quiz' || phase === 'qual' ? list()[idx] : null;
+      if (t.dataset.pref) { root.querySelectorAll<HTMLElement>('[data-pref]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); const ph = t.dataset.pref === 'phone'; root.querySelector<HTMLElement>('[data-row="phone"]')!.hidden = !ph; root.querySelector<HTMLElement>('[data-wrap-email]')!.hidden = ph; return; }
+      if (t.matches('[data-back]')) {
+        if (phase === 'form') { phase = qual.length && path === 'primary' ? 'qual' : 'result'; idx = phase === 'qual' ? list().length - 1 : 0; }
+        else if (phase === 'qual' && idx === 0) phase = 'result';
+        else { collect(); idx = Math.max(0, idx - 1); }
+        return render();
+      }
+      if (t.matches('[data-restart]')) { phase = 'quiz'; idx = 0; return render(); }
+      if (t.matches('[data-result-back]')) { phase = 'result'; return render(); }
+      if (t.dataset.go) { path = t.dataset.go as 'primary' | 'secondary'; log('cta_click', { path }); if (path === 'primary') { phase = 'qual'; idx = 0; } else phase = 'form'; return render(); }
+      if (!s) return;
+      if (t.dataset.v !== undefined && (s.kind === 'single' || s.kind === 'model')) {
+        if (s.id === 'movein') { a.movein = t.dataset.v; a.movein_km = t.dataset.v === 'later' ? '' : t.dataset.v; } else a[s.id] = t.dataset.v;
+        if (s.id === 'plot_status' && a.plot_status !== 'own' && a.plot_status !== 'buying') delete a.planning_status;
+        t.setAttribute('aria-pressed', 'true'); return void setTimeout(advance, 140);
+      }
+      if (t.dataset.m && s.kind === 'multi') {
+        let sel: string[] = a[s.id] ?? []; const v = t.dataset.m, solo = ['unknown', 'none'];
+        if (sel.includes(v)) sel = sel.filter((x) => x !== v); else if (solo.includes(v)) sel = [v]; else { sel = sel.filter((x) => !solo.includes(x)); if (sel.length >= (s.max ?? 99)) sel.shift(); sel.push(v); }
+        a[s.id] = sel; root.querySelectorAll<HTMLElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.m!)))); return;
+      }
+      if (t.dataset.t && s.kind === 'tri') { const k = t.parentElement!.dataset.tri!; a[s.id] = { ...(a[s.id] ?? {}), [k]: t.dataset.t }; t.parentElement!.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); return; }
+      if (t.matches('[data-skip]')) { if (s.kind === 'fields') s.fields!.forEach((fl) => delete a[fl.id]); else delete a[s.id]; return advance(); }
+      if (t.matches('[data-next]')) { if (s.kind === 'fields') collect(); return advance(); }
+    });
+
+    root.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const fm = ev.target as HTMLFormElement, g = (n: string) => ((fm.elements.namedItem(n) as HTMLInputElement | null)?.value || '').trim(), err = fm.querySelector<HTMLElement>('[data-err]')!;
+      const pref = path === 'secondary' ? 'email' : root.querySelector<HTMLElement>('[data-pref][aria-pressed="true"]')?.dataset.pref || 'phone', name = g('name');
+      const bad = !name ? 'Podaj imię.' : pref === 'phone' && !normalizePhone(g('phone')) ? 'Podaj poprawny numer telefonu.' : pref === 'email' && !validEmail(g('email')) ? 'Podaj poprawny adres e-mail.' : '';
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+      // Tryb demo: nic nie wysyłamy i nie utrwalamy kontaktu. Do zdarzeń trafia tylko segment.
+      const q = qualify(a, refPrice(), path === 'primary');
+      log('lead_submitted', { path, tier: q.tier, demo: true });
+      if (q.tier !== 'EARLY') log('lead_qualified', { tier: q.tier });
+      if (path === 'primary') log('appointment_requested', { tier: q.tier });
+      phase = 'thanks'; render(thanksHtml(name, pref));
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-cta]').forEach((b) => b.addEventListener('click', () => log('cta_click', { place: b.dataset.cta })));
+    log('lp_view');
+    if (idx >= list().length) idx = 0;
+    render();
+  }
+</script>

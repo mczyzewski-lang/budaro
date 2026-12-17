@@ -1,0 +1,99 @@
+---
+// Panel kreacji reklamowych. Widoczny tylko z flagą pracownika (?staff=1). Niczego nie publikuje i nie łączy się z kontem reklamowym.
+import type { Funnel, Ad } from '../../data/funnels';
+interface Props { f: Funnel; image: string }
+const { f, image } = Astro.props;
+const url = (name: string, v: string) => `{{ORIGIN}}/${f.slug}/?utm_source=meta&utm_medium=paid&utm_campaign=fl_${f.id}&utm_content=${name}&v=${v}`;
+const ads: { ad: Ad; v: string; label: string }[] = [{ ad: f.ads.a, v: 'a', label: 'Wariant A' }, { ad: f.ads.b, v: 'b', label: 'Wariant B' }];
+const adText = (ad: Ad, v: string) => `Nazwa: ${ad.name}\nEtap: ${ad.stage}\nFormat: ${ad.format}\nHook: ${ad.hook}\nTekst główny: ${ad.primary}\nNagłówek: ${ad.headline}\nCTA: ${ad.cta}\nWizual: ${ad.visual}\nURL: ${url(ad.name, v)}`;
+const reelsText = `Nazwa: ${f.ads.reels.name}\nDługość: ${f.ads.reels.length}\nOverlay: ${f.ads.reels.overlay}\n${f.ads.reels.shots.map(([t, s]) => `${t}: ${s}`).join('\n')}\nURL: ${url(f.ads.reels.name, 'a')}`;
+const testText = `Hipoteza: ${f.test.hypothesis}\nGłówne zdarzenie: ${f.test.event}\nHero A: ${f.heroA}\nHero B: ${f.heroB}\nURL A: {{ORIGIN}}/${f.slug}/?v=a\nURL B: {{ORIGIN}}/${f.slug}/?v=b`;
+const md = `# ${f.name}\n\nLejek: /${f.slug}/ · ${f.kind} · ${f.goal}\n\n## Meta Ads\n\n### Wariant A\n${adText(f.ads.a, 'a')}\n\n### Wariant B\n${adText(f.ads.b, 'b')}\n\n## Reels / UGC\n${reelsText}\n\n## Retargeting\n${adText(f.ads.retarget, 'a')}\n\n## Testy\n${testText}\n`;
+const all = `${adText(f.ads.a, 'a')}\n\n${adText(f.ads.b, 'b')}\n\n${reelsText}\n\n${adText(f.ads.retarget, 'a')}`;
+const tabs = ['Meta Ads', 'Reels / UGC', 'Retargeting', 'Testy'];
+---
+<div class="staff-only" data-ads>
+  <button type="button" data-ads-open class="fixed bottom-4 right-4 z-40 cursor-pointer rounded-full bg-navy px-5 py-3 text-sm font-extrabold text-white shadow-xl ring-2 ring-sun">Ads</button>
+  <div data-ads-panel hidden class="fixed inset-0 z-50">
+    <div data-ads-close class="absolute inset-0 bg-navy/60"></div>
+    <aside class="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-sand shadow-2xl">
+      <header class="flex items-center justify-between gap-3 bg-navy px-5 py-4 text-white">
+        <div class="min-w-0"><p class="text-xs font-bold uppercase tracking-wide text-sun">Ads Library · tylko dla zespołu</p><p class="truncate font-extrabold">{f.name}</p></div>
+        <button type="button" data-ads-close class="cursor-pointer rounded-lg px-3 py-1.5 text-2xl leading-none hover:bg-white/10" aria-label="Zamknij">×</button>
+      </header>
+      <div class="flex gap-1 overflow-x-auto border-b border-navy/10 bg-white px-3 py-2">
+        {tabs.map((t, i) => <button type="button" data-ads-tab={i} aria-pressed={i === 0 ? 'true' : 'false'} class="cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold text-mute aria-pressed:bg-navy aria-pressed:text-white">{t}</button>)}
+      </div>
+      <div class="flex gap-2 border-b border-navy/10 bg-white px-5 py-2.5">
+        <button type="button" data-copy={all} class="cursor-pointer rounded-lg border border-navy/20 px-3 py-1.5 text-sm font-bold text-navy hover:border-ember">Kopiuj wszystkie</button>
+        <button type="button" data-export={md} data-file={`budaro-${f.slug}-ads.md`} class="cursor-pointer rounded-lg border border-navy/20 px-3 py-1.5 text-sm font-bold text-navy hover:border-ember">Eksportuj .md</button>
+      </div>
+      <div class="flex-1 space-y-5 overflow-y-auto p-5">
+        <div data-ads-pane="0" class="space-y-6">
+          {ads.map(({ ad, v, label }) => (
+            <article class="rounded-2xl border border-navy/10 bg-white p-4">
+              <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-navy">{label} <span class="font-semibold text-mute">· {ad.format} · {ad.stage}</span></p><button type="button" data-copy={adText(ad, v)} class="cursor-pointer rounded-lg bg-navy px-3 py-1.5 text-sm font-bold text-white">Kopiuj</button></div>
+              <div class="mx-auto mt-3 max-w-xs overflow-hidden rounded-xl border border-navy/15 bg-white text-[13px] shadow-sm">
+                <div class="flex items-center gap-2 px-3 py-2"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-extrabold text-sun">B</span><div><p class="font-bold leading-none text-navy">Budaro</p><p class="text-[11px] text-mute">Sponsorowane</p></div></div>
+                <p class="px-3 pb-2 leading-snug text-ink">{ad.primary}</p>
+                <div class="relative aspect-[4/5] bg-navy"><img src={image} alt="" class="h-full w-full object-cover opacity-80" /><p class="absolute inset-x-3 top-3 rounded-lg bg-navy/85 px-3 py-2 text-base font-extrabold leading-tight text-white">{ad.hook}</p></div>
+                <div class="flex items-center justify-between gap-2 bg-sand px-3 py-2"><div class="min-w-0"><p class="text-[10px] uppercase text-mute">budaro.pl</p><p class="truncate font-bold text-navy">{ad.headline}</p></div><span class="shrink-0 rounded-md bg-navy/10 px-2.5 py-1.5 text-xs font-bold text-navy">{ad.cta}</span></div>
+              </div>
+              <dl class="mt-3 space-y-1.5 text-sm">
+                <div><dt class="inline font-bold text-navy">Nazwa: </dt><dd class="inline text-ink">{ad.name}</dd></div>
+                <div><dt class="inline font-bold text-navy">Wizual: </dt><dd class="inline text-ink">{ad.visual}</dd></div>
+                <div><dt class="inline font-bold text-navy">URL: </dt><dd class="inline break-all text-ink" data-origin>{url(ad.name, v)}</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <div data-ads-pane="1" hidden class="space-y-4">
+          <article class="rounded-2xl border border-navy/10 bg-white p-4">
+            <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-navy">Reels <span class="font-semibold text-mute">· 9:16 · {f.ads.reels.length}</span></p><button type="button" data-copy={reelsText} class="cursor-pointer rounded-lg bg-navy px-3 py-1.5 text-sm font-bold text-white">Kopiuj</button></div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-[150px_1fr]">
+              <div class="relative mx-auto aspect-[9/16] w-[150px] overflow-hidden rounded-2xl bg-navy"><img src={image} alt="" class="h-full w-full object-cover opacity-70" /><p class="absolute inset-x-2 top-8 text-center text-sm font-extrabold leading-tight text-white drop-shadow">{f.ads.reels.overlay}</p><span class="absolute inset-x-3 bottom-3 rounded-md bg-white px-2 py-1.5 text-center text-[11px] font-bold text-navy">{f.cta}</span></div>
+              <ol class="space-y-2 text-sm">{f.ads.reels.shots.map(([t, s]) => <li><b class="text-ember">{t}</b> <span class="text-ink">{s}</span></li>)}</ol>
+            </div>
+            <p class="mt-3 text-xs text-mute">Tylko prawdziwe nagrania i realne realizacje. Bez inscenizowanych opinii.</p>
+          </article>
+        </div>
+        <div data-ads-pane="2" hidden class="space-y-4">
+          <article class="rounded-2xl border border-navy/10 bg-white p-4">
+            <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-navy">Retargeting <span class="font-semibold text-mute">· {f.ads.retarget.format}</span></p><button type="button" data-copy={adText(f.ads.retarget, 'a')} class="cursor-pointer rounded-lg bg-navy px-3 py-1.5 text-sm font-bold text-white">Kopiuj</button></div>
+            <p class="mt-3 text-sm text-ink">{f.ads.retarget.primary}</p>
+            <p class="mt-2 text-sm"><b class="text-navy">Nagłówek:</b> {f.ads.retarget.headline} · <b class="text-navy">CTA:</b> {f.ads.retarget.cta}</p>
+            <p class="mt-2 text-sm"><b class="text-navy">Wizual:</b> {f.ads.retarget.visual}</p>
+            <p class="mt-2 text-sm"><b class="text-navy">Grupa:</b> osoby, które zobaczyły wynik w tym lejku i nie poprosiły o kontakt.</p>
+          </article>
+        </div>
+        <div data-ads-pane="3" hidden class="space-y-4">
+          <article class="rounded-2xl border border-navy/10 bg-white p-4 text-sm">
+            <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-navy">Plan testu</p><button type="button" data-copy={testText} class="cursor-pointer rounded-lg bg-navy px-3 py-1.5 text-sm font-bold text-white">Kopiuj</button></div>
+            <p class="mt-3"><b class="text-navy">Hipoteza:</b> {f.test.hypothesis}</p>
+            <p class="mt-2"><b class="text-navy">Główne zdarzenie:</b> <code>{f.test.event}</code></p>
+            <p class="mt-2"><b class="text-navy">Hero A:</b> {f.heroA} <a class="font-bold text-ember underline" href={`/${f.slug}/?v=a`}>otwórz</a></p>
+            <p class="mt-2"><b class="text-navy">Hero B:</b> {f.heroB} <a class="font-bold text-ember underline" href={`/${f.slug}/?v=b`}>otwórz</a></p>
+            <p class="mt-3 text-xs text-mute">Ten panel niczego nie publikuje, nie wydaje budżetu i nie łączy się z kontem reklamowym. Wyniki: brak danych, dopóki nie ruszy ruch.</p>
+          </article>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-ads]');
+  if (box) {
+    const panel = box.querySelector<HTMLElement>('[data-ads-panel]')!, o = (s: string) => s.replaceAll('{{ORIGIN}}', location.origin);
+    box.querySelectorAll<HTMLElement>('[data-origin]').forEach((e) => (e.textContent = o(e.textContent || '')));
+    const copy = async (t: string) => { try { await navigator.clipboard.writeText(t); } catch { const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } };
+    box.addEventListener('click', (ev) => {
+      const t = (ev.target as HTMLElement).closest<HTMLElement>('button,[data-ads-close]');
+      if (!t) return;
+      if (t.matches('[data-ads-open]')) { panel.hidden = false; ((window as any).dataLayer = (window as any).dataLayer || []).push({ event: 'fl_ads_drawer_open' }); }
+      else if (t.matches('[data-ads-close]')) panel.hidden = true;
+      else if (t.dataset.adsTab) { box.querySelectorAll<HTMLElement>('[data-ads-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); box.querySelectorAll<HTMLElement>('[data-ads-pane]').forEach((p) => (p.hidden = p.dataset.adsPane !== t.dataset.adsTab)); }
+      else if (t.dataset.copy) { const old = t.textContent; copy(o(t.dataset.copy)).then(() => { t.textContent = 'Skopiowano'; setTimeout(() => (t.textContent = old), 1400); }); }
+      else if (t.dataset.export) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o(t.dataset.export)], { type: 'text/markdown' })); a.download = t.dataset.file || 'ads.md'; a.click(); URL.revokeObjectURL(a.href); }
+    });
+  }
+</script>

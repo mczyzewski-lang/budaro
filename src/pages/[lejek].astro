@@ -1,0 +1,8 @@
+---
+// Funnel Lab: 10 lejków testowych pod własnymi adresami (np. /dobierz-dom/). Poza indeksem i mapą strony.
+import FunnelPage from '../components/funnel/FunnelPage.astro';
+import { funnels } from '../data/funnels';
+export const getStaticPaths = () => funnels.map((f) => ({ params: { lejek: f.slug }, props: { f } }));
+const { f } = Astro.props;
+---
+<FunnelPage f={f} />

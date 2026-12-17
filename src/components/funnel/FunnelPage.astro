@@ -9,14 +9,13 @@ import { img } from '../../data/img';
 import { models, fullName, packages } from '../../data/models';
 import { site, brutto } from '../../data/site';
 import { showHomes, type Funnel } from '../../data/funnels';
+import { LAYOUTS } from '../../scripts/layouts';
 interface Props { f: Funnel }
 const { f } = Astro.props;
 
-const DIMS: Record<string, [number, number, number]> = { // obrys [szer., gł.] w metrach, maks. liczba pokoi
-  'modern-oasis-40': [7.38, 4.59, 1], 'modern-family-53': [7.38, 4.59, 3], 'modern-harmony-59': [10, 7, 2], 'modern-heaven-63': [6, 8.8, 2], 'modern-harmony-83': [6.995, 9.985, 4], 'modern-harmony-115': [7.145, 10.135, 4],
-};
+const ROOMS: Record<string, number> = { 'modern-oasis-40': 1, 'modern-family-53': 3, 'modern-harmony-59': 2, 'modern-heaven-63': 2, 'modern-harmony-83': 4, 'modern-harmony-115': 4 }; // maks. liczba pokoi
 const M = await Promise.all(models.map(async (m) => {
-  const [w, d, rooms] = DIMS[m.slug], nums = m.usable.match(/\d+(?:,\d+)?/g) ?? [String(m.size)];
+  const Ls = LAYOUTS[m.slug], w = Math.max(...Ls.map((l) => l.w)), d = Math.max(...Ls.map((l) => l.d)), rooms = ROOMS[m.slug], nums = m.usable.match(/\d+(?:,\d+)?/g) ?? [String(m.size)];
   return {
     slug: m.slug, name: fullName(m), size: m.size, type: m.type, rooms, roomsLabel: m.roomsLabel, url: `/domy/${m.slug}/`,
     img: (await getImage({ src: img(`modele/${m.images[0]}`), width: 640 })).src, plan: (await getImage({ src: img(`rzuty/${m.plans[0].file}`), width: 640 })).src,
